@@ -11,6 +11,8 @@ on:
       - pyproject.toml
       - uv.lock
       - 3d_models/**
+      - BOM_*.csv
+      - docs/**
       - tests/**
       - esphome/**
       - .github/workflows/tests.yml

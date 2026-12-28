@@ -6,13 +6,7 @@ readme = "README.md"
 license = "CERN-OHL-P-2.0"
 # ESPHome's toolchain (ruamel-yaml-clib, platformio) does not build on 3.14 yet.
 requires-python = ">=3.12,<3.14"
-# BOM management scripts in .github/scripts/
-dependencies = [
-  "openpyxl>=3.1.0",
-  "pandas>=2.3.0",
-  "python-dotenv>=1.0.0",
-  "requests>=2.32.0",
-]
+dependencies = []
 
 [dependency-groups]
 dev = [

@@ -1,10 +1,8 @@
 # ShopVac Rat Trap
 
-> **⚠️ Work in Progress ⚠️**
->
-> This project is under active development. Documentation, features, and hardware recommendations are subject to change.
-
-## 🎯 Overview
+[![Tests](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/tests.yml/badge.svg)](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/tests.yml)
+[![Firmware](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/esphome-compile.yml/badge.svg)](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/esphome-compile.yml)
+[![Docs](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/deploy-docs.yml/badge.svg)](https://bandwith.github.io/ShopVacRatTrap/)
 
 A printed tube trap that switches on a shop vacuum when three sensors agree a rodent is inside. It is one unit with one power cord. Every part plugs in or clicks in.
 
@@ -16,76 +14,32 @@ A printed tube trap that switches on a shop vacuum when three sensors agree a ro
 - **ESPHome firmware**: works offline, with optional Home Assistant integration
 - **Optional camera**: [pictures of what enters the tube](docs/hardware/camera.md), about $25 more
 
-**Status:** the firmware compiles and the 3D models pass their checks, but this design has not been printed or run on hardware yet.
+> [!NOTE]
+> The firmware compiles and the 3D models pass their checks, but this design has not been printed or run on hardware yet.
 
-## 🔐 Safety
+> [!WARNING]
+> Only use a 120V vacuum rated 8A or less, and never open the Atom Socket. The switch on the power cord is the emergency stop. Read the [Safety Guidelines](docs/getting-started/safety.md) before you buy anything.
 
-**⚠️ Only use a 120V vacuum rated 8A or less. Never open the Atom Socket.** The switch on the power cord is the emergency stop.
-
-**Read the [Safety Guidelines](docs/getting-started/safety.md) before you buy anything.**
-
-## 🚀 Quick Start
+## Build one
 
 1. [Order the parts](docs/hardware/bom.md) and print the files in [`3d_models/`](3d_models/README.md)
 2. [Load the firmware](docs/software/installation.md)
 3. [Put it together](docs/hardware/assembly.md) with the [wiring diagram](docs/WIRING_DIAGRAM.md)
 4. [Test it](docs/software/testing.md), first with a lamp
 
-Preview the documentation with `uv sync --group docs && uv run mkdocs serve`.
+All documentation is on the [project site](https://bandwith.github.io/ShopVacRatTrap/).
 
-## 📖 Documentation Structure
+## Contribute
 
-| Document | Purpose |
-|----------|---------|
-| [Getting Started](docs/getting-started/index.md) | Safety, overview, quick start |
-| [Hardware](docs/hardware/index.md) | Parts, electrical, assembly, sensor logic |
-| [Software](docs/software/index.md) | ESPHome, testing, Home Assistant |
-| [Reference](docs/reference/index.md) | Troubleshooting, FAQ, glossary |
-| [Contributing](docs/contributing/index.md) | How to contribute, code style |
+See [Contributing](docs/contributing/index.md). Questions and bugs go to [Issues](https://github.com/bandwith/ShopVacRatTrap/issues).
 
-## 🤝 Contributing
+## License and legal
 
-Contributions welcome! See [Contributing Guide](docs/contributing/development.md) for guidelines.
+Licensed under the CERN Open Hardware Licence Version 2 - Permissive (`CERN-OHL-P-2.0`), see [LICENSE](LICENSE).
 
-**Quick setup:**
-```bash
-# Install dependencies (add --group firmware for the ESPHome toolchain)
-uv sync
-source .venv/bin/activate
+This project is for educational and experimental purposes. Vacuum-based rodent traps may be covered by patents. Before you build one for anything beyond personal experiments, do your own patent search and talk to a patent attorney. The authors provide this design "as is", without warranty, and accept no liability.
 
-# Install prek hooks
-prek install
-```
+## Credits
 
-**Code style:** [Contributing Guide](docs/contributing/code-style.md)
-
-## 📜 License
-
-Licensed under the CERN Open Hardware Licence Version 2 - Permissive (`CERN-OHL-P-2.0`) - see [LICENSE](LICENSE) file.
-
-## ⚠️ Legal Disclaimer
-
-**IMPORTANT:** This project is for educational and experimental purposes only.
-
-The vacuum-based rodent trap concept may be subject to patent protection. Before building, especially for commercial purposes:
-
-1. Conduct thorough patent research
-2. Consult with a patent attorney
-
-The authors provide this design "as is" without warranty and assume no liability for legal issues arising from its use.
-
-## 🙏 Credits
-
-- **Inspiration**: [Shop Rodent Stoppers Rat Vac](https://shoprodentstoppers.com/products/rat-vac-motion-sensor-rodent-catching-systems)
-- **Forked From**: [shellster/ShopVacRatTrap](https://github.com/shellster/ShopVacRatTrap)
-
-## 📞 Support
-
-- **Documentation**: [Read the Docs](https://shopvac-rat-trap.readthedocs.io)
-- **Issues**: [GitHub Issues](https://github.com/bandwith/ShopVacRatTrap/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/bandwith/ShopVacRatTrap/discussions)
-- **Community**: [Home Assistant](https://community.home-assistant.io) | [ESPHome Discord](https://discord.gg/KhAMKrd)
-
----
-
-**Ready to build?** → [Quick Start Guide](docs/getting-started/quick-start.md)
+- Inspired by the [Rat Vac](https://shoprodentstoppers.com/products/rat-vac-motion-sensor-rodent-catching-systems) from Shop Rodent Stoppers
+- Forked from [shellster/ShopVacRatTrap](https://github.com/shellster/ShopVacRatTrap)

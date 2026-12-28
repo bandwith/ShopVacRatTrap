@@ -2,7 +2,7 @@
 
 ## Project Context
 This project is an IoT-based rodent control system using an M5Stack Atom Lite (ESP32), ESPHome, and Python.
-It involves hardware control, 3D printing, and automated BOM management.
+It involves hardware control and 3D printing.
 
 ## Coding Standards
 - **Python**: Follow PEP 8. Use `ruff` for linting and formatting. Type hinting is required.

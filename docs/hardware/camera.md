@@ -56,54 +56,53 @@ Connect the cables as shown above. The cord switch does not turn the camera off.
 
 ## Take pictures
 
-Add this to Home Assistant. The first snapshot is thrown away because the camera keeps one old picture waiting.
+Add this [automation](../software/home-assistant.md#automations) to Home Assistant. The first snapshot is thrown away because the camera keeps one old picture waiting.
 
 ```yaml
-automation:
-  - alias: "Rat Trap - Take Picture"
-    trigger:
-      - platform: state
-        entity_id: binary_sensor.rat_trap_tube_occupied
-        from: "off"
-        to: "on"
-    action:
-      - service: light.turn_on
-        target:
-          entity_id: light.rat_trap_camera_light
-        data:
-          rgb_color: [255, 255, 255]
-          brightness_pct: 100
-      - delay:
-          milliseconds: 500
-      - service: camera.snapshot
-        continue_on_error: true
-        target:
-          entity_id: camera.rat_trap_camera
-        data:
-          filename: /media/rat_trap/last.jpg
-      - service: camera.snapshot
-        continue_on_error: true
-        target:
-          entity_id: camera.rat_trap_camera
-        data:
-          filename: /media/rat_trap/last.jpg
-      - service: camera.snapshot
-        continue_on_error: true
-        target:
-          entity_id: camera.rat_trap_camera
-        data:
-          filename: "/media/rat_trap/{{ now().strftime('%Y-%m-%d_%H-%M-%S') }}.jpg"
-      - service: light.turn_off
-        target:
-          entity_id: light.rat_trap_camera_light
+alias: Rat Trap - Take picture
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.rat_trap_tube_occupied
+    from: "off"
+    to: "on"
+actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.rat_trap_camera_light
+    data:
+      rgb_color: [255, 255, 255]
+      brightness_pct: 100
+  - delay:
+      milliseconds: 500
+  - action: camera.snapshot
+    continue_on_error: true
+    target:
+      entity_id: camera.rat_trap_camera
+    data:
+      filename: /media/rat_trap/last.jpg
+  - action: camera.snapshot
+    continue_on_error: true
+    target:
+      entity_id: camera.rat_trap_camera
+    data:
+      filename: /media/rat_trap/last.jpg
+  - action: camera.snapshot
+    continue_on_error: true
+    target:
+      entity_id: camera.rat_trap_camera
+    data:
+      filename: "/media/rat_trap/{{ now().strftime('%Y-%m-%d_%H-%M-%S') }}.jpg"
+  - action: light.turn_off
+    target:
+      entity_id: light.rat_trap_camera_light
 ```
 
 The pictures appear under **Media → My media → rat_trap**. They are turned by 90 degrees, because the camera sits along the tube. Nothing deletes old ones.
 
-To get the picture with the [capture alert](../software/home-assistant.md#basic-capture-notification), add this line under its inner `data:`, next to `tag:`:
+To get the picture with the [capture alert](../software/home-assistant.md#capture-alert), add this line under its inner `data:`, next to `tag:`:
 
 ```yaml
-            image: /media/local/rat_trap/last.jpg
+        image: /media/local/rat_trap/last.jpg
 ```
 
 The picture is taken about a second after something enters the tube. A rodent that sets the vacuum off sooner may already be gone. The light may also startle it.

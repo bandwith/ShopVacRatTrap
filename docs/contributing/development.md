@@ -1,87 +1,60 @@
-> **⚠️ Work in Progress ⚠️**
->
-> This project is under active development. The documentation, features, and hardware recommendations are subject to change. Please check back for updates.
+# Development Setup
 
-# Contributing to the ShopVac Rat Trap Project
+## Install
 
-First off, thank you for considering contributing to this project! We welcome any contributions that improve the design, functionality, and documentation.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), and [OpenSCAD](https://openscad.org/downloads.html) if you change the 3D models. uv installs the right Python version by itself.
 
-This document provides guidelines for contributing to the project. Please read it carefully to ensure a smooth and effective contribution process.
-
-## How to Contribute
-
-We welcome contributions in several forms:
-- **Bug Reports**: If you find a bug in the design, code, or documentation, please [create an issue](https://github.com/bandwith/ShopVacRatTrap/issues).
-- **Feature Requests**: If you have an idea for a new feature or an improvement to an existing one, please [create an issue](https://github.com/bandwith/ShopVacRatTrap/issues) to discuss it first.
-- **Pull Requests**: If you've fixed a bug or implemented a new feature, we welcome pull requests.
-
-## Getting Started
-
-To get started, you'll need to fork the repository and clone it to your local machine:
 ```bash
-git clone https://github.com/bandwith/ShopVacRatTrap.git
+git clone https://github.com/YOUR_USERNAME/ShopVacRatTrap.git
 cd ShopVacRatTrap
+uv sync --group firmware --group docs
+uv run prek install
 ```
 
-### Development Environment
+Leave out `--group firmware` if you do not build the firmware: it is a large download. `source ./start-dev.sh` does the install, except the docs tools, and activates the environment.
 
-The project has two main parts: the OpenSCAD 3D models and the Python scripts for automation.
+## Where things are
 
-#### OpenSCAD
-- **Installation**: Download and install [OpenSCAD](https://openscad.org/downloads.html) for your operating system.
-- **Usage**: You can open the `.scad` files in the `3d_models/` directory to view and modify the designs. The complete system visualization is in `3d_models/assembly.scad` and shared parametric dimensions/joints are defined in `3d_models/trap_modules.scad`.
+| Folder | Contents |
+|--------|----------|
+| `3d_models/` | OpenSCAD sources and the STL files made from them |
+| `esphome/` | [Firmware](../software/esphome-config.md) |
+| `docs/` | This site |
+| `.github/scripts/` | STL build and parts list check |
+| `tests/` | Tests for models, parts list, docs and detection logic |
+| `BOM_*.csv` | Parts lists |
 
-#### Python Scripts
-The Python scripts are used for BOM management and other automation tasks.
-- **Prerequisites**: Install [uv](https://docs.astral.sh/uv/) for fast, reliable Python environment management:
-  ```bash
-  curl -LsSf https://astral.sh/uv/install.sh | sh
-  ```
-- **Dependencies**: Dependencies are declared in `pyproject.toml` and locked in `uv.lock`. `uv sync` creates `.venv` with the Python version from `.python-version`:
-  ```bash
-  uv sync                    # BOM scripts + dev tools (pytest, ruff, prek)
-  uv sync --group firmware   # also install the ESPHome toolchain
-  source .venv/bin/activate  # On Windows, use `.venv\Scripts\activate`
-  ```
-  Or run `source ./start-dev.sh` to sync, activate and install the prek hooks in one step.
-- **Changing dependencies**: Use `uv add <pkg>` (or `uv add --group dev <pkg>`), or edit `pyproject.toml` and run `uv lock`. Commit `pyproject.toml` and `uv.lock` together.
+## Checks
 
-## Coding Conventions
+GitHub runs these on a pull request when it changes related files. Run the ones that match your change:
 
-### OpenSCAD
-- **Modularity**: Strive to create small, reusable modules. Complex components should be broken down into smaller parts.
-- **Parameterization**: Use variables for dimensions, tolerances, and other key parameters. This makes the designs easier to customize and maintain.
-- **Comments**: Add comments to explain complex geometric operations or design choices.
-- **Naming**: Use descriptive names for variables and modules (e.g., `latch_arm_thickness` instead of `lat`).
+```bash
+uv run pytest
+uv run prek run --all-files        # stage new files first, or they are skipped
+uv run --group docs mkdocs build --strict
+uv run --group firmware esphome config esphome/rat-trap.yaml
+```
 
-### Python
-- **Style**: Follow the [PEP 8](<https://www.python.org/dev/peps/pep-0008/>) style guide.
-- **Type Hinting**: Use type hints for function arguments and return values.
-- **Docstrings**: Add docstrings to all modules, classes, and functions to explain their purpose.
+After a change to `detection_logic.h`:
 
-## Running Tests
+```bash
+g++ -std=c++17 -I esphome/packages tests/firmware/test_detection_logic.cpp -o /tmp/test_det && /tmp/test_det
+```
 
-The project uses `pytest` for testing the Python scripts and 3D model meshes. Tests are located in the `tests/` directory.
+The firmware checks need an `esphome/secrets.yaml`, see [Installation](../software/installation.md#2-add-your-secrets).
 
-- **Run Tests**: To run the tests, simply run `pytest` from the root directory:
-  ```bash
-  pytest
-  ```
-- **Adding Tests**: If you add new functionality to a Python script, please add corresponding tests in the `tests/` directory. We use `pytest` fixtures and mocks to test isolated components.
+## Common changes
 
-## Submitting Pull Requests
+**A 3D model:** build the STL again and commit it with the source. After a change to `trap_modules.scad` or `helpers.scad`, build all of them by leaving out the file name.
 
-When you are ready to submit a pull request, please follow these steps:
-1.  **Create a new branch** for your changes:
-    ```bash
-    git checkout -b feature/my-new-feature
-    ```
-2.  **Make your changes** and commit them with a clear and descriptive commit message.
-3.  **Push your branch** to your fork:
-    ```bash
-    git push origin feature/my-new-feature
-    ```
-4.  **Open a pull request** from your fork to the main repository.
-5.  **In the pull request description**, explain the changes you've made and why. If your pull request addresses an open issue, please reference it (e.g., "Fixes #123").
+```bash
+uv run python .github/scripts/build.py --build 3d_models/bait_cap.scad
+```
 
-Thank you for your contributions!
+**A sensor:** add its driver to `HARDWARE_DRIVERS` in `.github/scripts/bom_audit.py` and the part to a `BOM_*.csv`. The tests fail if the firmware uses a part that nobody can order.
+
+**An entity name:** Home Assistant builds the entity ID from it, so update the docs too. The tests find IDs that no longer exist.
+
+**A Python package:** use `uv add --group dev <package>` and commit `pyproject.toml` and `uv.lock` together.
+
+**These docs:** `uv run --group docs mkdocs serve` shows a live preview.

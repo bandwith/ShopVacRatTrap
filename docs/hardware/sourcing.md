@@ -23,14 +23,10 @@ Quantities and prices are in the [Bill of Materials](bom.md).
 - **Grove cable:** any 1m HY2.0-4P cable without a locking tab. Longer cables may cause sensor errors.
 - **Power cord:** any UL-listed 16AWG NEMA 5-15P to C13 cord with an inline switch.
 
-<a id="automated-bom-management"></a>
-## Price checks
+## Check the parts list
 
-The BOM scripts look prices up at Mouser, which does not carry every part here:
+This works offline and checks that every sensor in the firmware has a part in the list:
 
 ```bash
-uv run python .github/scripts/bom_manager.py --bom-file BOM_CONSOLIDATED.csv --validate
 uv run python .github/scripts/bom_audit.py
 ```
-
-The first needs a Mouser API key. The second works offline and checks that every sensor in the firmware has a part in the list.

@@ -13,7 +13,7 @@ cd ShopVacRatTrap
 uv sync --group firmware
 ```
 
-The Home Assistant ESPHome add-on works too.
+The ESPHome Device Builder app in Home Assistant works too. Copy the whole `esphome/` folder into it.
 
 ## 2. Add your secrets
 

@@ -1,7 +1,7 @@
 # Hardware
 
 - [Bill of Materials](bom.md): what to buy
-- [Component Sourcing](sourcing.md): links, substitutes and price tools
+- [Component Sourcing](sourcing.md): links and substitutes
 - [Component Dimensions](component-dimensions.md): the sizes the printed parts rely on
 - [Electrical Design](electrical.md): power, pins and limits
 - [Wiring Diagram](../WIRING_DIAGRAM.md): every cable on one page

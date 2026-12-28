@@ -40,6 +40,7 @@ Fill a small bottle with warm water. Disarm the trap with the button, put the bo
 Now switch the lamp off at its own switch, arm the trap and press **Manual Trigger**.
 
 - [ ] **Last Fault** says "Vacuum did not start", the light turns blue and **Capture Count** does not change
+- [ ] Wait 5 seconds, then turn the cord switch off and on: the light is blue again and **Last Fault** still says the same
 
 Switch the lamp on, arm the trap, press **Manual Trigger** and leave an object in front of the sensors.
 

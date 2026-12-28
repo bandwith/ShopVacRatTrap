@@ -64,14 +64,6 @@ gasket_groove_width = 2.5;          // Width of sealing groove (mm)
 gasket_groove_depth = 1.5;          // Depth of sealing groove (mm)
 
 // ============================================================
-// SPLIT BODY JOINT PARAMETERS (front/rear halves)
-// ============================================================
-alignment_pin_diameter = 6;         // Alignment pin OD (mm)
-alignment_pin_length = 12;          // Pin insertion depth (mm)
-oring_groove_width = 3;             // For 2.5mm cross-section O-ring
-oring_groove_depth = 1.5;           // Depth of O-ring channel
-
-// ============================================================
 // BOM COMPONENT DIMENSIONS - M5Stack Units (ToF U010, TMOS PIR U185, 6-DoF U228, Hub U006)
 // ============================================================
 // All share a 24mm wide, 8mm thick case.

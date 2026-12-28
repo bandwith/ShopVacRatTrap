@@ -3,8 +3,7 @@
 
 One interface, ``audit(bom_rows, esphome_dir)``, answers "can a builder order
 every electrical part this firmware needs, from the SKUs in the BOM?" without
-touching the network. It runs on every PR (via pytest and the CLI) so drift is
-caught before the scheduled Mouser validation ever runs.
+touching the network. It runs on PRs via pytest.
 
 Checks:
 

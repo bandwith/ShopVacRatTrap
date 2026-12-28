@@ -44,19 +44,3 @@ module flange(d, thick, center_hole_d, hole_d, inset, hole_count=4, angle_offset
         }
     }
 }
-
-// ========== ROUNDED BOX ==========
-// Generates a box with rounded vertical edges (XY plane rounding).
-// Uses minkowski sum of a reduced cube and a cylinder.
-// Parameters:
-//   x - total X dimension
-//   y - total Y dimension
-//   z - total Z dimension (height)
-//   r - corner radius
-module rounded_box(x, y, z, r) {
-    translate([r, r, 0])
-    minkowski() {
-        cube([x - 2*r, y - 2*r, z - 1]);
-        cylinder(r=r, h=1);
-    }
-}

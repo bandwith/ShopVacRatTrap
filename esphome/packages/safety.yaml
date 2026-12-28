@@ -13,6 +13,12 @@ switch:
     name: System Armed
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
+    # Save now, or a power cut within ESPHome's 60s write interval re-arms the trap.
+    # The fault text and count reach the save queue up to 1s later, hence the second save.
+    on_turn_off:
+      - lambda: global_preferences->sync();
+      - delay: 2s
+      - lambda: global_preferences->sync();
 
 binary_sensor:
   # The delay lets the motor's starting surge pass.

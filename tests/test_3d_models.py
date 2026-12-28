@@ -396,13 +396,21 @@ def test_build_script_skips_already_updated_stls(monkeypatch: pytest.MonkeyPatch
     assert "3d_models/bait_cap.scad" in changed
     assert "3d_models/trap_modules.scad" not in changed
 
-    # 4. Shared library updated alongside updated STLs -> skips unaffected SCADs
+    # 4. Shared library updated alongside one STL -> returns every other SCAD
     monkeypatch.setattr(
         build_script.subprocess,
         "run",
         lambda *a, **kw: DummyResult(
             "3d_models/trap_modules.scad\n3d_models/bait_cap.scad\n3d_models/bait_cap.stl\n"
         ),
+    )
+    changed = build_script.get_changed_scad_files()
+    assert "3d_models/bait_cap.scad" not in changed
+    assert len(changed) == len(PRINTABLE_PARTS) - 1
+
+    # 5. assembly.scad is not a library -> nothing to rebuild
+    monkeypatch.setattr(
+        build_script.subprocess, "run", lambda *a, **kw: DummyResult("3d_models/assembly.scad\n")
     )
     assert build_script.get_changed_scad_files() == []
 
