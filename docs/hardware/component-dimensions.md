@@ -11,7 +11,7 @@ The printed parts rely on these sizes. They are set in `3d_models/trap_modules.s
 | Grove (HY2.0-4P) plug | about 10 × 5.5 mm | Cable channel, 11.5 × 7 mm |
 | Tube | 101.6mm outside, 95.2mm inside | 4 inch PVC size |
 
-The socket sizes are from M5Stack's [drawing](https://docs.m5stack.com/en/atom/atom_socket) and the unit sizes from their product pages. The camera and RGB Unit sizes are from their drawings. The position of the sensor eyes was measured from product photos and the plug size is an estimate, so check them against your parts before printing.
+The socket sizes are from M5Stack's [drawing](https://docs.m5stack.com/en/atom/atom_socket) and the unit sizes from their product pages. The camera and RGB Unit sizes are from their drawings. All units, with the positions of their sensors, lens and LEDs, were compared with M5Stack's [3D files](https://github.com/m5stack/M5_Hardware). The plug size is an estimate, so check it against your parts before printing.
 
 ## Chew resistance
 

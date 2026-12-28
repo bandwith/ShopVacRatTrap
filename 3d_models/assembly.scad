@@ -163,7 +163,7 @@ module full_assembly() {
         if (with_camera)
             translate([_x_bait + e, 0, _ground_offset])
                 rotate([90, 0, 90])
-                    for (u = [[0, 20, 32], [180, 20, 32], [180, 75, 40]])
+                    for (u = [[180, 20, 32], [180, 75, 40]])
                         rotate([0, 0, u[0]])
                             translate([55, 0, u[1]])
                                 unit_placeholder(u[2]);

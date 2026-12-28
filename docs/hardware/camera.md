@@ -13,8 +13,7 @@ Takes a picture whenever something enters the tube and saves it in Home Assistan
 |-----|------|--------|-------|
 | 1 | [Unit CamS3-5MP](https://shop.m5stack.com/products/unit-cams3-wi-fi-camera-5mp), with USB-C adapter | M5Stack U174-B | $17.50 |
 | 1 | [RGB Unit](https://shop.m5stack.com/products/rgb-unit), the light | M5Stack U003 | $3.95 |
-| 1 | [Hub Unit](https://shop.m5stack.com/products/mini-hub-module), a second one | M5Stack U006 | $3.50 |
-| | **Total** | | **$24.95** |
+| | **Total** | | **$21.45** |
 
 Also needed: a USB phone charger (5V, 1A or more) with a USB-A to USB-C cable, a second wall outlet, and the printed `bait_station_camera` **instead of** `bait_station`. It takes the same cap and bolts and makes the trap 45mm longer.
 
@@ -23,17 +22,18 @@ Also needed: a USB phone charger (5V, 1A or more) with a USB-A to USB-C cable, a
 ```mermaid
 graph LR
     Charger[USB charger<br/>5V, 1A or more] --> |USB-C cable| Adapter[USB-C adapter<br/>from the camera box]
-    Adapter --> |20cm| Hub[Second Hub Unit]
-    Hub --> |20cm| Cam[Unit CamS3-5MP<br/>camera]
-    Hub --> |20cm: 5V, GND, signal GPIO20| Light[RGB Unit, socket IN<br/>light]
+    Adapter --> |20cm, into socket OUT| Light[RGB Unit<br/>light]
+    Light --> |20cm, from socket IN| Cam[Unit CamS3-5MP<br/>camera]
 ```
+
+The light passes the 5V on to the camera. The camera controls the light through the same cable, on GPIO20. If you swap **IN** and **OUT**, the camera works but the light stays dark.
 
 !!! danger "Never plug the camera into the trap's hub"
     Its two signal wires are USB lines. They would block the sensors, and the trap's 5V supply is [too small for both](electrical.md#5v-budget).
 
 ## Load the firmware
 
-It uses the same `secrets.yaml` as the trap. The first time, load it over USB, before assembly and without the hub:
+It uses the same `secrets.yaml` as the trap. The first time, load it over USB, before assembly and without the light:
 
 1. Bridge **G0** and **G** on the back of the camera with a jumper wire from its box.
 2. Plug the camera into the USB-C adapter and the adapter into your computer.
@@ -50,7 +50,6 @@ Stand `bait_station_camera` on the end with the wide socket. All units click in 
 |----------|------|-----------|
 | Side with the large window, upper | Camera | Lens toward the tube, cable up |
 | Side with the large window, lower | RGB Unit | LEDs toward the tube, socket **IN** up |
-| Side with the bait port, lower | Hub | Three outputs outward, input up |
 
 Connect the cables as shown above. The cord switch does not turn the camera off.
 

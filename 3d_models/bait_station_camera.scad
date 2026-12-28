@@ -1,7 +1,7 @@
 // ShopVac Rat Trap - Bait Station with Camera (optional)
 // Print this instead of bait_station to add the camera. Same joints, port and cap,
 // 45mm longer. The camera (above) and its light (below) clip in at -X and look
-// across the tube at the bait port. Their hub clips in at +X, below the port.
+// across the tube at the bait port.
 
 include <trap_modules.scad>
 
@@ -9,7 +9,7 @@ include <trap_modules.scad>
 
 bait_length = 125;                  // Tube body length
 cradle_width = 70;                  // Cradle base width (clears 45-deg flange bolts)
-port_z = 105;                       // Leaves room for the hub and its plug below
+port_z = 105;                       // Beyond the lens, so the rodent's body is in view
 
 // Unit CamS3-5MP and RGB Unit, from M5Stack's drawings
 camera_length = 40;                 // Case length (mm)
@@ -58,8 +58,7 @@ module bait_station_camera() {
             tube_cradle_base(bait_length, cradle_width=cradle_width);
             bayonet_bait_port_boss(port_z);
             unit_mounts(bait_length, [[180, unit_low_z[0], unit_length],
-                                      [180, unit_low_z[1], camera_length],
-                                      [0, unit_low_z[0], unit_length]]);
+                                      [180, unit_low_z[1], camera_length]]);
         }
         bayonet_bait_port_cuts(port_z);
         rotate([0, 0, 180])

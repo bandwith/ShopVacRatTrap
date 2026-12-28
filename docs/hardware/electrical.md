@@ -64,4 +64,4 @@ Use the Grove port **on the controller**. The socket's own Grove port is directl
 | Controller restarts | Relay stays off, and detection is blocked for the cooldown time |
 | A sensor is missing or stops answering | Its signal turns off within a second, so the trap does not fire |
 
-The meter uses M5Stack's conversion factors but is not calibrated, so treat its readings as approximate.
+The meter's conversion factors follow from the socket's schematic and the [HLW8032 datasheet](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/atombase/atom_socket/DS_HLW8032_CN.pdf) (Chinese). The readings were not checked against another meter, so treat them as approximate.

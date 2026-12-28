@@ -459,8 +459,8 @@ module unit_mounts(body_length, units=[
     base_x = tube_id/2 + 1;
     pad_width = unit_width + 2*(print_tolerance + unit_clip_wall);
     difference() {
-        for (side = [0, 180])
-            rotate([0, 0, side])
+        for (m = units)
+            rotate([0, 0, m[0]])
                 translate([base_x, -pad_width/2, 0])
                     cube([unit_face_x - base_x, pad_width, lip_length + flange_thickness + body_length + 1]);
 
