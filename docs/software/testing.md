@@ -25,13 +25,17 @@ Press **Manual Trigger** for each of these. The lamp turns on for the vacuum run
 - [ ] It turns off by itself
 - [ ] Pressing the Atom Lite button turns it off at once, and the light turns blue
 - [ ] **Manual Trigger** does nothing while the light is blue
+
+Press the button to arm the trap again, press **Manual Trigger** and check that the lamp is on. Then use the cord switch.
+
 - [ ] The cord switch turns everything off at once
 
 ## 4. Detection
 
-Arm the trap, put a warm hand in the tube in front of the sensors and tap the tube.
+Fill a small bottle with warm water. Disarm the trap with the button, put the bottle in the tube in front of the sensors and take your hand out. Arm the trap again and tap the tube.
 
-- [ ] The lamp turns on only when hand and tap come together
+- [ ] The lamp stays off until you tap
+- [ ] Without the bottle, tapping does nothing
 
 Now switch the lamp off at its own switch, arm the trap and press **Manual Trigger**.
 
@@ -43,7 +47,7 @@ Switch the lamp on, arm the trap, press **Manual Trigger** and leave an object i
 
 ## 5. Vacuum
 
-Check the label: 120V and 8A or less. Plug the vacuum in instead of the lamp, leave its switch on, and press **Manual Trigger**.
+Check the label: 120V and 8A or less. Switch the trap off at the cord and unplug it. Plug the vacuum in instead of the lamp and leave its switch on. Turn the power on again, arm the trap and press **Manual Trigger**.
 
 - [ ] It runs and stops by itself
 - [ ] **Vacuum Power** stays under 1000W and no fault appears

@@ -32,7 +32,7 @@
       "scad_file": "3d_models/trap_body_front.scad",
       "stl_file": "3d_models/trap_body_front.stl",
       "quantity": 1,
-      "description": "Front body tube section with snap pegs for the sensor units",
+      "description": "Front body tube section with clip-in sensor mounts",
       "assembly_module": "placed_body_front"
     },
     {

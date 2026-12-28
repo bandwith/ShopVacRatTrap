@@ -1,4 +1,5 @@
 import sys
+import traceback
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -20,4 +21,5 @@ def test_http_error_never_exposes_api_key(monkeypatch):
 
     with pytest.raises(mouser_api.MouserAPIError, match="HTTP 404") as exc:
         client._make_request("https://api.mouser.com/x", {})
-    assert "SECRETKEY" not in str(exc.value)
+    # The whole traceback, because it would also show a chained requests error with the URL
+    assert "SECRETKEY" not in "".join(traceback.format_exception(exc.value))

@@ -5,11 +5,11 @@
 Load the [firmware](../software/installation.md) before you start, while the Atom Lite is still off the socket. Leave the power cord unplugged until the end.
 
 !!! note
-    These parts have not been test-printed yet. Print the vacuum adapter and the front body first and try the fits. `cradle_clearance` in `vacuum_adapter_universal.scad` adjusts the socket fit; `peg_diameter` and `peg_barb` in `trap_modules.scad` adjust the sensor pegs.
+    These parts have not been test-printed yet. Print the vacuum adapter and the front body first and try the fits. `cradle_clearance` in `vacuum_adapter_universal.scad` adjusts the socket fit; `unit_clip_wall` and `unit_clip_reach` in `trap_modules.scad` adjust the sensor clips.
 
 ## 1. Sensors
 
-Stand `trap_body_front` on its entrance end with the cable channel facing away from you. Each unit goes on two pegs, with its cable socket pointing **up**. Press until both pegs click.
+Stand `trap_body_front` on its entrance end with the cable channel facing away from you. Hold each unit with its cable socket pointing **up**. Hook its lower end behind the two small lips, then press the upper end toward the tube until both side clips snap over it. To remove it, bend one clip outward.
 
 | Position | Unit | Faces |
 |----------|------|-------|

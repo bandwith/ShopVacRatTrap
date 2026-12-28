@@ -14,7 +14,7 @@ Switch the trap off at the cord before you touch cables or reach into the tube.
 
 ## Vacuum keeps running
 
-**Turn off the cord switch.** If the light is not red, the relay is stuck: replace the socket.
+**Turn off the cord switch.** If the light was green, blue or yellow while the vacuum ran, or **Last Fault** says "Relay stuck", replace the socket. If you did not see the light, test again with a lamp.
 
 ## Vacuum does not start
 

@@ -1,12 +1,14 @@
 # Sensor Logic
 
-The vacuum runs only when **all three** signals agree at the same moment:
+The trap fires by itself only when **all three** signals agree at the same moment:
 
 | Signal | Sensor | Counts when |
 |--------|--------|-------------|
 | Distance | ToF Unit (VL53L0X) | The reading is between the near and far bounds (default 10-80mm) |
 | Body heat | TMOS PIR Unit (STHS34PF80) | Presence is detected |
 | Vibration | 6-DoF Unit (BMI270) | Acceleration is above the threshold (default 12 m/s²; gravity alone is 9.8) |
+
+**Manual Trigger** ignores the sensors and the cooldown: it starts the vacuum whenever the trap is armed.
 
 The rule is `is_rodent_detected` in `esphome/packages/detection_logic.h`. It favors missing a rodent over a false trigger. It has not been tested with real rodents yet.
 

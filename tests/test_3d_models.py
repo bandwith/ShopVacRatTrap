@@ -159,6 +159,48 @@ def _analyze_mesh(
     }
 
 
+def _floating_starts(stl_path: Path) -> list[tuple[float, float, float]]:
+    """Points above the bed where a layer starts with nothing below it.
+
+    That is a local minimum of the surface with solid above it: all faces around
+    a connected flat spot rise from it, and the flat spot itself faces down.
+    """
+    tris = _parse_stl(stl_path)
+    z_bed = min(v[2] for tri in tris for v in tri)
+    neighbours: dict[tuple[int, int, int], set[tuple[int, int, int]]] = defaultdict(set)
+    faces: dict[tuple[int, int, int], list[tuple]] = defaultdict(list)
+    for tri in tris:
+        keys = [_quantize(v) for v in tri]
+        for key in keys:
+            neighbours[key].update(k for k in keys if k != key)
+            faces[key].append(tri)
+
+    found = []
+    seen: set[tuple[int, int, int]] = set()
+    for start in neighbours:
+        if start in seen:
+            continue
+        flat, queue, is_minimum = [start], [start], True
+        seen.add(start)
+        while queue:
+            for other in neighbours[queue.pop()]:
+                if other[2] < start[2] - 10:  # 0.001mm
+                    is_minimum = False
+                elif other[2] <= start[2] + 10 and other not in seen:
+                    seen.add(other)
+                    flat.append(other)
+                    queue.append(other)
+        if not is_minimum or start[2] * 1e-4 < z_bed + 0.05:
+            continue
+        # The bottom of a pocket is a minimum too, but its faces point up
+        nz = 0.0
+        for a, b, c in {tri for key in flat for tri in faces[key]}:
+            nz += (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        if nz < 0:
+            found.append((start[0] * 1e-4, start[1] * 1e-4, start[2] * 1e-4))
+    return found
+
+
 @pytest.mark.parametrize("part_name", PRINTABLE_PARTS)
 def test_printable_part_manifold_and_print_orientation(part_name: str) -> None:
     """Every printable part must be a single watertight 2-manifold solid resting on z=0."""
@@ -365,6 +407,13 @@ def test_build_script_skips_already_updated_stls(monkeypatch: pytest.MonkeyPatch
     assert build_script.get_changed_scad_files() == []
 
 
+def test_parts_print_without_supports() -> None:
+    """No layer of a printable part may start in mid-air."""
+    for stl in sorted(MODELS_DIR.glob("*.stl")):
+        if stl.name != "assembly.stl":
+            assert _floating_starts(stl) == [], f"{stl.name} needs supports"
+
+
 def test_component_allowances_and_rodent_resistance() -> None:
     """Verify electronic component variation allowances, tool-free access, and rodent resistance."""
     trap_mods = (MODELS_DIR / "trap_modules.scad").read_text(encoding="utf-8")
@@ -382,9 +431,12 @@ def test_component_allowances_and_rodent_resistance() -> None:
     assert get_num(trap_mods, "cable_channel_width") >= 11.0
     assert get_num(trap_mods, "cable_channel_height") >= 6.5
     assert get_num(trap_mods, "cable_channel_wall") >= 3.0
-    # Pegs must pass the 4.8mm holes, and their barbs must not
-    peg = get_num(trap_mods, "peg_diameter")
-    assert peg < 4.8 < peg + 2 * get_num(trap_mods, "peg_barb")
+    # Side clips must hold the case, but bend open without breaking (PETG yields at about 4%)
+    grip = get_num(trap_mods, "unit_clip_reach") - tol
+    strain = 1.5 * get_num(trap_mods, "unit_clip_wall") * grip
+    strain /= get_num(trap_mods, "unit_thickness") ** 2
+    assert grip >= 0.5
+    assert strain < 0.03
 
     # 2. Rodent-resistance structural wall & spigot invariants
     wall_t = get_num(trap_mods, "wall_thickness")

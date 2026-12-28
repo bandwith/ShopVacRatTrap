@@ -88,7 +88,7 @@ See [Component Sourcing](../hardware/sourcing.md) for:
 
 **Atom Socket and power cord**: Use the listed parts, or a UL-listed cord with a switch. Never replace the socket with a bare relay
 
-**Sensors**: Other boards with the same chips work, but will not fit the printed pegs
+**Sensors**: Other boards with the same chips work, but may not fit the printed clips
 
 **3D printed parts**: Must use PETG/ASA for durability
 
@@ -195,10 +195,7 @@ Default is 8 seconds.
 
 ### Can I disable certain sensors?
 
-Yes, modify the ESPHome configuration to:
-- Comment out sensor definitions
-- Drop the signal from `is_rodent_detected` in `esphome/packages/detection_logic.h`
-- Disable specific sensor components
+Yes, but every use of the sensor has to go, not only its definition. For example, for the distance sensor: remove it from `sensors.yaml`, drop its signal from `is_rodent_detected` in `detection_logic.h` and from the call in `sensors.yaml`, and remove it from **Tube Occupied** and **Run Diagnostics**. `esphome config` names any use you missed. Fewer signals mean more false triggers.
 
 ### Can I add more sensors?
 

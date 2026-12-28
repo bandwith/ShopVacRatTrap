@@ -22,7 +22,7 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret ota_password
+    encryption: {} # uses the API key, so uploads need it
 
 wifi:
   id: wifi_component

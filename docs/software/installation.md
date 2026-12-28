@@ -5,6 +5,8 @@
 
 ## 1. Install the tools
 
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first, then:
+
 ```bash
 git clone https://github.com/bandwith/ShopVacRatTrap.git
 cd ShopVacRatTrap
@@ -24,7 +26,6 @@ Fill in `esphome/secrets.yaml` in plain text:
 ```yaml
 wifi_ssid: "YourNetworkName"
 wifi_password: "YourPassword"
-ota_password: "YourOTAPassword"
 api_encryption_key: "paste output of: openssl rand -base64 32"
 web_password: "YourWebPagePassword"  # user name is "admin"
 ap_password: "AtLeast8Characters"
@@ -40,7 +41,7 @@ Connect the Atom Lite to your computer with a USB-C data cable:
 uv run --group firmware esphome run esphome/rat-trap.yaml
 ```
 
-The light turns green. Later updates go over WiFi.
+The light turns yellow, because no sensors are connected yet. Later updates go over WiFi.
 
 ## 4. Check the sensors
 
@@ -48,6 +49,8 @@ You can do this before assembly. Plug the 100cm cable, hub and sensors into the 
 
 - [ ] WiFi is connected
 - [ ] The I2C scan finds `0x29`, `0x5A` and `0x68`
+
+The light is now green.
 
 The power meter only works on the socket.
 

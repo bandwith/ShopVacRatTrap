@@ -32,7 +32,7 @@ disabled by setting `"disabled": true` in the config.
 | File | Description | Supports Needed |
 |------|-------------|-----------------|
 | `trap_ramp_entrance.scad` | Flat ramp entrance with archway transition to tube | No |
-| `trap_body_front.scad` | Front body half (125mm), includes snap pegs for the sensor units, cradle base & cable channel | No |
+| `trap_body_front.scad` | Front body half (125mm), includes clip-in sensor mounts, cradle base & cable channel | No |
 | `bait_station.scad` | Inline bait station section (80mm) with side bayonet port | No |
 | `bait_cap.scad` | Standalone bayonet-twist cap for bait station port | No |
 | `trap_body_rear.scad` | Rear body half (125mm), includes cradle base & cable conduit | No |
@@ -126,7 +126,7 @@ All printable `.scad` files are modeled directly in their as-printed orientation
 | Model | Orientation | Notes |
 |-------|-------------|-------|
 | `trap_ramp_entrance` | Upright (wide entrance face down at `z=0`) | Tapers smoothly to top male flange without supports |
-| `trap_body_front` | Upright (female flange down at `z=0`) | Side pegs, windows and full-length cradle print without supports |
+| `trap_body_front` | Upright (female flange down at `z=0`) | Side clips, windows and full-length cradle print without supports |
 | `trap_body_rear` | Upright (female flange down at `z=0`) | Flanges at top/bottom, full-length cradle base |
 | `vacuum_adapter_universal` | Upright (female flange down at `z=0`) | Conical 45° steps, socket cradle and latch print as a single solid |
 | `bait_station` | Upright (female flange down at `z=0`) | Side bayonet port prints without supports |

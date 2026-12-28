@@ -55,6 +55,7 @@ class STHS34PF80Component : public PollingComponent,
     if (!this->read_byte(STHS34PF80_FUNC_STATUS, &status)) {
       ESP_LOGW(TAG, "Failed to read FUNC_STATUS");
       this->status_set_warning();
+      this->publish_state(false);  // a dead sensor must not keep reporting heat
       return;
     }
     this->status_clear_warning();

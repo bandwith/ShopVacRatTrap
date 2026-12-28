@@ -44,7 +44,7 @@ interval:
       - lambda: |-
           static int shown = -1;
           const bool fault = id(vacuum_overload).state || id(relay_stuck).state ||
-                             id(ir_presence).is_failed();
+                             id(ir_presence).is_failed() || id(ir_presence).status_has_warning();
           const int want = id(vacuum_relay).state ? 0 : fault ? 1 : id(system_armed).state ? 2 : 3;
           if (want == shown) return;
           shown = want;
@@ -118,7 +118,9 @@ script:
                             id: report_fault
                             reason: Tube not clear after the run - check the trap
                       else:
-                        - number.increment: capture_count
+                        - number.increment:
+                            id: capture_count
+                            cycle: false
                         - logger.log: Trap sequence complete
           else:
             - logger.log: Trap sequence blocked - disarmed
@@ -227,6 +229,8 @@ number:
 web_server:
   port: 80
   version: 2
+  ota: false # firmware uploads go through the encrypted API key instead
   auth:
+    type: digest # never sends the password itself
     username: admin
     password: !secret web_password

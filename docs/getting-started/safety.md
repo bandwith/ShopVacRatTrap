@@ -23,7 +23,7 @@ The socket has a Japanese PSE rating. We found no US (UL) listing and no motor r
 
 **Use the switch on the power cord.** It cuts the mains to everything, even if the controller has crashed or the relay has stuck. Keep it within reach and test it at setup and every three months.
 
-The button on the Atom Lite also stops the vacuum, but only while the firmware runs.
+The button on the Atom Lite also stops the vacuum, but only while the firmware runs and the relay works. It **cannot** stop a stuck relay.
 
 After you switch the power back on, the trap is armed again if it was armed before.
 

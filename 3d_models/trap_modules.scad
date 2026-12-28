@@ -74,14 +74,12 @@ oring_groove_depth = 1.5;           // Depth of O-ring channel
 // ============================================================
 // BOM COMPONENT DIMENSIONS - M5Stack Units (ToF U010, TMOS PIR U185, 6-DoF U228, Hub U006)
 // ============================================================
-// All share a 24mm wide, 8mm thick case with two LEGO-size holes.
+// All share a 24mm wide, 8mm thick case.
 unit_width = 24;                    // Case width (mm)
-unit_length = 32;                   // Case length; the 6-DoF unit is 24mm (mm)
-unit_thickness = 8;                 // Case thickness at the holes (mm)
-unit_hole_spacing = 16;             // Between the two holes (mm)
-unit_hole_z = 19.8;                 // Holes from the end opposite the cable socket (mm)
-unit_eye_z = 8;                     // Sensor eye from the same end (mm)
-imu_hole_z = 12;                    // Same as unit_hole_z, for the 24mm 6-DoF case (mm)
+unit_length = 32;                   // Case length (mm)
+imu_length = 24;                    // Case length of the 6-DoF unit (mm)
+unit_thickness = 8;                 // Case thickness (mm)
+unit_eye_z = 8;                     // Sensor eye from the end opposite the cable socket (mm)
 
 // ============================================================
 // BOM COMPONENT DIMENSIONS - Atom Socket (K055)
@@ -325,6 +323,20 @@ module bayonet_bait_port_cuts(z_center) {
                         cylinder(r=1.5, h=port_tip_x - (tube_id/2 - 6) + 2);
                 }
 
+            // The locking lip that starts at 55 deg would begin in mid-air at its outer
+            // corner. Cut it level with its inner corner, where the neck carries it.
+            lip_angle = bayonet_angle_offset + bayonet_entry_angle/2;
+            translate([0, 0, slot_base_x])
+                intersection() {
+                    difference() {
+                        cylinder(r=slot_inner_r + 4, h=slot_len + 1);
+                        translate([0, 0, -1])
+                            cylinder(r=slot_inner_r - 0.1, h=slot_len + 3);
+                    }
+                    translate([slot_inner_r * cos(lip_angle) - 0.1, slot_inner_r * sin(lip_angle) - 1, 0])
+                        cube([4, 6, slot_len + 1]);
+                }
+
             // 3x cylindrical L-slots at 55, 175, 295 deg (0.2mm radial step between
             // axial and rotational cuts avoids grazing cylindrical surface slivers)
             translate([0, 0, slot_base_x]) {
@@ -389,36 +401,72 @@ module trap_module_base(length, male_end=true, female_end=true) {
 }
 
 // ---------- SENSOR MOUNTS ----------
-// Flat pads on the +X and -X sides of a tube. M5Stack units snap onto two pegs
-// each, sensor side toward the tube and cable socket up (+Z). No tools needed.
+// Flat pads on the +X and -X sides of a tube. M5Stack units clip in without
+// tools, sensor side toward the tube and cable socket up (+Z): hook the lower end
+// behind the two lips, then press the upper end until both side clips snap over it.
 unit_face_x = 55;                   // Plane the units rest on, distance from tube axis
 unit_low_z = [20, 75];              // Lower end of each unit; leaves room for its plug
-peg_diameter = 4.6;                 // Fits the 4.8mm holes
-peg_barb = 0.4;                     // Barb height per side (mm)
-peg_slit = 1.4;                     // Lets the two halves of the peg flex (mm)
+unit_clip_wall = 1.4;               // Side clip thickness; thinner = softer snap (mm)
+unit_clip_reach = 1;                // How far the hooks reach over the case (mm)
+unit_lip = 1;                       // Lip height; stays below the hub's outputs (mm)
 eye_window_diameter = 8.5;          // Opening at the unit, widens 45 deg inward
 
-module unit_peg() {
-    rotate([0, 90, 0])
-        difference() {
-            translate([0, 0, -1]) {
-                cylinder(d=peg_diameter, h=unit_thickness + 1.3, $fn=32);
-                translate([0, 0, unit_thickness + 1.2])
-                    cylinder(d1=peg_diameter + 2*peg_barb, d2=peg_diameter - 1, h=2, $fn=32);
+// Holder for one unit: x=0 is the pad, z=0 the unit's lower end. Every overhang
+// is 45 degrees or a step of 1mm at most, so it prints upright without support.
+module unit_clip(length) {
+    side = unit_width/2 + print_tolerance;      // Inner face of the side clip
+    outer_y = side + unit_clip_wall;
+    front = unit_thickness + 0.1;               // Just in front of the seated unit
+    outer_x = unit_thickness + 2;
+    plug_half_width = 6.5;                      // Keeps the plug of the unit below clear
+    hook_z = length - 9.5;                      // Above the hub's outputs
+    top_z = length + 1.2;
+
+    for (m = [0, 1])
+        mirror([0, m, 0]) {
+            // Corner ledge with lip
+            translate([0, outer_y, 0])
+                rotate([90, 0, 0])
+                    linear_extrude(height=outer_y - plug_half_width)
+                        polygon([[-1, -outer_x - 2], [outer_x, -1], [outer_x, unit_lip],
+                                 [front, unit_lip], [front, -0.2], [-1, -0.2]]);
+
+            // Side clip
+            translate([0, outer_y, 0])
+                rotate([90, 0, 0])
+                    linear_extrude(height=unit_clip_wall)
+                        polygon([[-1, -1], [outer_x - 5, -1], [outer_x - 5, hook_z - 5],
+                                 [outer_x, hook_z], [outer_x, top_z], [-1, top_z]]);
+
+            // Hook over the front of the case, starting from nothing at 45 degrees
+            hull() {
+                translate([front, side, hook_z])
+                    cube([outer_x - front, 0.5, 0.01]);
+                translate([0, 0, hook_z + unit_clip_reach])
+                    linear_extrude(height=top_z - hook_z - unit_clip_reach)
+                        polygon([[front, side + 0.5], [front, side], [front + 0.2, side - unit_clip_reach],
+                                 [front + 0.5, side - unit_clip_reach], [outer_x, side], [outer_x, side + 0.5]]);
             }
-            translate([-5, -peg_slit/2, 2])
-                cube([10, peg_slit, unit_thickness + 4]);
+
+            // End stop against the rounded corner; leaves the clip's root free to bend
+            translate([3, 0, 0])
+                rotate([90, 0, 90])
+                    linear_extrude(height=front - 3 + 0.2)
+                        polygon([[side + 0.5, length - 1.6], [side, length - 1.6],
+                                 [side - unit_clip_reach, length - 0.6], [side - unit_clip_reach, top_z],
+                                 [side + 0.5, top_z]]);
         }
 }
 
 module unit_mounts(body_length) {
     socket_id = tube_od + 2*lip_clearance;
     base_x = tube_id/2 + 1;
+    pad_width = unit_width + 2*(print_tolerance + unit_clip_wall);
     difference() {
         for (side = [0, 180])
             rotate([0, 0, side])
-                translate([base_x, -unit_width/2, 0])
-                    cube([unit_face_x - base_x, unit_width, lip_length + flange_thickness + body_length + 1]);
+                translate([base_x, -pad_width/2, 0])
+                    cube([unit_face_x - base_x, pad_width, lip_length + flange_thickness + body_length + 1]);
 
         // Keep the female socket clear
         translate([0, 0, -1])
@@ -427,13 +475,12 @@ module unit_mounts(body_length) {
             cylinder(d1=socket_id, d2=tube_id, h=(socket_id - tube_id)/2 + 0.01);
     }
 
-    // [side, hole height]: ToF and TMOS on +X; 6-DoF (below) and hub (above) on -X
-    for (m = [[0, unit_low_z[0] + unit_hole_z], [0, unit_low_z[1] + unit_hole_z],
-              [180, unit_low_z[0] + imu_hole_z], [180, unit_low_z[1] + unit_hole_z]],
-         y = [-unit_hole_spacing/2, unit_hole_spacing/2])
+    // [side, lower end, case length]: ToF and TMOS on +X; 6-DoF (below) and hub (above) on -X
+    for (m = [[0, unit_low_z[0], unit_length], [0, unit_low_z[1], unit_length],
+              [180, unit_low_z[0], imu_length], [180, unit_low_z[1], unit_length]])
         rotate([0, 0, m[0]])
-            translate([unit_face_x, y, m[1]])
-                unit_peg();
+            translate([unit_face_x, 0, m[1]])
+                unit_clip(m[2]);
 }
 
 // Windows for the ToF and TMOS units. The -X side stays solid: the ToF sensor

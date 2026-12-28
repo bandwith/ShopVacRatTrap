@@ -29,23 +29,31 @@ sensor:
     accuracy_decimals: 0
     filters:
       - multiply: 1000 # driver reports metres
+      - timeout: 1s # NaN when the unit stops answering
 
   # Accelerometer axes in g, for the vibration signal in detection_logic.h
   - platform: motion
     type: acceleration_x
     internal: true
     id: accel_x
+    filters:
+      - timeout: 500ms # NaN when the unit stops answering, so an old knock can't count
   - platform: motion
     type: acceleration_y
     internal: true
     id: accel_y
+    filters:
+      - timeout: 500ms
   - platform: motion
     type: acceleration_z
     internal: true
     id: accel_z
+    filters:
+      - timeout: 500ms
 
   - platform: hlw8032
     uart_id: meter_uart
+    voltage_divider: 1.88 # from M5Stack's AtomSocket example; the default reads 9% low
     voltage:
       name: Mains Voltage
       filters:
@@ -59,6 +67,7 @@ sensor:
       id: vacuum_power
       filters:
         - throttle: 500ms
+        - timeout: 5s # NaN when the meter stops, so an old reading can't raise a fault
 
   - platform: template
     name: Total Vacuum Runtime
