@@ -3,6 +3,7 @@
 1. [Project Overview](overview.md): what it is and how it works
 2. [Safety Guidelines](safety.md): **read this before you buy**, it decides which vacuum you can use
 3. [Quick Start](quick-start.md): from parts to a working trap
+4. [Your First Detection](first-detection.md): a tutorial with the sensors on your desk, before you build
 
 ## What you need
 

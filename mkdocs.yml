@@ -119,6 +119,7 @@ nav:
       - System Overview: getting-started/overview.md
       - Safety First: getting-started/safety.md
       - Quick Start: getting-started/quick-start.md
+      - "Tutorial: First Detection": getting-started/first-detection.md
   - Hardware:
       - hardware/index.md
       - Bill of Materials: hardware/bom.md

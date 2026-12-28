@@ -21,6 +21,8 @@ The files are in [`3d_models/`](https://github.com/bandwith/ShopVacRatTrap/tree/
 
 Do this with the Atom Lite off the socket. Follow the [Installation Guide](../software/installation.md).
 
+New to this? Do [Your First Detection](first-detection.md) instead. It includes this step and shows you how the sensors work.
+
 ## 4. Put it together
 
 Follow the [Assembly Guide](../hardware/assembly.md).
