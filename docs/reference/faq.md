@@ -62,6 +62,10 @@ It has not been measured yet. All three sensors must agree before the vacuum run
 
 Not yet known. Small, light animals may not shake the tube enough. Lower the vibration threshold if the trap misses them.
 
+### Can I get pictures of the rodents?
+
+Yes, with the [optional camera](../hardware/camera.md), about $25.
+
 ### What shop vacuum should I use?
 
 A **120V vacuum with 8A or less on the label**, a two-prong plug and a switch that stays on. Many large shop vacuums draw 10-12A and must not be used. See [which vacuum you can use](../getting-started/safety.md#vacuum).

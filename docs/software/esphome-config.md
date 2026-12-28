@@ -5,6 +5,7 @@
 | File | Contents |
 |------|----------|
 | `esphome/rat-trap.yaml` | Entry point: name, packages, I2C bus |
+| `esphome/rat-trap-camera.yaml` | Firmware of the [optional camera](../hardware/camera.md) |
 | `packages/common.yaml` | Board, WiFi, API, updates |
 | `packages/sensors.yaml` | Sensors, power meter, detection |
 | `packages/safety.yaml` | Arming, overload and stuck-relay checks |

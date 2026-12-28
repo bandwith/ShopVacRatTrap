@@ -24,6 +24,22 @@ M5Stack gives no motor rating, and a vacuum draws a short surge when it starts. 
 
 M5Stack's schematic shows the low-voltage side separated from the mains by the supply module, an optocoupler and the relay, so the Grove cable is safe to touch.
 
+## 5V budget
+
+| Load | Highest current |
+|------|-----------------|
+| Atom Lite, WiFi sending (370mA) and status light | about 0.4A |
+| Relay coil | up to 0.2A, estimated |
+| Sensors and hub | about 0.05A |
+| **Trap** | **about 0.65A** |
+| Camera, WiFi sending | about 0.4A |
+| Camera light, full white | about 0.1A |
+| **Trap and camera** | **about 1.15A** |
+
+The socket's supply module gives about **1A**. That leaves a third spare for the trap alone, but it is too small for the camera as well, so the [camera](camera.md) has its own USB charger.
+
+M5Stack publishes no 5V rating. The 1A is from a shop listing of a module with nearly the same part number as in the socket's schematic. The WiFi figures are from the chips' datasheets; the rest is estimated, nothing was measured.
+
 ## Pins of the Atom Lite
 
 | GPIO | Function |

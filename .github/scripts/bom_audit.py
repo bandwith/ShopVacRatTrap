@@ -45,6 +45,8 @@ HARDWARE_DRIVERS: dict[str, frozenset[tuple[str, str]]] = {
     "vl53l0x": frozenset({("M5Stack", "U010")}),
     "sths34pf80": frozenset({("M5Stack", "U185")}),
     "bmi270": frozenset({("M5Stack", "U228")}),
+    "esp32_camera": frozenset({("M5Stack", "U174-B")}),
+    "psram": frozenset({("M5Stack", "U174-B")}),
 }
 
 # Drivers/keys with no part to order: ESPHome core, logical sensors, buses
@@ -213,11 +215,11 @@ def main(argv: list[str] | None = None) -> int:
     """CLI entry point: print findings, exit non-zero on any unwaived one."""
     root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--bom", type=Path, default=root / "BOM_CONSOLIDATED.csv")
+    parser.add_argument("--bom", type=Path, nargs="+", default=sorted(root.glob("BOM_*.csv")))
     parser.add_argument("--esphome", type=Path, default=root / "esphome")
     args = parser.parse_args(argv)
 
-    findings = audit(load_bom(args.bom), args.esphome)
+    findings = audit([row for path in args.bom for row in load_bom(path)], args.esphome)
     for finding in findings:
         print(finding)
     failures = [f for f in findings if not f.waived]

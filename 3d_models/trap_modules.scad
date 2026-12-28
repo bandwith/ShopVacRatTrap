@@ -458,7 +458,11 @@ module unit_clip(length) {
         }
 }
 
-module unit_mounts(body_length) {
+// Each unit: [side angle, lower end, case length]. Default is the front body:
+// ToF and TMOS on +X; 6-DoF (below) and hub (above) on -X.
+module unit_mounts(body_length, units=[
+    [0, unit_low_z[0], unit_length], [0, unit_low_z[1], unit_length],
+    [180, unit_low_z[0], imu_length], [180, unit_low_z[1], unit_length]]) {
     socket_id = tube_od + 2*lip_clearance;
     base_x = tube_id/2 + 1;
     pad_width = unit_width + 2*(print_tolerance + unit_clip_wall);
@@ -475,9 +479,7 @@ module unit_mounts(body_length) {
             cylinder(d1=socket_id, d2=tube_id, h=(socket_id - tube_id)/2 + 0.01);
     }
 
-    // [side, lower end, case length]: ToF and TMOS on +X; 6-DoF (below) and hub (above) on -X
-    for (m = [[0, unit_low_z[0], unit_length], [0, unit_low_z[1], unit_length],
-              [180, unit_low_z[0], imu_length], [180, unit_low_z[1], unit_length]])
+    for (m = units)
         rotate([0, 0, m[0]])
             translate([unit_face_x, 0, m[1]])
                 unit_clip(m[2]);

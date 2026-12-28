@@ -14,6 +14,7 @@ A printed tube trap that switches on a shop vacuum when three sensors agree a ro
 - **No soldering, no mains wiring**: the vacuum plugs into a ready-made switched outlet on the trap
 - **Three-signal detection**: distance, body heat and vibration must all agree
 - **ESPHome firmware**: works offline, with optional Home Assistant integration
+- **Optional camera**: [pictures of what enters the tube](docs/hardware/camera.md), about $25 more
 
 **Status:** the firmware compiles and the 3D models pass their checks, but this design has not been printed or run on hardware yet.
 

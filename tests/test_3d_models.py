@@ -493,8 +493,8 @@ def test_socket_latch_clears_the_power_inlet() -> None:
 
 
 def test_parts_manifest_schema_and_completeness() -> None:
-    """The parts manifest must declare all 6 printable parts with valid files and metadata."""
-    assert len(MANIFEST["parts"]) == 6
+    """The parts manifest must declare all printable parts with valid files and metadata."""
+    assert len(MANIFEST["parts"]) == 7
     names = set()
     for part in MANIFEST["parts"]:
         name = part["name"]

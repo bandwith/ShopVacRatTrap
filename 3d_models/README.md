@@ -34,10 +34,11 @@ disabled by setting `"disabled": true` in the config.
 | `trap_ramp_entrance.scad` | Flat ramp entrance with archway transition to tube | No |
 | `trap_body_front.scad` | Front body half (125mm), includes clip-in sensor mounts, cradle base & cable channel | No |
 | `bait_station.scad` | Inline bait station section (80mm) with side bayonet port | No |
+| `bait_station_camera.scad` | Optional: replaces the bait station (125mm), adds clips for a camera, light and hub | No |
 | `bait_cap.scad` | Standalone bayonet-twist cap for bait station port | No |
 | `trap_body_rear.scad` | Rear body half (125mm), includes cradle base & cable conduit | No |
 | `vacuum_adapter_universal.scad` | Stepped shop vac hose adapter with a slide-in Atom Socket cradle | No |
-| `assembly.scad` | Full 6-part assembly visualization (not printed) | N/A |
+| `assembly.scad` | Full assembly visualization; `with_camera = true` shows the camera version (not printed) | N/A |
 
 ### Shared Libraries (Not Printed)
 
@@ -130,6 +131,7 @@ All printable `.scad` files are modeled directly in their as-printed orientation
 | `trap_body_rear` | Upright (female flange down at `z=0`) | Flanges at top/bottom, full-length cradle base |
 | `vacuum_adapter_universal` | Upright (female flange down at `z=0`) | Conical 45° steps, socket cradle and latch print as a single solid |
 | `bait_station` | Upright (female flange down at `z=0`) | Side bayonet port prints without supports |
+| `bait_station_camera` | Upright (female flange down at `z=0`) | Teardrop camera window prints without supports |
 | `bait_cap` | Flat (closed outer face down at `z=0`) | 45° chamfered bayonet tabs print without supports |
 
 ## Generating STL Files

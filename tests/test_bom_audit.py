@@ -104,7 +104,8 @@ def test_secrets_files_are_ignored(tmp_path):
 
 
 def _repo_findings():
-    return audit(load_bom(ROOT / "BOM_CONSOLIDATED.csv"), ROOT / "esphome")
+    rows = [row for path in sorted(ROOT.glob("BOM_*.csv")) for row in load_bom(path)]
+    return audit(rows, ROOT / "esphome")
 
 
 def test_repository_bom_is_orderable():

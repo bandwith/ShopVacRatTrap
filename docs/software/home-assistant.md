@@ -146,6 +146,8 @@ automation:
             channel: Alerts
 ```
 
+For a picture with the alert, see the [optional camera](../hardware/camera.md).
+
 ### Fault Alert
 
 Sent for every fault: stuck relay, overload, vacuum did not start, tube not clear. A stuck relay needs you at once: only the switch on the power cord stops the vacuum.

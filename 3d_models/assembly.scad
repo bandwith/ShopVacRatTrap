@@ -1,5 +1,5 @@
 // ShopVac Rat Trap - Full Assembly Visualization
-// Transforms all 6 printable parts from their build-plate print orientations (z >= 0)
+// Transforms the printable parts from their build-plate print orientations (z >= 0)
 // into the horizontal assembled rat trap coordinate frame (Z >= 0 resting on ground).
 // Uses 'use' to import module definitions without executing top-level renders.
 
@@ -10,11 +10,14 @@ use <helpers.scad>
 use <trap_ramp_entrance.scad>
 use <trap_body_front.scad>
 use <bait_station.scad>
+use <bait_station_camera.scad>
 use <bait_cap.scad>
 use <trap_body_rear.scad>
 use <vacuum_adapter_universal.scad>
 
 // ========== ASSEMBLY PARAMETERS ==========
+
+with_camera = false;                // true = bait_station_camera instead of bait_station
 
 // Shared dimensions matching trap_modules.scad
 _tube_od = 101.6;
@@ -30,7 +33,7 @@ _ramp_length = 150;
 _ramp_advance = _ramp_length + _flange_thickness;                 // 155mm (Joint 1)
 _body_length = 125;
 _body_advance = _joint_height + _body_length + _flange_thickness; // 145mm (Joints 2 & 4)
-_bait_length = 80;
+_bait_length = with_camera ? 125 : 80;
 _bait_advance = _joint_height + _bait_length + _flange_thickness; // 100mm (Joint 3)
 
 // Axial positions of the 5 inline tube sections along +X
@@ -41,7 +44,7 @@ _x_rear = _x_bait + _bait_advance;                      // 400mm
 _x_adapter = _x_rear + _body_advance;                   // 545mm
 
 // Bait port parameters matching bait_station.scad & trap_modules.scad
-_bait_port_z = _joint_height + _bait_length / 2;        // 55mm along bait_station
+_bait_port_z = with_camera ? 105 : 55;                  // Along the bait station
 _bait_port_tip_r = _tube_od / 2 + 15;                   // 65.8mm from tube axis
 _bait_slot_base_r = _bait_port_tip_r - 4.8;             // 61.0mm lock slot base (above gusset)
 _bait_cap_height = 10;
@@ -85,6 +88,12 @@ module placed_bait_station(e=0) {
             bait_station_module();
 }
 
+module placed_bait_station_camera(e=0) {
+    translate([_x_bait + e, 0, _ground_offset])
+        rotate([90, 0, 90])
+            bait_station_camera();
+}
+
 module placed_bait_cap(e=0) {
     // Twist-locked onto bait_station's side-mounted (+Y_world) bayonet port.
     // Under rotate([90, 0, 0]), polar angle maps as theta_port = 180 - theta_cap;
@@ -124,7 +133,8 @@ module full_assembly() {
 
     // 3. Modular Bait Station (in-line between front and rear body halves)
     color("darkorange", 0.8)
-        placed_bait_station(e);
+        if (with_camera) placed_bait_station_camera(e);
+        else placed_bait_station(e);
 
     // 4. Bayonet Bait Cap (twist-locked onto bait_station port)
     color("goldenrod", 0.9)
@@ -150,6 +160,13 @@ module full_assembly() {
                     rotate([0, 0, u[0]])
                         translate([55, 0, u[1]])
                             unit_placeholder(u[2]);
+        if (with_camera)
+            translate([_x_bait + e, 0, _ground_offset])
+                rotate([90, 0, 90])
+                    for (u = [[0, 20, 32], [180, 20, 32], [180, 75, 40]])
+                        rotate([0, 0, u[0]])
+                            translate([55, 0, u[1]])
+                                unit_placeholder(u[2]);
     }
 }
 
