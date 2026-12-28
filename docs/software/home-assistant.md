@@ -30,7 +30,7 @@ ESPHome devices are automatically discovered in Home Assistant when on the same 
 | `sensor.rat_trap_mains_voltage` | Mains voltage | V |
 | `sensor.rat_trap_last_fault` | Last fault, or "none" | text |
 | `sensor.rat_trap_fault_count` | Faults since first start | count |
-| `number.rat_trap_capture_count` | Total captures | count |
+| `number.rat_trap_capture_count` | Captures since you last set it to 0. Counts a run when the vacuum ran and the tube was clear afterwards | count |
 | `sensor.rat_trap_wifi_signal_strength` | Signal strength | dBm |
 | `sensor.rat_trap_total_vacuum_runtime` | Total runtime | minutes |
 
@@ -38,9 +38,10 @@ ESPHome devices are automatically discovered in Home Assistant when on the same 
 
 | Entity ID | Description |
 |-----------|-------------|
-| `binary_sensor.rat_trap_rodent_detected` | Rodent presence |
+| `binary_sensor.rat_trap_rodent_detected` | All three signals agree right now |
 | `binary_sensor.rat_trap_trap_triggered` | Vacuum active |
 | `binary_sensor.rat_trap_ir_presence` | Body heat detected |
+| `binary_sensor.rat_trap_tube_occupied` | Distance or body heat sees something |
 | `binary_sensor.rat_trap_vacuum_overload` | Vacuum draws more than 1000W |
 | `binary_sensor.rat_trap_relay_stuck` | Power flows with the relay off |
 
@@ -128,8 +129,12 @@ automation:
     description: "Notify when rodent is captured"
     trigger:
       - platform: state
-        entity_id: binary_sensor.rat_trap_rodent_detected
-        to: "on"
+        entity_id: number.rat_trap_capture_count
+        not_from: ["unavailable", "unknown"]
+        not_to: ["unavailable", "unknown"]
+    condition:
+      - condition: template
+        value_template: "{{ trigger.to_state.state | int > trigger.from_state.state | int }}"
     action:
       - service: notify.mobile_app_your_phone
         data:
@@ -143,22 +148,21 @@ automation:
 
 ### Fault Alert
 
-A stuck relay needs you at once: only the switch on the power cord stops the vacuum.
+Sent for every fault: stuck relay, overload, vacuum did not start, tube not clear. A stuck relay needs you at once: only the switch on the power cord stops the vacuum.
 
 ```yaml
 automation:
   - alias: "Rat Trap - Fault Alert"
     trigger:
       - platform: state
-        entity_id:
-          - binary_sensor.rat_trap_relay_stuck
-          - binary_sensor.rat_trap_vacuum_overload
-        to: "on"
+        entity_id: sensor.rat_trap_fault_count
+        not_from: ["unavailable", "unknown"]
+        not_to: ["unavailable", "unknown"]
     action:
       - service: notify.mobile_app_your_phone
         data:
           title: "⚠️ Rat Trap Fault"
-          message: "{{ trigger.to_state.name }}. Switch the trap off at the cord."
+          message: "{{ states('sensor.rat_trap_last_fault') }}. Switch the trap off at the cord before you touch it."
           data:
             tag: rat_trap_fault
             importance: high
@@ -200,6 +204,29 @@ automation:
           message: "Rat trap armed for the day"
 ```
 
+### Empty the Canister
+
+A caught rodent starts to smell and rot within days. This reminds you every morning until you empty the canister and set **Capture Count** back to 0.
+
+```yaml
+automation:
+  - alias: "Rat Trap - Empty Canister"
+    trigger:
+      - platform: time
+        at: "08:00:00"
+    condition:
+      - condition: numeric_state
+        entity_id: number.rat_trap_capture_count
+        above: 0
+    action:
+      - service: notify.mobile_app_your_phone
+        data:
+          title: "Empty the rat trap"
+          message: "{{ states('number.rat_trap_capture_count') | int }} capture(s) in the canister. Empty it and set Capture Count to 0."
+          data:
+            tag: rat_trap_empty
+```
+
 ### Maintenance Reminder
 
 ```yaml
@@ -217,25 +244,6 @@ automation:
         data:
           title: "🔧 Rat Trap Maintenance"
           message: "Time for monthly sensor cleaning and inspection"
-```
-
-### Capture Count Milestone
-
-```yaml
-automation:
-  - alias: "Rat Trap - Capture Milestone"
-    description: "Celebrate capture milestones"
-    trigger:
-      - platform: state
-        entity_id: number.rat_trap_capture_count
-    condition:
-      - condition: template
-        value_template: "{{ trigger.to_state.state | int % 10 == 0 }}"
-    action:
-      - service: notify.mobile_app_your_phone
-        data:
-          title: "🎉 Rat Trap Milestone"
-          message: "Reached {{ states('number.rat_trap_capture_count') }} captures!"
 ```
 
 ## Advanced Features
@@ -269,8 +277,12 @@ automation:
   - alias: "Rat Trap - Persistent Capture Notification"
     trigger:
       - platform: state
-        entity_id: binary_sensor.rat_trap_rodent_detected
-        to: "on"
+        entity_id: number.rat_trap_capture_count
+        not_from: ["unavailable", "unknown"]
+        not_to: ["unavailable", "unknown"]
+    condition:
+      - condition: template
+        value_template: "{{ trigger.to_state.state | int > trigger.from_state.state | int }}"
     action:
       - service: persistent_notification.create
         data:
@@ -322,10 +334,9 @@ Example flow for advanced automations:
   {
     "id": "capture_flow",
     "type": "server-state-changed",
-    "name": "Rodent Detected",
+    "name": "Rodent Captured",
     "server": "home_assistant",
-    "entityid": "binary_sensor.rat_trap_rodent_detected",
-    "to": "on"
+    "entityid": "number.rat_trap_capture_count"
   }
 ]
 ```

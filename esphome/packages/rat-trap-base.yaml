@@ -72,7 +72,9 @@ switch:
       - script.execute: activate_trap_sequence
 
 script:
-  # safety_disarm stops this script, so an aborted run is not counted.
+  # Only counts a capture when the vacuum ran and the tube is clear afterwards.
+  # safety_disarm stops this script, so an aborted run is not counted either.
+  # report_fault must stay the last step of its branch for the same reason.
   - id: activate_trap_sequence
     mode: single
     then:
@@ -86,13 +88,38 @@ script:
             - lambda: id(last_trigger_time) = millis();
             - switch.turn_on: vacuum_relay
             - delay: !lambda return id(vacuum_runtime).state * 1000;
-            - switch.turn_off: vacuum_relay
-            - number.increment: capture_count
-            - lambda: id(total_vacuum_runtime) += id(vacuum_runtime).state / 60.0f;
-            - binary_sensor.template.publish:
-                id: trap_triggered
-                state: false
-            - logger.log: Trap sequence complete
+            # A dead meter reads NaN and passes. The extra second skips a bad reading.
+            - wait_until:
+                condition:
+                  lambda: return !(id(vacuum_power).state < ${idle_power_w});
+                timeout: 1s
+            - if:
+                condition:
+                  lambda: return id(vacuum_power).state < ${idle_power_w};
+                then:
+                  - script.execute:
+                      id: report_fault
+                      reason: Vacuum did not start - check its switch and plug
+                else:
+                  - switch.turn_off: vacuum_relay
+                  - lambda: id(total_vacuum_runtime) += id(vacuum_runtime).state / 60.0f;
+                  - binary_sensor.template.publish:
+                      id: trap_triggered
+                      state: false
+                  - wait_until:
+                      condition:
+                        binary_sensor.is_off: tube_occupied
+                      timeout: 10s
+                  - if:
+                      condition:
+                        binary_sensor.is_on: tube_occupied
+                      then:
+                        - script.execute:
+                            id: report_fault
+                            reason: Tube not clear after the run - check the trap
+                      else:
+                        - number.increment: capture_count
+                        - logger.log: Trap sequence complete
           else:
             - logger.log: Trap sequence blocked - disarmed
 
@@ -117,6 +144,8 @@ button:
             id(last_fault) = "Not responding: " + failed;
             id(fault_count)++;
           }
+          id(last_fault_sensor).update();
+          id(fault_count_sensor).update();
 
 globals:
   - id: last_trigger_time

@@ -12,12 +12,13 @@ The rule is `is_rodent_detected` in `esphome/packages/detection_logic.h`. It fav
 
 ## Set the far bound
 
-The ToF sensor looks across the tube, which is 95mm wide inside, so it sees the opposite wall when the trap is empty. Read **ToF Distance** with the trap empty and set **Detection Far Bound** about 20mm below that. Otherwise the distance signal is always on.
+The ToF sensor looks across the tube, which is 95mm wide inside, so it sees the opposite wall when the trap is empty. Read **ToF Distance** with the trap empty and set **Detection Far Bound** about 20mm below that. Otherwise the distance signal is always on. **Tube Occupied** must be off when the trap is empty.
 
 ## What happens when it fires
 
 1. All three signals agree, the trap is armed and the cooldown has passed.
-2. The vacuum runs for the set time (default 8 seconds).
-3. The trap waits before it can fire again (default 30 seconds, counted from the start of the run).
+2. The vacuum runs for the set time (default 8 seconds). If the power meter shows that it did not start, the trap reports a fault and disarms.
+3. The trap checks that the tube is clear. If something is still in front of the sensors after 10 seconds, it reports a fault and disarms, so it does not fire again by itself. Otherwise **Capture Count** goes up by one.
+4. The trap waits before it can fire again (default 30 seconds, counted from the start of the run).
 
 If the trap misses, lower the vibration threshold first. See [Troubleshooting](../reference/troubleshooting.md).

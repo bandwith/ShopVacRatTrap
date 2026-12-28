@@ -110,6 +110,18 @@ binary_sensor:
             - logger.log: All three signals agree - activating trap
             - script.execute: activate_trap_sequence
 
+  # Holds for 2 s because dark fur makes the ToF reading drop out. With an empty
+  # tube this must be off; if not, the far bound is too high.
+  - platform: template
+    name: Tube Occupied
+    id: tube_occupied
+    lambda: |-
+      return id(ir_presence).state ||
+             rat_trap::distance_in_range(id(distance_sensor).state, id(detection_near_mm).state,
+                                         id(detection_far_mm).state);
+    filters:
+      - delayed_off: 2s
+
 text_sensor:
   - platform: wifi_info
     ip_address:

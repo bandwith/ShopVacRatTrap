@@ -118,12 +118,7 @@ No. This version of the Atom Socket is for 100-120V.
 
 ### How often should I empty it?
 
-Depends on rodent activity. The capture count sensor tracks this. Typical:
-- Low activity: Monthly
-- Medium: Weekly
-- High activity: Every few days
-
-Home Assistant can send reminders based on capture count.
+Within a day of each catch, before it smells. Then set **Capture Count** back to 0. Home Assistant can [remind you every morning](../software/home-assistant.md#empty-the-canister). The trap cannot smell or see what is in the canister.
 
 ### What happens when it's full?
 

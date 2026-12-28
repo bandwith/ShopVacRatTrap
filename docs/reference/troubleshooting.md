@@ -21,7 +21,12 @@ Switch the trap off at the cord before you touch cables or reach into the tube.
 1. The light must be green before you trigger it.
 2. The vacuum's own switch must be on, and its plug fully in.
 3. If the light turns red but nothing runs, try a lamp. If the lamp works, check the vacuum. If not, the socket's fuse or relay has failed: replace the socket.
-4. **Last Fault** says "draws more than 1000 W": the vacuum is too large.
+4. **Last Fault** says "did not start": the relay was on but almost no power was used. Do steps 2 and 3, then press the button to arm the trap again.
+5. **Last Fault** says "draws more than 1000 W": the vacuum is too large.
+
+## Tube not clear after the run
+
+Switch off at the cord and look for a stuck rodent or debris in the tube. The trap can only see the front body, so check the other sections too. If the tube is empty but **Tube Occupied** stays on, set the far bound again: see [Sensor Logic](../hardware/sensor-logic.md). Then press the button to arm the trap.
 
 ## Sensors missing
 

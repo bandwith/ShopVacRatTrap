@@ -42,6 +42,7 @@ Use the Grove port **on the Atom Lite**. The socket's own Grove port is directly
 |-----------|----------|
 | More than 1000W for 2 seconds | Vacuum off, trap disarmed, fault reported |
 | More than 30W for 5 seconds with the relay off | Relay is stuck: trap disarmed, fault reported. **Only the cord switch stops the vacuum** |
+| Less than 30W at the end of a run | Vacuum did not start: trap disarmed, fault reported, no capture counted |
 | Controller restarts | Relay stays off, and detection is blocked for the cooldown time |
 | A sensor is missing at start-up | The three signals cannot agree, so the trap does not fire |
 

@@ -5,7 +5,7 @@
 
 substitutions:
   max_power_w: "1000" # M5Stack's recommended limit for the Atom Socket
-  stuck_power_w: "30" # above this with the relay off, the relay is stuck
+  idle_power_w: "30" # below this the vacuum is not running
 
 switch:
   - platform: template
@@ -33,7 +33,7 @@ binary_sensor:
     name: Relay Stuck
     id: relay_stuck
     device_class: problem
-    lambda: return !id(vacuum_relay).state && id(vacuum_power).state > ${stuck_power_w};
+    lambda: return !id(vacuum_relay).state && id(vacuum_power).state > ${idle_power_w};
     filters:
       - delayed_on: 5s
     on_press:
@@ -60,6 +60,8 @@ script:
           ESP_LOGE("safety", "%s", reason.c_str());
           id(last_fault) = reason;
           id(fault_count)++;
+          id(last_fault_sensor).update();
+          id(fault_count_sensor).update();
       - script.execute: safety_disarm
 
 globals:

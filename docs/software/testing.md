@@ -1,6 +1,6 @@
 # Testing Guide
 
-Do this after assembly and after every firmware change. Read the [Safety Guidelines](../getting-started/safety.md) first. You need a lamp with an ordinary plug.
+Do this after assembly and after every firmware change. Read the [Safety Guidelines](../getting-started/safety.md) first. You need a lamp with an ordinary plug and a bulb of 40W or more. With a smaller LED bulb the trap reports "Vacuum did not start" after each run, and you have to press the button to arm it again.
 
 ## 1. Start-up
 
@@ -16,6 +16,7 @@ Plug the lamp into the trap and the cord into a GFCI outlet, then turn on the co
 - [ ] **ToF Distance** shows about 100mm when empty and drops when you put an object inside
 - [ ] The far bound is set as described in [Sensor Logic](../hardware/sensor-logic.md)
 - [ ] **IR Presence** turns on for a warm hand
+- [ ] **Tube Occupied** is off when the tube is empty
 
 ## 3. Stopping
 
@@ -31,6 +32,14 @@ Press **Manual Trigger** for each of these. The lamp turns on for the vacuum run
 Arm the trap, put a warm hand in the tube in front of the sensors and tap the tube.
 
 - [ ] The lamp turns on only when hand and tap come together
+
+Now switch the lamp off at its own switch, arm the trap and press **Manual Trigger**.
+
+- [ ] **Last Fault** says "Vacuum did not start", the light turns blue and **Capture Count** does not change
+
+Switch the lamp on, arm the trap, press **Manual Trigger** and leave an object in front of the sensors.
+
+- [ ] **Last Fault** says "Tube not clear" about 10 seconds after the run
 
 ## 5. Vacuum
 
