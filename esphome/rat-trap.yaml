@@ -7,7 +7,7 @@ packages:
 
 substitutions:
   device_name: rat-trap
-  friendly_name: ShopVac Rat Trap
+  friendly_name: Rat Trap # entity IDs start with this: rat_trap_
 
 external_components:
   - source:
