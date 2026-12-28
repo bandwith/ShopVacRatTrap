@@ -1,84 +1,75 @@
 ---
 # esphome/packages/safety.yaml
+# The emergency stop is the switch on the power cord: it cuts the mains without
+# help from this firmware. Everything here is a second line of defence.
+
+substitutions:
+  max_power_w: "1000" # M5Stack's recommended limit for the Atom Socket
+  stuck_power_w: "30" # above this with the relay off, the relay is stuck
+
 switch:
   - platform: template
     id: system_armed
-    name: ${friendly_name} System Armed
+    name: System Armed
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
 
 binary_sensor:
-  # Emergency stop switch (GPIO18 - Safety critical)
-  - platform: gpio
-    pin:
-      number: 6
-      mode: INPUT_PULLUP
-      inverted: true
-    name: ${friendly_name} Emergency Stop
-    id: emergency_stop
+  # The delay lets the motor's starting surge pass.
+  - platform: template
+    name: Vacuum Overload
+    id: vacuum_overload
+    device_class: problem
+    lambda: return id(vacuum_power).state > ${max_power_w};
     filters:
-      - delayed_on: 100ms
-      - delayed_off: 100ms
+      - delayed_on: 2s
     on_press:
-      - logger.log: EMERGENCY STOP ACTIVATED - All operations halted
-      - script.execute: safety_disarm
+      - script.execute:
+          id: report_fault
+          reason: Vacuum draws more than ${max_power_w} W
+
+  # The delay lets the motor spin down.
+  - platform: template
+    name: Relay Stuck
+    id: relay_stuck
+    device_class: problem
+    lambda: return !id(vacuum_relay).state && id(vacuum_power).state > ${stuck_power_w};
+    filters:
+      - delayed_on: 5s
+    on_press:
+      - script.execute:
+          id: report_fault
+          reason: Relay stuck on - switch off at the power cord
 
 script:
-  # Reusable safety disarm procedure
   - id: safety_disarm
-    mode: single
     then:
-      - logger.log: System safety disarm initiated
+      - logger.log: Trap stopped and disarmed
       - switch.turn_off: vacuum_relay
+      - script.stop: activate_trap_sequence
       - binary_sensor.template.publish:
           id: trap_triggered
-          state: off
+          state: false
       - switch.turn_off: system_armed
 
-  # Thermal shutdown script
-  - id: thermal_shutdown
-    mode: single
-    then:
-      - logger.log: THERMAL SHUTDOWN ACTIVATED
-      - script.execute: safety_disarm
-      - deep_sleep.enter:
-          id: emergency_sleep
-          sleep_duration: ${emergency_sleep_duration} # 5 minute cooldown
-
-deep_sleep:
-  id: emergency_sleep
-  sleep_duration: ${emergency_sleep_duration} # 5 minute cooldown
-
-interval:
-  - interval: 5s
-    then:
-      - if:
-          condition:
-            lambda: return millis() < 5000; # First 5 seconds after boot
-          then:
-            # NEC 422.31(B): Ensure SSR is OFF during power-up (safety critical)
-            - switch.turn_off: vacuum_relay
-            - logger.log:
-                format: "Power-on sequencing: SSR disabled during boot (%s compliance)"
-                args: ["${safety_standard}"]
-
-  # NEC/IEC compliance monitoring
-  - interval: 60s
+  - id: report_fault
+    parameters:
+      reason: string
     then:
       - lambda: |-
-          // Log safety compliance status
-          ESP_LOGI("safety", "System running %s compliant at %s %s",
-                   "${safety_standard}",
-                   "${line_voltage}",
-                   "${line_frequency}");
+          ESP_LOGE("safety", "%s", reason.c_str());
+          id(last_fault) = reason;
+          id(fault_count)++;
+      - script.execute: safety_disarm
 
 globals:
   - id: fault_count
     type: int
-    restore_value: yes
+    restore_value: true
     initial_value: "0"
 
-  - id: last_fault_type
+  - id: last_fault
     type: std::string
-    restore_value: yes
-    initial_value: '""'
+    restore_value: true
+    max_restore_data_length: 100
+    initial_value: '"none"'

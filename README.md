@@ -4,102 +4,40 @@
 >
 > This project is under active development. Documentation, features, and hardware recommendations are subject to change.
 
-## ✨ Project Status
-
-**Current:** Ready for production printing (2025-11-27)
-
-**Recent Updates:**
-- ✅ Flat ramp entrance (no supports needed)
-- ✅ Integrated cable channels (rodent-proof routing)
-- ✅ BOM validated (26 components verified)
-- ✅ Complete assembly visualization
-
 ## 🎯 Overview
 
-This project provides complete design files for a professional-grade, IoT-enabled rodent trap system that connects to a standard shop vacuum. Features automated detection using multiple sensors and safe high-voltage switching.
+A printed tube trap that switches on a shop vacuum when three sensors agree a rodent is inside. It is one unit with one power cord. Every part plugs in or clicks in.
 
-**Key Features:**
-- Multi-sensor detection (VL53L4CX ToF, STHS34PF80 IR presence, LSM6DSOX vibration)
-- ESPHome-based ESP32-S3 control
-- Solid-state relay for safe AC switching
-- Integrated cable protection (no external conduit needed)
-- 3D printable components (PETG/ASA)
-- Optional camera integration (OV5640)
+![The assembled trap](docs/images/assembly.png)
 
-**Complete documentation:** [Read the Docs](https://shopvac-rat-trap.readthedocs.io) _(coming soon)_
+- **One vendor, one plug type**: M5Stack parts with Grove cables, about $63
+- **No soldering, no mains wiring**: the vacuum plugs into a ready-made switched outlet on the trap
+- **Three-signal detection**: distance, body heat and vibration must all agree
+- **ESPHome firmware**: works offline, with optional Home Assistant integration
 
-**Local preview:**
-```bash
-uv sync --group docs
-uv run mkdocs serve
-```
-
-### Quick Links
-
-- [🚨 Safety First](docs/getting-started/safety.md) - **Read before starting**
-- [⚡ Quick Start](docs/getting-started/quick-start.md) - Build in 5 steps
-- [🛒 Components](docs/hardware/bom.md) - Bill of Materials (~$246)
-- [🔧 Assembly](docs/hardware/assembly.md) - Step-by-step guide
-- [🏠 Home Assistant](docs/software/home-assistant.md) - Integration examples
-
-## ✨ Features
-
-- **🎯 Hybrid Detection**: VL53L4CX + STHS34PF80 + LSM6DSOX ("4 of 5" confirmation)
-- **📸 5MP Camera**: Optional OV5640 with autofocus (camera variant)
-- **🔌 Zero-Solder**: Complete STEMMA QT plug-and-play assembly
-- **📊 OLED Display**: 128x64 integrated status screen
-- **🏠 ESPHome**: Native Home Assistant integration
-- **⚡ Safety**: NEC/IEC compliant with multiple protection layers
-- **🌍 Global**: 120V/230V configurations
-
-## 🚀 Quick Start
-
-```bash
-# 1. Clone and setup
-git clone https://github.com/bandwith/ShopVacRatTrap.git
-cd ShopVacRatTrap
-
-# 2. Order components (see docs/hardware/sourcing.md)
-
-# 3. 3D print parts
-python .github/scripts/build.py --build  # Generate STLs
-# Print with PETG/ASA, 0.2mm layers, 40% infill
-
-# 4. Flash firmware
-cd esphome
-cp secrets.yaml.example secrets.yaml  # Add WiFi credentials
-esphome run rat-trap.yaml
-```
-
-**Full guide:** [Quick Start Documentation](docs/getting-started/quick-start.md)
-
-## 💰 Cost Estimate
-
-| Configuration | Components | Total |
-|---------------|------------|-------|
-| **Standard** | ESP32 + Sensors + Display + Power + Safety | ~$222 |
-| **+ Camera** | Adds OV5640 + IR LED + SD Card | ~$246 |
-
-**Detailed BOM:** [Component Sourcing Guide](docs/hardware/sourcing.md)
+**Status:** the firmware compiles and the 3D models pass their checks, but this design has not been printed or run on hardware yet.
 
 ## 🔐 Safety
 
-**⚠️ This project involves 120V/230V AC electrical connections.**
+**⚠️ Only use a 120V vacuum rated 8A or less. Never open the Atom Socket.** The switch on the power cord is the emergency stop.
 
-**Requirements:**
-- Understanding of AC electrical safety
-- Knowledge of NEC/IEC electrical codes
-- Proper safety equipment (PPE)
-- Licensed electrician for AC wiring (if not qualified)
+**Read the [Safety Guidelines](docs/getting-started/safety.md) before you buy anything.**
 
-**Read the [Safety Guidelines](docs/getting-started/safety.md) before proceeding.**
+## 🚀 Quick Start
+
+1. [Order the parts](docs/hardware/bom.md) and print the files in [`3d_models/`](3d_models/README.md)
+2. [Load the firmware](docs/software/installation.md)
+3. [Put it together](docs/hardware/assembly.md) with the [wiring diagram](docs/WIRING_DIAGRAM.md)
+4. [Test it](docs/software/testing.md), first with a lamp
+
+Preview the documentation with `uv sync --group docs && uv run mkdocs serve`.
 
 ## 📖 Documentation Structure
 
 | Document | Purpose |
 |----------|---------|
 | [Getting Started](docs/getting-started/index.md) | Safety, overview, quick start |
-| [Hardware](docs/hardware/index.md) | BOM, sourcing, electrical, assembly |
+| [Hardware](docs/hardware/index.md) | Parts, electrical, assembly, sensor logic |
 | [Software](docs/software/index.md) | ESPHome, testing, Home Assistant |
 | [Reference](docs/reference/index.md) | Troubleshooting, FAQ, glossary |
 | [Contributing](docs/contributing/index.md) | How to contribute, code style |

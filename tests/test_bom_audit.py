@@ -33,28 +33,35 @@ def _unwaived(findings):
     return {(f.check, f.subject) for f in findings if not f.waived}
 
 
-APDS_ROW = "Adafruit,3595,APDS9960,1,U8,Mouser,485-3595,7.50,7.50"
-APDS_FIRMWARE = "apds9960:\n  address: 0x39\nsensor:\n  - platform: apds9960\n"
+TOF_ROW = "M5Stack,U010,ToF Unit,1,U2,M5Stack,U010,8.50,8.50"
+TOF_FIRMWARE = "sensor:\n  - platform: vl53l0x\n"
 
 
 def test_clean_bom_and_firmware_has_no_findings(tmp_path):
-    assert audit(_bom(tmp_path, APDS_ROW), _firmware(tmp_path, APDS_FIRMWARE)) == []
+    assert audit(_bom(tmp_path, TOF_ROW), _firmware(tmp_path, TOF_FIRMWARE)) == []
 
 
 def test_hardware_driver_without_bom_row_fails(tmp_path):
-    findings = audit(_bom(tmp_path), _firmware(tmp_path, APDS_FIRMWARE))
-    assert ("firmware-coverage", "apds9960") in _unwaived(findings)
+    findings = audit(_bom(tmp_path), _firmware(tmp_path, TOF_FIRMWARE))
+    assert ("firmware-coverage", "vl53l0x") in _unwaived(findings)
 
 
 def test_hardware_driver_wrong_manufacturer_fails(tmp_path):
-    fake_row = "GenericCo,3595,APDS9960,1,U8,Mouser,485-3595,7.50,7.50"
-    findings = audit(_bom(tmp_path, fake_row), _firmware(tmp_path, APDS_FIRMWARE))
-    assert ("firmware-coverage", "apds9960") in _unwaived(findings)
+    fake_row = "GenericCo,U010,ToF Unit,1,U2,M5Stack,U010,8.50,8.50"
+    findings = audit(_bom(tmp_path, fake_row), _firmware(tmp_path, TOF_FIRMWARE))
+    assert ("firmware-coverage", "vl53l0x") in _unwaived(findings)
 
 
 def test_unknown_driver_must_be_classified(tmp_path):
     esphome = _firmware(tmp_path, "sensor:\n  - platform: shiny_new_sensor\n")
     assert ("unclassified-driver", "shiny_new_sensor") in _unwaived(audit([], esphome))
+
+
+def test_build_cache_is_ignored(tmp_path):
+    esphome = _firmware(tmp_path, "")
+    (esphome / ".esphome").mkdir()
+    (esphome / ".esphome" / "log.yaml").write_text("events:\n", encoding="utf-8")
+    assert audit([], esphome) == []
 
 
 def test_software_drivers_need_no_part(tmp_path):
@@ -112,22 +119,22 @@ def test_known_gaps_are_still_real():
     assert not stale, f"remove resolved waivers from KNOWN_GAPS: {sorted(stale)}"
 
 
-def test_repository_bom_has_zero_waived_gaps():
-    """All hardware options and drivers have 100% orderable BOM lines with zero waivers."""
-    waived = [str(f) for f in _repo_findings() if f.waived]
-    assert not waived, f"expected zero waived gaps, found: {waived}"
+def test_repository_bom_waives_only_the_power_cord():
+    """Everything except the power cord must be orderable in the M5Stack cart."""
+    waived = [(f.check, f.subject) for f in _repo_findings() if f.waived]
+    assert waived == [("single-distributor", "SW1")]
 
 
 def test_cli_exit_code(tmp_path, capsys):
     bom = tmp_path / "bom.csv"
     bom.write_text(HEADER, encoding="utf-8")
-    esphome = _firmware(tmp_path, APDS_FIRMWARE)
+    esphome = _firmware(tmp_path, TOF_FIRMWARE)
     assert main(["--bom", str(bom), "--esphome", str(esphome)]) == 1
-    assert "firmware-coverage: apds9960" in capsys.readouterr().out
+    assert "firmware-coverage: vl53l0x" in capsys.readouterr().out
 
 
 def test_cli_exit_code_clean_input(tmp_path):
     bom = tmp_path / "bom.csv"
-    bom.write_text(HEADER + APDS_ROW + "\n", encoding="utf-8")
-    esphome = _firmware(tmp_path, APDS_FIRMWARE)
+    bom.write_text(HEADER + TOF_ROW + "\n", encoding="utf-8")
+    esphome = _firmware(tmp_path, TOF_FIRMWARE)
     assert main(["--bom", str(bom), "--esphome", str(esphome)]) == 0

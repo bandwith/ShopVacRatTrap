@@ -25,13 +25,14 @@ ESPHome devices are automatically discovered in Home Assistant when on the same 
 | Entity ID | Description | Unit |
 |-----------|-------------|------|
 | `sensor.rat_trap_tof_distance` | Distance measurement | mm |
-| `sensor.rat_trap_apds_proximity` | Proximity level | 0-255 |
-| `sensor.rat_trap_environmental_temperature` | Ambient temp | °C |
-| `sensor.rat_trap_environmental_humidity` | Humidity | % |
-| `sensor.rat_trap_esp32_temperature` | Controller temp | °C |
-| `sensor.rat_trap_capture_count` | Total captures | count |
-| `sensor.rat_trap_wifi_signal` | Signal strength | dBm |
-| `sensor.rat_trap_vacuum_runtime` | Total runtime | minutes |
+| `sensor.rat_trap_vacuum_power` | Vacuum power | W |
+| `sensor.rat_trap_vacuum_current` | Vacuum current | A |
+| `sensor.rat_trap_mains_voltage` | Mains voltage | V |
+| `sensor.rat_trap_last_fault` | Last fault, or "none" | text |
+| `sensor.rat_trap_fault_count` | Faults since first start | count |
+| `number.rat_trap_capture_count` | Total captures | count |
+| `sensor.rat_trap_wifi_signal_strength` | Signal strength | dBm |
+| `sensor.rat_trap_total_vacuum_runtime` | Total runtime | minutes |
 
 ### Binary Sensors
 
@@ -39,17 +40,17 @@ ESPHome devices are automatically discovered in Home Assistant when on the same 
 |-----------|-------------|
 | `binary_sensor.rat_trap_rodent_detected` | Rodent presence |
 | `binary_sensor.rat_trap_trap_triggered` | Vacuum active |
-| `binary_sensor.rat_trap_pir_motion` | Motion detected |
-| `binary_sensor.rat_trap_apds_detection` | Proximity triggered |
-| `binary_sensor.rat_trap_tof_detection` | Distance triggered |
-| `binary_sensor.rat_trap_emergency_stop` | E-stop status |
+| `binary_sensor.rat_trap_ir_presence` | Body heat detected |
+| `binary_sensor.rat_trap_vacuum_overload` | Vacuum draws more than 1000W |
+| `binary_sensor.rat_trap_relay_stuck` | Power flows with the relay off |
 
 ### Controls (Numbers)
 
 | Entity ID | Description | Range |
 |-----------|-------------|-------|
-| `number.rat_trap_detection_threshold` | ToF trigger distance | 50-500mm |
-| `number.rat_trap_apds_proximity_threshold` | APDS sensitivity | 10-255 |
+| `number.rat_trap_detection_near_bound` | ToF window start | 10-200mm |
+| `number.rat_trap_detection_far_bound` | ToF window end | 50-1000mm |
+| `number.rat_trap_vibration_threshold` | Vibration sensitivity | 10-30 m/s² |
 | `number.rat_trap_vacuum_runtime` | Vacuum duration | 1-30s |
 | `number.rat_trap_cooldown_period` | Retrigger delay | 10-300s |
 
@@ -64,7 +65,7 @@ ESPHome devices are automatically discovered in Home Assistant when on the same 
 
 | Entity ID | Description |
 |-----------|-------------|
-| `button.rat_trap_restart_esp32` | Restart controller |
+| `button.rat_trap_restart` | Restart controller |
 | `button.rat_trap_run_diagnostics` | System health check |
 
 ## Dashboard Example
@@ -82,9 +83,9 @@ cards:
         name: System Armed
       - entity: binary_sensor.rat_trap_rodent_detected
         name: Rodent Detected
-      - entity: binary_sensor.rat_trap_emergency_stop
-        name: Emergency Stop
-      - entity: sensor.rat_trap_capture_count
+      - entity: sensor.rat_trap_last_fault
+        name: Last Fault
+      - entity: number.rat_trap_capture_count
         name: Total Captures
 
   # Sensor Readings
@@ -93,29 +94,26 @@ cards:
     entities:
       - entity: sensor.rat_trap_tof_distance
         name: Distance
-      - entity: sensor.rat_trap_apds_proximity
-        name: Proximity
-      - entity: binary_sensor.rat_trap_pir_motion
-        name: Motion
-      - entity: sensor.rat_trap_environmental_temperature
-        name: Temperature
+      - entity: binary_sensor.rat_trap_ir_presence
+        name: Body Heat
 
   # System Health
   - type: entities
     title: System Health
     entities:
-      - entity: sensor.rat_trap_esp32_temperature
-        name: ESP32 Temp
-      - entity: sensor.rat_trap_wifi_signal
+      - entity: sensor.rat_trap_vacuum_power
+        name: Vacuum Power
+      - entity: sensor.rat_trap_wifi_signal_strength
         name: WiFi Signal
-      - entity: sensor.rat_trap_vacuum_runtime
+      - entity: sensor.rat_trap_total_vacuum_runtime
         name: Vacuum Runtime
 
   # Controls
   - type: entities
     title: Configuration
     entities:
-      - entity: number.rat_trap_detection_threshold
+      - entity: number.rat_trap_detection_near_bound
+      - entity: number.rat_trap_detection_far_bound
       - entity: number.rat_trap_vacuum_runtime
       - entity: number.rat_trap_cooldown_period
 ```
@@ -143,23 +141,27 @@ automation:
             channel: Alerts
 ```
 
-### Critical Temperature Warning
+### Fault Alert
+
+A stuck relay needs you at once: only the switch on the power cord stops the vacuum.
 
 ```yaml
 automation:
-  - alias: "Rat Trap - Temperature Warning"
-    description: "Alert on high ESP32 temperature"
+  - alias: "Rat Trap - Fault Alert"
     trigger:
-      - platform: numeric_state
-        entity_id: sensor.rat_trap_esp32_temperature
-        above: 75
+      - platform: state
+        entity_id:
+          - binary_sensor.rat_trap_relay_stuck
+          - binary_sensor.rat_trap_vacuum_overload
+        to: "on"
     action:
       - service: notify.mobile_app_your_phone
         data:
-          title: "⚠️ Rat Trap Warning"
-          message: "ESP32 temperature is {{ states('sensor.rat_trap_esp32_temperature') }}°C"
+          title: "⚠️ Rat Trap Fault"
+          message: "{{ trigger.to_state.name }}. Switch the trap off at the cord."
           data:
-            tag: rat_trap_warning
+            tag: rat_trap_fault
+            importance: high
 ```
 
 ### Nightly Disarm
@@ -175,7 +177,7 @@ automation:
       - service: switch.turn_off
         target:
           entity_id: switch.rat_trap_system_armed
-      - service:notify.mobile_app_your_phone
+      - service: notify.mobile_app_your_phone
         data:
           message: "Rat trap disarmed for the night"
 ```
@@ -225,7 +227,7 @@ automation:
     description: "Celebrate capture milestones"
     trigger:
       - platform: state
-        entity_id: sensor.rat_trap_capture_count
+        entity_id: number.rat_trap_capture_count
     condition:
       - condition: template
         value_template: "{{ trigger.to_state.state | int % 10 == 0 }}"
@@ -233,38 +235,10 @@ automation:
       - service: notify.mobile_app_your_phone
         data:
           title: "🎉 Rat Trap Milestone"
-          message: "Reached {{ states('sensor.rat_trap_capture_count') }} captures!"
+          message: "Reached {{ states('number.rat_trap_capture_count') }} captures!"
 ```
 
 ## Advanced Features
-
-### Camera Integration (Camera Variant)
-
-```yaml
-# configuration.yaml
-camera:
-  - platform: generic
-    still_image_url: "http://rat-trap-ip/capture.jpg"
-    name: "Rat Trap Camera"
-
-automation:
-  - alias: "Rat Trap - Capture with Photo"
-    trigger:
-      - platform: state
-        entity_id: binary_sensor.rat_trap_rodent_detected
-        to: "on"
-    action:
-      - service: camera.snapshot
-        target:
-          entity_id: camera.rat_trap_camera
-        data:
-          filename: "/config/www/rat_trap_{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg"
-      - service: notify.mobile_app_your_phone
-        data:
-          message: "Rodent captured - see photo"
-          data:
-            image: "/local/rat_trap_{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg"
-```
 
 ### Statistics Tracking
 

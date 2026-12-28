@@ -4,7 +4,7 @@
 // stepped hose cones tapering upward (+Z) with 45-deg self-supporting transitions.
 // Uses the same assembly transform (rotate([90, 0, 90])) as all other tube sections:
 //   +z_local -> +X_world (along trap axis)
-//   +x_local -> +Y_world (side of trap; control box bracket at x_local = -65mm)
+//   +x_local -> +Y_world (side of trap; Atom Socket cradle outward from x_local = -65mm)
 //   +y_local -> +Z_world (vertical; bottom cradle/bracket base at y_local = -65mm = Z_world 0)
 
 include <trap_modules.scad>
@@ -37,39 +37,54 @@ num_steps = 4;
 taper_length = 14;                  // Main conical transition from tube_od to grip_od_1
 adapter_body_length = step_length * num_steps; // 100mm total
 
-// Control box mounting bracket on -X side (outer face at x_local = -65mm -> Y_world = -65mm).
-// Spans y_local = -65..+4mm (Z_world = 0..69mm, matching control_box_exit_mount height)
-// and z_local = 0..80mm (X_world = x_adapter..x_adapter+80mm, resting on z_local = 0 bed).
-bracket_face_x = -cradle_ground_offset; // -65mm (flush with flange outer radius)
+// Atom Socket cradle on the -X side. The socket slides in along -Z, outlets facing
+// outward (-Y_world) and power inlet up (+Z), until the latch clicks over its end.
+bracket_face_x = -cradle_ground_offset; // -65mm, the socket's back rests here
 bracket_thickness = 4;              // Bracket plate thickness along X (mm)
-bracket_height_y = 69;              // Vertical height in assembly along Y_local (Z_world = 0..69mm)
-bracket_length_z = 80;              // Axial width in assembly along Z_local (X_world span = 80mm)
-bracket_center_z = bracket_length_z / 2; // 40mm axial center for bolts & sensor window
+bracket_height_y = 69;              // y_local = -65..+4mm (Z_world = 0..69mm)
+bracket_length_z = 80;              // z_local = 0..80mm
 gusset_thickness = 5;               // Gusset rib thickness in Y_local (mm)
+
+cradle_y = -30;                     // Socket centreline (y_local, mm)
+cradle_clearance = 0.4;             // Around the socket (mm)
+cradle_wall = 3;                    // Side wall and front lip thickness (mm)
+cradle_lip = 3;                     // Lip reach over the socket's front edges (mm)
+cradle_top_z = flange_thickness + socket_handle_z - 3; // Lips stop short of the handle
+latch_width = 12;
+latch_thickness = 2.5;
+latch_hook = 1.8;                   // Must stay under the inlet's rim, 2.8mm from the back
+latch_root_z = 50;                  // Longer finger = softer click
 
 // ========== MODULES ==========
 
-module adapter_sensor_window_cut() {
-    // Cutout through the x_local = -65..-61mm bracket plate that aligns with
-    // control_box_exit_mount's sensor window (44mm along trap axis, Z_world = 12..42mm)
-    // and adds a 45-deg gable at the top (+z_local) edge for supportless vertical printing.
-    win_y_min = -cradle_ground_offset + sensor_window_base_z; // -53mm (Z_world = 12mm)
-    win_y_max = win_y_min + sensor_window_rect_height;        // -23mm (Z_world = 42mm)
-    win_y_mid = (win_y_min + win_y_max) / 2;                  // -38mm (Z_world = 27mm)
-    win_z_min = bracket_center_z - sensor_window_width / 2;   // 18mm
-    win_z_max = bracket_center_z + sensor_window_width / 2;   // 62mm
-    gable_h = sensor_window_rect_height / 2;                  // 15mm (45-deg roof in +Z)
+module socket_cradle() {
+    inner_w = socket_width + 2*cradle_clearance;
+    inner_d = socket_depth + cradle_clearance;
+    outer_w = inner_w + 2*cradle_wall;
 
-    translate([bracket_face_x - 1, 0, 0])
-        rotate([0, 90, 0])
-            linear_extrude(height=bracket_thickness + 4)
-                polygon(points=[
-                    [-win_z_min, win_y_min],
-                    [-win_z_max, win_y_min],
-                    [-(win_z_max + gable_h), win_y_mid],
-                    [-win_z_max, win_y_max],
-                    [-win_z_min, win_y_max]
-                ]);
+    translate([bracket_face_x, cradle_y, 0]) {
+        difference() {
+            // Floor, side walls and front lips, all standing on the build plate
+            translate([-inner_d - cradle_wall, -outer_w/2, 0])
+                cube([inner_d + cradle_wall + 1, outer_w, cradle_top_z]);
+            translate([-inner_d, -inner_w/2, flange_thickness])
+                cube([inner_d, inner_w, cradle_top_z]);
+            translate([-inner_d - cradle_wall - 1, -inner_w/2 + cradle_lip, flange_thickness])
+                cube([cradle_wall + 2, inner_w - 2*cradle_lip, cradle_top_z]);
+        }
+    }
+}
+
+// Springy finger in line with the bracket plate; its hook holds the inlet end.
+module socket_latch() {
+    hook_z = flange_thickness + socket_length + cradle_clearance;
+    x0 = bracket_face_x;
+    translate([0, cradle_y + latch_width/2, 0])
+        rotate([90, 0, 0])
+            linear_extrude(height=latch_width)
+                polygon([[x0, latch_root_z - 1], [x0 + latch_thickness, latch_root_z - 1],
+                         [x0 + latch_thickness, hook_z + 5], [x0, hook_z + 5],
+                         [x0 - latch_hook, hook_z + 1.5], [x0 - latch_hook, hook_z], [x0, hook_z]]);
 }
 
 module vacuum_adapter_universal() {
@@ -83,8 +98,6 @@ module vacuum_adapter_universal() {
 
     socket_id = tube_od + 2*lip_clearance;
     inner_taper_h = (socket_id - tube_id) / 2;
-
-    bolt_y_center = -cradle_ground_offset + mount_bolt_center_z; // -30mm (Z_world = 35mm)
 
     difference() {
         union() {
@@ -129,7 +142,7 @@ module vacuum_adapter_universal() {
                 }
             }
 
-            // --- CONTROL BOX MOUNTING BRACKET (-X side, outer face at x_local = -65mm) ---
+            // --- SOCKET BRACKET PLATE (-X side, outer face at x_local = -65mm) ---
             translate([bracket_face_x, -cradle_ground_offset, 0])
                 cube([bracket_thickness, bracket_height_y, bracket_length_z]);
 
@@ -141,10 +154,7 @@ module vacuum_adapter_universal() {
                     cube([4, bracket_height_y, flange_thickness]);
             }
 
-            // Dual full-height structural gussets (start on build plate at z=0, fuse into
-            // adapter wall, and clear the sensor window and M3 mounting bolts).
-            // Gusset 1: y_local = -22..-17mm (between window top at -23mm and upper bolts at -7.5mm)
-            // Gusset 2: y_local = -1..+4mm (above upper bolts at -7.5mm, at tube equator)
+            // Dual full-height gussets from the plate to the adapter wall, clear of the latch
             for (gy = [-22, -1]) {
                 hull() {
                     translate([bracket_face_x, gy, 0])
@@ -185,19 +195,13 @@ module vacuum_adapter_universal() {
             }
         }
 
-        // --- ALIGNED SENSOR WINDOW CUTOUT IN BRACKET ---
-        adapter_sensor_window_cut();
-
-        // --- BRACKET MOUNTING HOLES (4x M3 clearance, shared with control_box_exit_mount) ---
-        // Under rotate([90, 0, 90]), z_local -> X_world (spacing 60mm) and y_local -> Z_world (spacing 45mm).
-        for (dz = [-mount_bolt_spacing_x/2, mount_bolt_spacing_x/2]) {
-            for (dy = [-mount_bolt_spacing_z/2, mount_bolt_spacing_z/2]) {
-                translate([bracket_face_x - 1, bolt_y_center + dy, bracket_center_z + dz])
-                    rotate([0, 90, 0])
-                        cylinder(d=mount_bolt_diameter, h=bracket_thickness + 4);
-            }
-        }
+        // --- ROOM FOR THE LATCH (slots beside it, flex gap behind it) ---
+        translate([bracket_face_x - 1, cradle_y - latch_width/2 - 1.5, latch_root_z])
+            cube([bracket_thickness + 2, latch_width + 3, bracket_length_z]);
     }
+
+    socket_cradle();
+    socket_latch();
 }
 
 // ========== RENDER ==========

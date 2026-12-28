@@ -4,25 +4,23 @@
 
 # Project Overview: ShopVac Rat Trap
 
-This project implements a professional-grade, IoT-based rodent control system. It features a hybrid sensor detection system, an integrated status display, and is designed for simplified assembly.
+This project implements a professional-grade, IoT-based rodent control system. It is one unit with one power cord: a printed tube, a switched outlet for the vacuum and three plug-in sensors.
 
 ## Key Technologies:
-*   **Hardware:** ESP32-S3 Feather, various STEMMA QT sensors (VL53L4CX, STHS34PF80, LSM6DSOX, BME280, SPH0645LM4H, OV5640 camera), OLED display.
+*   **Hardware:** M5Stack Atom Socket with Atom Lite (ESP32), ToF, TMOS PIR and 6-DoF units, Grove cables.
 *   **Firmware:** ESPHome for ESP32 configuration and logic.
 *   **Software:** Python for Bill of Materials (BOM) management, component sourcing automation, and other utility scripts.
 *   **3D Modeling:** OpenSCAD for designing 3D printable enclosures and trap components.
 *   **Automation:** GitHub Actions for continuous integration, BOM validation, and automated pricing updates.
 
 ## Architecture:
-The system employs a multi-sensor detection logic ("2 of 3" sensor confirmation) to minimize false positives. The ESPHome configuration is modularized for maintainability. The electrical design adheres to NEC/IEC safety standards. Automated workflows handle BOM validation, component availability checks, and pricing updates, including creating GitHub issues for critical changes.
+The system employs a multi-sensor detection logic (distance, body heat and vibration must all agree) to minimize false positives. The ESPHome configuration is modularized for maintainability. Automated workflows handle BOM validation, component availability checks, and pricing updates, including creating GitHub issues for critical changes.
 
 # Building and Running
 
 ## Prerequisites:
-*   Electrical safety knowledge (for AC wiring).
 *   Access to a 3D printer.
 *   ESPHome development environment.
-*   Basic electronics assembly skills.
 
 ## Python Environment Setup:
 The project uses Python for various scripts, particularly for BOM management.
@@ -42,8 +40,7 @@ The project uses Python for various scripts, particularly for BOM management.
 
 ## ESPHome Firmware:
 The ESPHome configurations define the device's behavior and sensor logic.
-*   **Standard Configuration:** `esphome/rat-trap.yaml`
-*   **Camera Variant Configuration:** `esphome/rat-trap-stemma-camera.yaml`
+*   **Configuration:** `esphome/rat-trap.yaml`
 To build and flash the firmware, you will need to use the ESPHome command-line tool or dashboard, following standard ESPHome procedures.
 
 ## Testing:
@@ -65,7 +62,7 @@ The project enforces code quality and formatting using [prek](https://prek.j178.
 *   **Python Syntax:** `pyupgrade` ensures Python 3.11+ syntax.
 
 ## Security:
-*   The `detect-secrets` prek hook is used to prevent sensitive information from being committed to the repository.
+*   The Security Scan workflow runs Trivy, which checks the repository for committed secrets.
 
 ## Dependency Management:
 *   Dependencies are declared in `pyproject.toml` (with `dev`, `firmware` and `docs` groups) and locked in `uv.lock`. The `uv-lock` prek hook fails if the lockfile is stale.

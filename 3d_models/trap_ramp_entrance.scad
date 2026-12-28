@@ -84,8 +84,8 @@ module trap_ramp_entrance() {
             cylinder(d=tube_id, h=neck_length + flange_thickness + lip_length + 2);
 
         // --- HOLLOW TOP CABLE CONDUIT ---
-        translate([0, cable_channel_y, -1])
-            cylinder(d=cable_channel_id, h=ramp_length + flange_thickness + 2);
+        translate([0, 0, -1])
+            cable_channel_bore(ramp_length + flange_thickness + 2);
     }
 }
 

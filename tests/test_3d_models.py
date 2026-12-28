@@ -238,7 +238,7 @@ def _transformed_bbox(
 
 
 def test_assembly_horizontal_layout_and_mating_interfaces() -> None:
-    """All 8 printable STL files must assemble into the horizontal rat trap on Z=0."""
+    """All 6 printable STL files must assemble into the horizontal rat trap on Z=0."""
     asm_scad = (MODELS_DIR / "assembly.scad").read_text(encoding="utf-8")
     for mod_name in (
         "placed_ramp_entrance",
@@ -247,8 +247,6 @@ def test_assembly_horizontal_layout_and_mating_interfaces() -> None:
         "placed_bait_cap",
         "placed_body_rear",
         "placed_vacuum_adapter",
-        "placed_control_box",
-        "placed_control_box_lid",
     ):
         assert f"module {mod_name}(" in asm_scad, f"Missing {mod_name} in assembly.scad"
 
@@ -257,7 +255,7 @@ def test_assembly_horizontal_layout_and_mating_interfaces() -> None:
     flange_od_match = re.search(r"flange_od\s*=\s*(\d+(?:\.\d+)?)\s*;", trap_mods)
     assert flange_od_match and float(flange_od_match.group(1)) == 130.0
 
-    # Transform all 8 printable STL files directly from their build-plate orientation (z>=0)
+    # Transform all 6 printable STL files directly from their build-plate orientation (z>=0)
     # into the assembly coordinate frame and verify flush mating & Z=0 ground contact.
     def tube_place(x_off: float):
         return lambda p: _transform_point(p, rx_deg=90, rz_deg=90, tx=x_off, tz=65.0)
@@ -268,22 +266,6 @@ def test_assembly_horizontal_layout_and_mating_interfaces() -> None:
     rear_min, rear_max = _transformed_bbox("trap_body_rear", tube_place(400.0))
     adap_min, adap_max = _transformed_bbox("vacuum_adapter_universal", tube_place(545.0))
 
-    box_min, box_max = _transformed_bbox(
-        "control_box_exit_mount",
-        lambda p: _transform_point(
-            (p[0] - 64.0, p[1], p[2]), rz_deg=180, tx=585.0, ty=-65.0, tz=0.0
-        ),
-    )
-    lid_min, lid_max = _transformed_bbox(
-        "control_box_lid",
-        lambda p: _transform_point(
-            _transform_point(p, rx_deg=180, tx=-64.0, ty=108.0),
-            rz_deg=180,
-            tx=585.0,
-            ty=-65.0,
-            tz=73.0,
-        ),
-    )
     cap_min, cap_max = _transformed_bbox(
         "bait_cap",
         lambda p: _transform_point(
@@ -295,14 +277,13 @@ def test_assembly_horizontal_layout_and_mating_interfaces() -> None:
         ),
     )
 
-    # 1. All 5 tube sections + upright control box rest flat on the Z=0 ground plane
+    # 1. All 5 tube sections rest flat on the Z=0 ground plane
     for name, bmin in (
         ("trap_ramp_entrance", ramp_min),
         ("trap_body_front", front_min),
         ("bait_station", bait_min),
         ("trap_body_rear", rear_min),
         ("vacuum_adapter_universal", adap_min),
-        ("control_box_exit_mount", box_min),
     ):
         assert abs(bmin[2]) < 1e-2, f"{name} in assembly does not rest on Z=0 (z_min={bmin[2]})"
 
@@ -313,11 +294,8 @@ def test_assembly_horizontal_layout_and_mating_interfaces() -> None:
     assert abs(bait_max[0] - (400.0 + 9.5)) < 0.2 and abs(rear_min[0] - 400.0) < 0.2
     assert abs(rear_max[0] - (545.0 + 9.5)) < 0.2 and abs(adap_min[0] - 545.0) < 0.2
 
-    # 3. Upright control box mates flush with vacuum adapter bracket at Y = -65.0mm
-    #    and control box lid seats into top of control box at Z = 66..73mm
-    assert abs(adap_min[1] - (-65.0)) < 0.2 and abs(box_max[1] - (-65.0)) < 0.2
-    assert abs(box_max[2] - 69.0) < 0.2
-    assert abs(lid_min[2] - 66.0) < 0.2 and abs(lid_max[2] - 73.0) < 0.2
+    # 3. The Atom Socket cradle reaches outward from the bracket plate at Y = -65mm
+    assert abs(adap_min[1] - (-100.4)) < 0.2
 
     # 4. Bait cap engages bait_station's side bayonet port at X=355mm, Z=65mm
     assert abs(0.5 * (cap_min[0] + cap_max[0]) - 355.0) < 1.0
@@ -333,7 +311,7 @@ def test_assembly_horizontal_layout_and_mating_interfaces() -> None:
     z_min = min(zs)
     assert abs(z_min) < 1e-3, f"Assembled rat trap should rest on ground plane z=0 (got {z_min})"
     assert x_span > 650.0, (
-        f"Assembled 8-part rat trap should extend horizontally along +X (>650mm, got {x_span:.1f}mm)"
+        f"Assembled 6-part rat trap should extend horizontally along +X (>650mm, got {x_span:.1f}mm)"
     )
 
 
@@ -390,7 +368,6 @@ def test_build_script_skips_already_updated_stls(monkeypatch: pytest.MonkeyPatch
 def test_component_allowances_and_rodent_resistance() -> None:
     """Verify electronic component variation allowances, tool-free access, and rodent resistance."""
     trap_mods = (MODELS_DIR / "trap_modules.scad").read_text(encoding="utf-8")
-    ctrl_box = (MODELS_DIR / "control_box_exit_mount.scad").read_text(encoding="utf-8")
 
     def get_num(text: str, name: str) -> float:
         match = re.search(rf"\b{name}\s*=\s*(\d+(?:\.\d+)?)\s*;", text)
@@ -401,28 +378,20 @@ def test_component_allowances_and_rodent_resistance() -> None:
     tol = get_num(trap_mods, "print_tolerance")
     assert 0.2 <= tol <= 0.4, f"Expected print_tolerance in 0.2..0.4mm, got {tol}"
 
-    assert get_num(trap_mods, "stemma_qt_board_width") == 17.78
-    assert get_num(trap_mods, "stemma_qt_board_length") == 25.4
-    assert 2.65 <= get_num(trap_mods, "stemma_qt_hole_diameter") <= 2.85  # M2.5 clearance
-
-    assert get_num(trap_mods, "esp32_board_width") == 22.9
-    assert get_num(trap_mods, "esp32_board_length") == 50.8
-    assert get_num(trap_mods, "esp32_hole_spacing_x") == 20.32
-    assert get_num(trap_mods, "esp32_hole_spacing_y") == 48.26
-    assert 2.65 <= get_num(trap_mods, "esp32_hole_diameter") <= 2.85
-
-    assert get_num(trap_mods, "pir_dome_clearance") >= get_num(trap_mods, "pir_dome_diameter") + 1.5
-    assert get_num(trap_mods, "camera_lens_clearance") >= 14.0
-    assert get_num(trap_mods, "cable_channel_id") >= 8.0  # Clears ~6mm JST-SH connectors
+    # Grove (HY2.0-4P) plug is about 10 x 5.5mm
+    assert get_num(trap_mods, "cable_channel_width") >= 11.0
+    assert get_num(trap_mods, "cable_channel_height") >= 6.5
+    assert get_num(trap_mods, "cable_channel_wall") >= 3.0
+    # Pegs must pass the 4.8mm holes, and their barbs must not
+    peg = get_num(trap_mods, "peg_diameter")
+    assert peg < 4.8 < peg + 2 * get_num(trap_mods, "peg_barb")
 
     # 2. Rodent-resistance structural wall & spigot invariants
     wall_t = get_num(trap_mods, "wall_thickness")
     flange_t = get_num(trap_mods, "flange_thickness")
-    box_wall = get_num(ctrl_box, "box_wall")
     lip_len = get_num(trap_mods, "lip_length")
     assert wall_t >= 3.0, f"Tube wall ({wall_t}mm) must be >= 3.0mm for rodent resistance"
     assert flange_t >= 5.0, f"Flange thickness ({flange_t}mm) must be >= 5.0mm"
-    assert box_wall >= 4.0, f"Control box wall ({box_wall}mm) must be >= 4.0mm"
     assert lip_len >= 10.0, f"Telescoping spigot ({lip_len}mm) must shield internal joint seam"
 
     # 3. Tool-free servicing: bayonet twist-lock & thumbscrew/wing-nut flange clearance
@@ -436,7 +405,6 @@ def test_component_allowances_and_rodent_resistance() -> None:
     assert radial_finger_clearance >= 7.5, (
         f"Insufficient radial clearance ({radial_finger_clearance:.2f}mm) for M4 wing nuts/thumbscrews"
     )
-    assert "module sensor_mounting_plate()" in ctrl_box
 
 
 def test_authoritative_dimensions_consistency() -> None:
@@ -451,48 +419,30 @@ def test_authoritative_dimensions_consistency() -> None:
         assert match, f"Parameter {name} not found"
         return float(match.group(1))
 
-    # SSR dimensions: 58.0mm (L) x 43.0mm (W) x 25.5mm (H)
-    assert "58.0mm (L) × 43.0mm (W) × 25.5mm (H)" in doc_text
-    assert get_num(trap_mods, "ssr_length") == 58.0
-    assert get_num(trap_mods, "ssr_width") == 43.0
-    assert get_num(trap_mods, "ssr_height") == 25.5
-    assert get_num(trap_mods, "ssr_hole_spacing") == 47.5
-
-    # Power supply dimensions: 99.0mm (L) x 82.0mm (W) x 30.0mm (H)
-    assert "99.0mm (L) × 82.0mm (W) × 30.0mm (H)" in doc_text
-    assert get_num(trap_mods, "psu_length") == 99.0
-    assert get_num(trap_mods, "psu_width") == 82.0
-    assert get_num(trap_mods, "psu_height") == 30.0
-
-    # Controls & Sockets
-    assert get_num(trap_mods, "arcade_button_cutout_dia") == 30.0
-    assert get_num(trap_mods, "estop_cutout_dia") == 16.0
-    assert get_num(trap_mods, "c14_inlet_cutout_w") == 27.5
-    assert get_num(trap_mods, "c14_inlet_cutout_h") == 19.8
-    assert get_num(trap_mods, "c13_outlet_cutout_w") == 24.8
-    assert get_num(trap_mods, "c13_outlet_cutout_h") == 32.5
+    assert "89.4 × 41.4 × 32 mm" in doc_text
+    assert [get_num(trap_mods, f"socket_{d}") for d in ("length", "width", "depth")] == [
+        89.4,
+        41.4,
+        32,
+    ]
+    assert "32 × 24 × 8 mm" in doc_text
+    assert [get_num(trap_mods, f"unit_{d}") for d in ("length", "width", "thickness")] == [
+        32,
+        24,
+        8,
+    ]
 
 
-def test_control_box_layout_and_cutout_features() -> None:
-    """Control box models must define explicit cutouts and clearances for all internal BOM components."""
-    ctrl_box = (MODELS_DIR / "control_box_exit_mount.scad").read_text(encoding="utf-8")
-    ctrl_lid = (MODELS_DIR / "control_box_lid.scad").read_text(encoding="utf-8")
-
-    # Box cutouts
-    assert "c14_inlet_cutout_h" in ctrl_box
-    assert "c13_outlet_cutout_h" in ctrl_box
-    assert "psu_mount_spacing_x" in ctrl_box
-    assert "ssr_heat_pad_thickness" in ctrl_box
-
-    # Lid cutouts
-    assert "arcade_button_cutout_dia" in ctrl_lid
-    assert "estop_cutout_dia" in ctrl_lid
-    assert "oled_cutout_width" in ctrl_lid
+def test_socket_latch_clears_the_power_inlet() -> None:
+    """The latch hook must hold the socket's end without touching the inlet rim."""
+    adapter = (MODELS_DIR / "vacuum_adapter_universal.scad").read_text(encoding="utf-8")
+    hook = re.search(r"\blatch_hook\s*=\s*([\d.]+)\s*;", adapter)
+    assert hook and 1.0 <= float(hook.group(1)) < 2.8
 
 
 def test_parts_manifest_schema_and_completeness() -> None:
-    """The parts manifest must declare all 8 printable parts with valid files and metadata."""
-    assert len(MANIFEST["parts"]) == 8
+    """The parts manifest must declare all 6 printable parts with valid files and metadata."""
+    assert len(MANIFEST["parts"]) == 6
     names = set()
     for part in MANIFEST["parts"]:
         name = part["name"]

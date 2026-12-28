@@ -1,234 +1,129 @@
 ---
 # esphome/packages/sensors.yaml
 
-apds9960:
-  i2c_id: bus_a
-  address: 0x39
-  update_interval: 100ms
-
-# LSM6DSOX IMU hub (native ESPHome driver, I2C). 4G / 500DPS mirrors the
-# ranges the previous custom component configured.
+# M5Stack 6-DoF Unit (BMI270). Read fast enough to catch a short knock; the axes
+# stay internal so this doesn't flood Home Assistant.
 motion:
-  - platform: lsm6ds
+  - platform: bmi270
     i2c_id: bus_a
+    address: 0x68
     accelerometer_range: 4G
-    gyroscope_range: 500DPS
+    update_interval: 50ms
+
+# Power meter inside the Atom Socket
+uart:
+  - id: meter_uart
+    rx_pin: GPIO22
+    baud_rate: 4800
+    parity: EVEN
 
 sensor:
-  # APDS9960 Gesture/Proximity Sensor
-  - platform: apds9960
-    type: PROXIMITY
-    name: "APDS9960 Proximity"
-    id: apds_proximity
-
-  # VL53L4CX ToF Distance Sensor
-  - platform: vl53l4cx
-    name: "ToF Distance"
+  # M5Stack ToF Unit. No averaging filter: it would hide the NaN the driver
+  # publishes when nothing is in range and keep the last distance alive.
+  - platform: vl53l0x
+    name: ToF Distance
     id: distance_sensor
+    i2c_id: bus_a
     update_interval: 100ms
+    unit_of_measurement: mm
+    accuracy_decimals: 0
     filters:
-      - sliding_window_moving_average:
-          window_size: 5
+      - multiply: 1000 # driver reports metres
 
-  # LSM6DSOX IMU (accelerometer axes feed the vibration signal in
-  # detection_logic.h). Uses ESPHome's native lsm6ds motion platform over I2C
-  # -- no external Adafruit libraries, so no library include-path issues.
+  # Accelerometer axes in g, for the vibration signal in detection_logic.h
   - platform: motion
     type: acceleration_x
-    name: "Accelerometer X"
+    internal: true
     id: accel_x
   - platform: motion
     type: acceleration_y
-    name: "Accelerometer Y"
+    internal: true
     id: accel_y
   - platform: motion
     type: acceleration_z
-    name: "Accelerometer Z"
+    internal: true
     id: accel_z
-  - platform: motion
-    type: gyroscope_x
-    name: "Gyroscope X"
-    id: gyro_x
-  - platform: motion
-    type: gyroscope_y
-    name: "Gyroscope Y"
-    id: gyro_y
-  - platform: motion
-    type: gyroscope_z
-    name: "Gyroscope Z"
-    id: gyro_z
 
-  # BME280 environmental sensor via STEMMA QT (I2C)
-  - platform: bme280_i2c
-    i2c_id: bus_a
-    address: 0x77
-    temperature:
-      name: ${friendly_name} Environmental Temperature
-      id: env_temperature
-    humidity:
-      name: ${friendly_name} Environmental Humidity
-      id: env_humidity
-    pressure:
-      name: ${friendly_name} Barometric Pressure
-      id: env_pressure
-    update_interval: 60s
+  - platform: hlw8032
+    uart_id: meter_uart
+    voltage:
+      name: Mains Voltage
+      filters:
+        - throttle: 10s
+    current:
+      name: Vacuum Current
+      filters:
+        - throttle: 1s
+    power:
+      name: Vacuum Power
+      id: vacuum_power
+      filters:
+        - throttle: 500ms
 
-  # Vacuum runtime tracking for maintenance scheduling
   - platform: template
-    name: ${friendly_name} Total Vacuum Runtime
+    name: Total Vacuum Runtime
     id: vacuum_runtime_sensor
     icon: mdi:vacuum
-    unit_of_measurement: minutes
+    unit_of_measurement: min
     accuracy_decimals: 1
     device_class: duration
     state_class: total_increasing
-    lambda: |-
-      return id(total_vacuum_runtime);
+    lambda: return id(total_vacuum_runtime);
 
-  # ESP32 internal temperature monitoring with enhanced thermal management
   - platform: template
-    name: ${friendly_name} ESP32 Temperature
-    id: esp32_temp
-    icon: mdi:thermometer
-    unit_of_measurement: °C
-    device_class: temperature
-    state_class: measurement
-    lambda: |-
-      return temperatureRead();
-    update_interval: 15s
-    filters:
-      - sliding_window_moving_average:
-          window_size: 4
-          send_every: 2
-      - lambda: |-
-          // Enhanced thermal protection
-          if (x > id(esp32_temp_critical_threshold).state) {
-            ESP_LOGW("thermal", "CRITICAL: ESP32 overheating: %.1f°C - initiating emergency shutdown", x);
-            id(last_fault_type) = "THERMAL_CRITICAL";
-            id(fault_count)++;
-            id(thermal_shutdown_button).press();
-            return x;
-          }
-          if (x > id(esp32_temp_warning_threshold).state) {
-            ESP_LOGW("thermal", "WARNING: ESP32 temperature elevated: %.1f°C", x);
-          }
-          return x;
-
-  # System fault monitoring
-  - platform: template
-    name: ${friendly_name} Fault Count
+    name: Fault Count
     id: fault_count_sensor
     icon: mdi:alert
     accuracy_decimals: 0
     state_class: total_increasing
-    lambda: |-
-      return id(fault_count);
+    lambda: return id(fault_count);
 
-  # System monitoring sensors
   - platform: wifi_signal
-    name: ${friendly_name} WiFi Signal Strength
-    id: wifi_signal_sensor
+    name: WiFi Signal Strength
     update_interval: 60s
 
   - platform: uptime
-    name: ${friendly_name} System Uptime
-    id: uptime_sensor
+    name: System Uptime
 
 binary_sensor:
-  # Detection Status Sensors (for Display)
-  - platform: template
-    id: apds_detection
-    lambda: return id(apds_proximity).state > ${apds_proximity_threshold};
-
-  - platform: template
-    id: pir_detection
-    lambda: return id(ir_presence).state;
-
-  - platform: template
-    id: tof_detection
-    lambda: return rat_trap::distance_in_range(id(distance_sensor).state, id(detection_near_mm).state, id(detection_far_mm).state);
-
-  # STHS34PF80 IR Presence Sensor
+  # M5Stack TMOS PIR Unit
   - platform: sths34pf80
-    name: "IR Presence"
+    name: IR Presence
     id: ir_presence
     i2c_id: bus_a
     address: 0x5A
     update_interval: 200ms
 
-  # Camera AI Detection Placeholder
   - platform: template
-    name: "Camera Rodent Detected"
-    id: camera_detect
-    lambda: return false; // Placeholder for CV logic
-
-  # 4-of-5 Detection Logic (see packages/detection_logic.h for the rule)
-  - platform: template
-    name: "Rodent Detected (4-of-5)"
+    name: Rodent Detected
     id: rodent_detected
     lambda: |-
-      // The scoring rule lives in the Detection module (detection_logic.h).
-      // Thresholds come from runtime number entities instead of magic numbers.
       return rat_trap::is_rodent_detected(
-        id(camera_detect).state,                 // 1. camera AI (placeholder)
-        id(distance_sensor).state,               // 2. ToF distance (mm)
-        id(detection_near_mm).state,
-        id(detection_far_mm).state,
-        id(ir_presence).state,                   // 3. IR presence
-        id(accel_x).state, id(accel_y).state, id(accel_z).state,  // 4. vibration
-        id(vibration_threshold).state,
-        rat_trap::kDefaultDetectionQuorum,
-        id(apds_detection).state);               // 5. APDS9960 proximity
-
+        id(distance_sensor).state, id(detection_near_mm).state, id(detection_far_mm).state,
+        id(ir_presence).state,
+        id(accel_x).state, id(accel_y).state, id(accel_z).state, id(vibration_threshold).state);
     on_press:
       - if:
           condition:
-            and:
-              - binary_sensor.is_off: trap_triggered
-              - lambda: return (millis() - id(last_trigger_time) > (id(cooldown_period).state * id(ms_conversion_factor)));
+            lambda: return millis() - id(last_trigger_time) > id(cooldown_period).state * 1000;
           then:
-            - logger.log: "4-of-5 Detection Confirmed! Activating Trap."
+            - logger.log: All three signals agree - activating trap
             - script.execute: activate_trap_sequence
 
 text_sensor:
-  - platform: template
-    name: ${friendly_name} System Voltage
-    id: system_voltage
-    lambda: return {"${line_voltage}"};
-
-  - platform: template
-    name: ${friendly_name} Line Frequency
-    id: system_frequency
-    lambda: return {"${line_frequency}"};
-
-  - platform: template
-    name: ${friendly_name} Safety Standard
-    id: system_safety_standard
-    lambda: return {"${safety_standard}"};
-
-  - platform: template
-    name: ${friendly_name} Max Current Rating
-    id: max_current_rating
-    lambda: return {"${max_current}"};
-
   - platform: wifi_info
     ip_address:
-      name: ${friendly_name} IP Address
-      id: ip_address
+      name: IP Address
     ssid:
-      name: ${friendly_name} Connected SSID
-      id: wifi_ssid
+      name: Connected SSID
     mac_address:
-      name: ${friendly_name} MAC Address
-      id: mac_address
+      name: MAC Address
 
   - platform: version
-    name: ${friendly_name} ESPHome Version
+    name: ESPHome Version
 
-  # Fault type reporting
   - platform: template
-    name: ${friendly_name} Last Fault Type
-    id: last_fault_type_sensor
+    name: Last Fault
+    id: last_fault_sensor
     icon: mdi:alert-circle
-    lambda: |-
-      return id(last_fault_type);
+    lambda: return id(last_fault);

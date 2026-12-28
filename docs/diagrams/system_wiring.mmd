@@ -1,40 +1,26 @@
-graph TD
-    subgraph Power
-        AC[AC Mains 110/220V] --> Inlet[IEC Inlet w/ Fuse]
-        Inlet --> PSU[Mean Well LRS-35-5 (5V PSU)]
-        Inlet --> SSR_AC[SSR AC Load Side]
-        SSR_AC --> Outlet[IEC Outlet (To Vacuum)]
-        PSU --> |5V| ESP32_5V[ESP32 USB/Bat Pin]
-        PSU --> |GND| ESP32_GND[ESP32 GND]
+graph LR
+    subgraph Mains [120V mains: plugs only]
+        Wall[Wall outlet, GFCI] --> Switch[Power cord with switch<br/>= emergency stop]
+        Vac[Shop vacuum<br/>8A or less]
     end
 
-    subgraph Controller
-        ESP32[Adafruit ESP32-S3 Feather]
+    subgraph Dock [Atom Socket, in the cradle]
+        Socket[Relay, 15A fuse,<br/>5V supply, power meter]
+        Atom[Atom Lite controller<br/>button and light]
     end
 
-    subgraph Sensors_I2C_Bus [I2C Bus A (SDA=3, SCL=4)]
-        Hub[STEMMA QT Hub]
-        ESP32 --> |I2C| Hub
-        Hub --> ToF[VL53L4CX Distance]
-        Hub --> APDS[APDS9960 Proximity]
-        Hub --> BME[BME280 Env Sensor]
-        Hub --> OLED[OLED Display]
-        Hub --> IMU[LSM6DSOX IMU]
-        Hub --> IR[STHS34PF80 IR Presence]
+    subgraph Front [Front body: 5V Grove cables]
+        Hub[Hub Unit]
+        ToF[ToF Unit<br/>distance, 0x29]
+        TMOS[TMOS PIR Unit<br/>body heat, 0x5A]
+        IMU[6-DoF Unit<br/>vibration, 0x68]
     end
 
-    subgraph Camera_Module
-        ESP32 --> |D0-D7, Ctrl| Cam[OV5640 Camera]
-    end
-
-    subgraph GPIO_Connections
-        SSR_Ctrl[SSR Control Input] --> |GPIO5| ESP32
-        Stop[Emergency Stop] --> |GPIO6| ESP32
-        Btn[Reset Button] --> |GPIO9| ESP32
-        LED[IR LED] --> |GPIO21| ESP32
-    end
-
-    %% Wiring Details
-    PSU --> |5V| Hub
-    ESP32 --> |3.3V| Stop
-    ESP32 --> |3.3V| SSR_Ctrl
+    Switch --> |C13 plug| Socket
+    Socket --> |switched outlet| Vac
+    Socket --> |5V, meter on GPIO22| Atom
+    Atom --> |relay on GPIO23| Socket
+    Atom <--> |100cm: 5V, GND, SDA GPIO26, SCL GPIO32| Hub
+    Hub <--> |20cm| ToF
+    Hub <--> |20cm| TMOS
+    Hub <--> |5cm| IMU

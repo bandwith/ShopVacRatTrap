@@ -160,7 +160,6 @@ How were these changes tested?
 - Home Assistant dashboard examples
 - New automation ideas
 - Testing procedures
-- Camera variant enhancements
 
 ### Documentation
 

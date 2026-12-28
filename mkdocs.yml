@@ -157,7 +157,6 @@ nav:
       - Wiring Diagram: WIRING_DIAGRAM.md
       - Assembly Guide: hardware/assembly.md
       - Sensor Logic: hardware/sensor-logic.md
-      - Supplier Changes: hardware/supplier-changes.md
   - Software:
       - software/index.md
       - Installation Guide: software/installation.md

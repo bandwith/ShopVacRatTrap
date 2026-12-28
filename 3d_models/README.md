@@ -16,7 +16,7 @@ guessing:
 - `render` the `.scad` files (views, cross-sections, per-part colouring) with a
   stated mm scale, so changes can be seen before printing.
 - `measure` exact geometry and extract holes/features — e.g. confirm the
-  control-box and vacuum-adapter bolt patterns actually line up (the kind of
+  flange bolt patterns actually line up (the kind of
   hand-synced interface that previously drifted).
 - Check assemblies for **interference and clearance**, and judge
   **printability** (ensuring all parts export as watertight 2-manifold single
@@ -32,14 +32,12 @@ disabled by setting `"disabled": true` in the config.
 | File | Description | Supports Needed |
 |------|-------------|-----------------|
 | `trap_ramp_entrance.scad` | Flat ramp entrance with archway transition to tube | No |
-| `trap_body_front.scad` | Front body half (125mm), includes cradle base & cable conduit | No |
+| `trap_body_front.scad` | Front body half (125mm), includes snap pegs for the sensor units, cradle base & cable channel | No |
 | `bait_station.scad` | Inline bait station section (80mm) with side bayonet port | No |
 | `bait_cap.scad` | Standalone bayonet-twist cap for bait station port | No |
 | `trap_body_rear.scad` | Rear body half (125mm), includes cradle base & cable conduit | No |
-| `vacuum_adapter_universal.scad` | Stepped shop vac hose adapter with `-X` control box bracket | No |
-| `control_box_exit_mount.scad` | Upright electronics enclosure (`Z=0..69mm`) bolted to adapter | No |
-| `control_box_lid.scad` | Top control box lid with OLED display cutout | No |
-| `assembly.scad` | Full 8-part assembly visualization (not printed) | N/A |
+| `vacuum_adapter_universal.scad` | Stepped shop vac hose adapter with a slide-in Atom Socket cradle | No |
+| `assembly.scad` | Full 6-part assembly visualization (not printed) | N/A |
 
 ### Shared Libraries (Not Printed)
 
@@ -76,8 +74,9 @@ bolt_angle_offset = 45;   // 45/135/225/315 deg clears top conduit & bottom crad
 ### Cable Channel
 
 ```openscad
-cable_channel_od = 12;    // Outer diameter of external conduit (mm)
-cable_channel_id = 8;     // Inner diameter - fits JST SH connectors (mm)
+cable_channel_width = 11.5;  // Bore width (mm)
+cable_channel_height = 7;    // Bore height; passes a Grove (HY2.0-4P) plug (mm)
+cable_channel_wall = 3.2;    // Same as the tube wall (mm)
 ```
 
 ## Joint System
@@ -127,13 +126,11 @@ All printable `.scad` files are modeled directly in their as-printed orientation
 | Model | Orientation | Notes |
 |-------|-------------|-------|
 | `trap_ramp_entrance` | Upright (wide entrance face down at `z=0`) | Tapers smoothly to top male flange without supports |
-| `trap_body_front` | Upright (female flange down at `z=0`) | Side bayonet port + full-length cradle print without supports |
+| `trap_body_front` | Upright (female flange down at `z=0`) | Side pegs, windows and full-length cradle print without supports |
 | `trap_body_rear` | Upright (female flange down at `z=0`) | Flanges at top/bottom, full-length cradle base |
-| `vacuum_adapter_universal` | Upright (female flange down at `z=0`) | Conical 45° step transitions print as a single manifold solid |
+| `vacuum_adapter_universal` | Upright (female flange down at `z=0`) | Conical 45° steps, socket cradle and latch print as a single solid |
 | `bait_station` | Upright (female flange down at `z=0`) | Side bayonet port prints without supports |
 | `bait_cap` | Flat (closed outer face down at `z=0`) | 45° chamfered bayonet tabs print without supports |
-| `control_box_exit_mount` | Flat (base down at `z=0`, open top up) | 45° gabled sensor window and fused internal mounts |
-| `control_box_lid` | Flat (outside face down at `z=0`) | Registration lip and PCB recess face upward (`+Z`) |
 
 ## Generating STL Files
 
@@ -182,54 +179,11 @@ The trap has 4 flange joints total (ramp-to-front, front-to-rear, rear-to-adapte
 
 ## Cable Routing
 
-All trap tube sections include an integrated **top-mounted external cable conduit** (12mm OD, 8mm ID). This conduit runs along the outside of the tube and carries STEMMA QT cables between sections.
+One 1m Grove cable runs through the channel on top of the tube, from an opening in the side of the front body to the vacuum adapter. Pull it through each section as you bolt them together.
 
-### Cable Path
+## Assembly
 
-```text
-Ramp Entrance --> Front Body --> Bait Station --> Rear Body --> Vacuum Adapter
-                                                                      |
-                                                                Control Box
-```
-
-### Cable Specifications
-
-- **STEMMA QT cables**: ~1-2mm diameter (26AWG, 4-wire)
-- **JST SH connectors**: 5x7x3.5mm (fit within 8mm channel ID)
-- **Max bundle**: 5 cables fit in 6mm usable channel space
-- **Service loop**: 10cm extra cable inside control box
-
-### Maintenance Access
-
-Disconnect any flange joint (4x M4 bolts) to access cables for repair or replacement.
-
-## Assembly Order
-
-1. **Print all tube sections** (ramp, front body, rear body, vacuum adapter)
-2. **Print control box** (exit mount + lid)
-3. **Print bait station** (optional, can be added later)
-4. **Assemble tube** (ramp -> front -> rear -> adapter) using M4 bolts at each joint
-5. **Mount control box** to vacuum adapter bracket
-6. **Route cables** through conduit channels before final bolt-up
-7. **Connect vacuum hose** to adapter (friction fit with ribs)
-8. **Attach bait station** if used
-
-## Component Fitment (BOM Cross-Reference)
-
-All models use verified dimensions from BOM components:
-
-| Component | Adafruit Part | Mount Location |
-|-----------|---------------|----------------|
-| VL53L4CX ToF Sensor | 5425 | Trap entrance (sensor module) |
-| STHS34PF80 IR Presence | 6426 | Trap entrance (sensor module) |
-| LSM6DSOX IMU (vibration) | 4438 | Front body (internal) |
-| BME280 Environmental | 2652 | Control box |
-| OV5640 Camera | 5946 | Control box (optional) |
-| ESP32 Feather | 5323 | Control box (internal mount) |
-| OLED 128x64 | 326 | Control box lid (display cutout) |
-| SSR (AQA411VL) | - | Control box (internal mount) |
-
-See `../BOM_CONSOLIDATED.csv` for the complete bill of materials.
+See the [Assembly Guide](../docs/hardware/assembly.md). Component sizes are in [Component Dimensions](../docs/hardware/component-dimensions.md).
 
 ## Design Philosophy
 
@@ -250,6 +204,6 @@ See `../BOM_CONSOLIDATED.csv` for the complete bill of materials.
 ---
 
 **Last Updated:** 2025-01-15
-**Models:** 8 printable parts + 1 assembly visualization
+**Models:** 6 printable parts + 1 assembly visualization
 **Shared Libraries:** 2 (trap_modules.scad, helpers.scad)
 **Build Plate:** All parts fit 220x220mm

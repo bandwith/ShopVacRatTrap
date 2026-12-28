@@ -5,7 +5,6 @@ Alternative to Nexar API with higher quotas and comprehensive pricing data
 
 Mouser Search API Endpoints:
 - Part Search: https://api.mouser.com/api/v1/search/partnumber
-- Keyword Search: https://api.mouser.com/api/v1/search/keyword
 - Part Details: https://api.mouser.com/api/v1/search/partnumber/details
 
 API Key required from: https://www.mouser.com/api-hub/
@@ -13,15 +12,12 @@ API Key required from: https://www.mouser.com/api-hub/
 Rate Limits: 1000 requests/hour, 10 requests/second
 """
 
-import json
 import logging
 import os
 import time
 from dataclasses import dataclass
-from datetime import datetime
 from pathlib import Path
 
-import pandas as pd
 import requests
 
 # Load environment variables from .env file if it exists (for local development)
@@ -91,12 +87,6 @@ class MouserQuotaExceededError(MouserAPIError):
 
 class MouserPartNotFoundError(MouserAPIError):
     """Raised when part is not found"""
-
-    pass
-
-
-class MouserBOMValidationError(MouserAPIError):
-    """Raised when there's an error during BOM validation."""
 
     pass
 
@@ -230,6 +220,9 @@ class MouserAPIClient:
             raise MouserAPIError("Request timeout") from err
         except requests.exceptions.ConnectionError as err:
             raise MouserAPIError("Connection error") from err
+        except requests.exceptions.HTTPError:
+            # requests puts the full URL, API key included, in its message.
+            raise MouserAPIError(f"HTTP {response.status_code}") from None
 
     def search_part_number(self, part_number: str, manufacturer: str = None) -> list[MouserPart]:
         """Search for exact part number match"""
@@ -268,42 +261,6 @@ class MouserAPIClient:
 
         except MouserAPIError as e:
             logger.error(f"❌ API error searching for {part_number}: {e}")
-            return []
-
-    def search_keyword(
-        self, keyword: str, manufacturer: str = None, max_results: int = 10
-    ) -> list[MouserPart]:
-        """Search by keyword/description"""
-        params = {
-            "keyword": keyword,
-            "records": min(max_results, 50),  # Mouser max is 50
-            "includeDetail": "true",
-        }
-
-        if manufacturer:
-            params["manufacturerFilter"] = manufacturer
-
-        logger.info(f"🔍 Keyword search on Mouser: {keyword}")
-
-        try:
-            data = self._make_request(
-                f"{self.MOUSER_SEARCH_ENDPOINT}/keyword", params
-            )  # Updated usage
-
-            if "SearchResults" not in data or not data["SearchResults"].get("Parts"):
-                logger.warning(f"⚠️ No keyword results found for {keyword}")
-                return []
-
-            parts = []
-            for part_data in data["SearchResults"]["Parts"]:
-                part = self._parse_part_data(part_data)
-                parts.append(part)
-
-            logger.info(f"✅ Found {len(parts)} keyword results for {keyword}")
-            return parts
-
-        except MouserAPIError as e:
-            logger.error(f"❌ API error in keyword search for {keyword}: {e}")
             return []
 
     def _parse_part_data(self, part_data: dict) -> MouserPart:
@@ -374,158 +331,12 @@ class MouserAPIClient:
         return parsed_price_breaks
 
 
-class MouserBOMColumns:
-    MANUFACTURER = "Manufacturer"
-    MANUFACTURER_PART_NUMBER = "Manufacturer Part Number"
-    QUANTITY = "Quantity"
-
-
 class MouserBOMValidator:
     """BOM validation using Mouser API"""
 
     def __init__(self, api_key: str = None):
         """Initialize BOM validator"""
         self.client = MouserAPIClient(api_key)
-        self.results = []
-
-    def validate_bom_file(self, bom_file: str, quantity_column: str = "Quantity") -> dict:
-        """Validate entire BOM file"""
-        logger.info(f"📋 Validating BOM file: {bom_file}")
-
-        try:
-            # Read BOM file
-            if bom_file.endswith(".csv"):
-                df = pd.read_csv(bom_file)
-            elif bom_file.endswith(".xlsx"):
-                df = pd.read_excel(bom_file)
-            else:
-                raise MouserBOMValidationError("Unsupported file format. Use CSV or Excel.")
-
-            required_columns = [
-                MouserBOMColumns.MANUFACTURER,
-                MouserBOMColumns.MANUFACTURER_PART_NUMBER,
-            ]
-            missing_columns = [col for col in required_columns if col not in df.columns]
-            if missing_columns:
-                raise MouserBOMValidationError(f"Missing required columns: {missing_columns}")
-
-            # Validate each component
-            validation_results = {
-                "total_components": len(df),
-                "found_components": 0,
-                "not_found_components": 0,
-                "total_cost": 0.0,
-                "components": [],
-                "errors": [],
-            }
-
-            for index, row in df.iterrows():
-                try:
-                    mpn = row[MouserBOMColumns.MANUFACTURER_PART_NUMBER]
-                    manufacturer = row[MouserBOMColumns.MANUFACTURER]
-                    quantity = int(row.get(quantity_column, MouserBOMColumns.QUANTITY))
-
-                    logger.info(f"🔍 Validating {mpn} ({manufacturer})...")
-
-                    # Search for the part
-                    parts = self.client.search_part_number(mpn, manufacturer)
-
-                    if parts:
-                        best_part = parts[0]  # Take the first (best) match
-                        pricing = self.client.get_best_price(best_part, quantity)
-
-                        component_result = {
-                            "index": index,
-                            "mpn": mpn,
-                            "manufacturer": manufacturer,
-                            "found": True,
-                            "mouser_part": best_part.mouser_part_number,
-                            "description": best_part.description,
-                            "availability": best_part.availability,
-                            "pricing": pricing,
-                            "datasheet": best_part.data_sheet_url,
-                            "product_url": best_part.product_detail_url,
-                            "lead_time": best_part.lead_time,
-                            "lifecycle": best_part.lifecycle_status,
-                            "rohs": best_part.rohs_status,
-                        }
-
-                        validation_results["found_components"] += 1
-                        if pricing:
-                            validation_results["total_cost"] += pricing["total_price"]
-
-                    else:
-                        # Try keyword search as fallback
-                        keyword_parts = self.client.search_keyword(mpn, manufacturer, max_results=3)
-
-                        component_result = {
-                            "index": index,
-                            "mpn": mpn,
-                            "manufacturer": manufacturer,
-                            "found": False,
-                            "keyword_matches": len(keyword_parts),
-                            "suggestions": (
-                                [
-                                    {
-                                        "mpn": p.manufacturer_part_number,
-                                        "manufacturer": p.manufacturer,
-                                        "description": p.description,
-                                        "mouser_part": p.mouser_part_number,
-                                    }
-                                    for p in keyword_parts[:3]
-                                ]
-                                if keyword_parts
-                                else []
-                            ),
-                        }
-
-                        validation_results["not_found_components"] += 1
-
-                    validation_results["components"].append(component_result)
-
-                except Exception as e:
-                    error_msg = f"Error validating row {index} ({mpn}): {e}"
-                    logger.error(f"❌ {error_msg}")
-                    validation_results["errors"].append(error_msg)
-
-            # Generate summary
-            success_rate = (
-                validation_results["found_components"] / validation_results["total_components"]
-            ) * 100
-            logger.info(f"✅ Validation complete: {success_rate:.1f}% success rate")
-            logger.info(f"💰 Total estimated cost: ${validation_results['total_cost']:.2f}")
-
-            return validation_results
-
-        except (MouserBOMValidationError, MouserAPIError) as e:
-            logger.error(f"❌ BOM validation failed: {e}")
-            raise  # Re-raise the specific exception
-        except Exception as e:
-            logger.error(f"❌ An unexpected error occurred during BOM validation: {e}")
-            raise MouserBOMValidationError(
-                f"An unexpected error occurred during BOM validation: {e}"
-            ) from e
-
-    def save_results(self, results: dict, output_file: str):
-        """Save validation results to file"""
-        timestamp = datetime.now().isoformat()
-
-        output_data = {
-            "validation_timestamp": timestamp,
-            "mouser_api": True,
-            "summary": {
-                "total_components": results["total_components"],
-                "found_components": results["found_components"],
-                "success_rate": f"{(results['found_components'] / results['total_components']) * 100:.1f}%",
-                "total_estimated_cost": f"${results['total_cost']:.2f}",
-            },
-            "results": results,
-        }
-
-        with open(output_file, "w") as f:
-            json.dump(output_data, f, indent=2)
-
-        logger.info(f"💾 Results saved to {output_file}")
 
     def validate_single_component(self, mpn: str, manufacturer: str, quantity: int) -> dict:
         """Validates a single component against the Mouser API."""
@@ -568,24 +379,7 @@ class MouserBOMValidator:
                     }
                 )
             else:
-                # Try keyword search as fallback
-                keyword_parts = self.client.search_keyword(mpn, manufacturer, max_results=3)
-                if keyword_parts:
-                    component_result["error"] = (
-                        "Part not found by exact MPN, but keyword matches found."
-                    )
-                    component_result["keyword_matches"] = len(keyword_parts)
-                    component_result["suggestions"] = [
-                        {
-                            "mpn": p.manufacturer_part_number,
-                            "manufacturer": p.manufacturer,
-                            "description": p.description,
-                            "mouser_part": p.mouser_part_number,
-                        }
-                        for p in keyword_parts[:3]
-                    ]
-                else:
-                    component_result["error"] = "Part not found."
+                component_result["error"] = "Part not found."
 
         except MouserAPIError as e:
             component_result["error"] = str(e)
@@ -593,58 +387,3 @@ class MouserBOMValidator:
             component_result["error"] = f"Unexpected error: {e}"
 
         return component_result
-
-
-def main():
-    """Main function for CLI usage"""
-    import argparse
-
-    parser = argparse.ArgumentParser(description="Validate BOM using Mouser API")
-    parser.add_argument("--bom-files", nargs="+", required=True, help="BOM files to validate")
-    parser.add_argument("--api-key", help="Mouser API key (or set MOUSER_API_KEY env var)")
-    parser.add_argument("--output-dir", default=".", help="Output directory for results")
-    parser.add_argument("--quantity-column", default="Quantity", help="Quantity column name")
-
-    args = parser.parse_args()
-
-    try:
-        validator = MouserBOMValidator(args.api_key)
-
-        for bom_file in args.bom_files:
-            logger.info(f"🔍 Processing {bom_file}")
-
-            results = validator.validate_bom_file(bom_file, args.quantity_column)
-
-            if "error" not in results:
-                # Save results
-                output_file = os.path.join(
-                    args.output_dir,
-                    f"mouser_validation_{os.path.basename(bom_file)}.json",
-                )
-                validator.save_results(results, output_file)
-
-                # Print summary
-                print(f"\n📊 Summary for {bom_file}:")
-                print(f"   Total components: {results['total_components']}")
-                print(f"   Found: {results['found_components']}")
-                print(f"   Not found: {results['not_found_components']}")
-                print(
-                    f"   Success rate: {(results['found_components'] / results['total_components']) * 100:.1f}%"
-                )
-                print(f"   Estimated cost: ${results['total_cost']:.2f}")
-
-                if results["errors"]:
-                    print(f"   Errors: {len(results['errors'])}")
-
-    except (MouserBOMValidationError, MouserAPIError) as e:
-        logger.error(f"❌ Validation failed: {e}")
-        return 1
-    except Exception as e:
-        logger.error(f"❌ An unexpected error occurred: {e}")
-        return 1
-
-    return 0
-
-
-if __name__ == "__main__":
-    exit(main())

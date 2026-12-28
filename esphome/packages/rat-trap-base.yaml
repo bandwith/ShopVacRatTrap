@@ -1,152 +1,122 @@
 ---
 # esphome/packages/rat-trap-base.yaml
-# Common configurations for all rat trap variants
+# Controls, trap sequence and settings
 
 binary_sensor:
+  # Button on the Atom Lite: stops the trap when armed, arms it when disarmed.
+  # GPIO39 picks up short noise pulses from the WiFi radio, hence the filter.
   - platform: gpio
     pin:
-      number: 9
-      mode: INPUT_PULLUP
+      number: GPIO39
       inverted: true
-    name: ${friendly_name} Reset Button
-    id: reset_button
+    id: atom_button
     filters:
-      - delayed_on: 100ms
-      - delayed_off: 100ms
+      - delayed_on: 30ms
     on_press:
-      - logger.log: Reset button pressed - restarting system
-      - delay: 1s
-      - button.press: restart_button
+      - if:
+          condition:
+            switch.is_on: system_armed
+          then:
+            - script.execute: safety_disarm
+          else:
+            - switch.turn_on: system_armed
 
   - platform: template
-    name: ${friendly_name} Trap Triggered
+    name: Trap Triggered
     id: trap_triggered
     icon: mdi:power
 
+light:
+  - platform: esp32_rmt_led_strip
+    id: status_led
+    internal: true
+    pin: GPIO27
+    chipset: SK6812
+    channel_colors: GRB
+    num_leds: 1
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+
+# Status colour: red = vacuum on, yellow = fault, green = armed, blue = disarmed
+interval:
+  - interval: 250ms
+    then:
+      - lambda: |-
+          static int shown = -1;
+          const bool fault = id(vacuum_overload).state || id(relay_stuck).state ||
+                             id(ir_presence).is_failed();
+          const int want = id(vacuum_relay).state ? 0 : fault ? 1 : id(system_armed).state ? 2 : 3;
+          if (want == shown) return;
+          shown = want;
+          static const float RGB[4][3] = {{1, 0, 0}, {1, 0.6, 0}, {0, 1, 0}, {0, 0, 1}};
+          id(status_led).turn_on().set_rgb(RGB[want][0], RGB[want][1], RGB[want][2]).set_brightness(0.3).perform();
+
 switch:
   - platform: gpio
-    pin: 5
-    name: ${friendly_name} Vacuum Relay
+    pin: GPIO23
+    # Internal: only the trap sequence may switch it, so arming can't be
+    # bypassed from Home Assistant or the web page.
+    internal: true
     id: vacuum_relay
     icon: mdi:vacuum
     restore_mode: ALWAYS_OFF
     on_turn_on:
-      - logger.log:
-          format: SSR activated - switching %s load (%s compliant)
-          args: ["${line_voltage}", "${safety_standard}"]
+      - logger.log: Relay on
     on_turn_off:
-      - logger.log: SSR deactivated - load disconnected
+      - logger.log: Relay off
   - platform: template
-    name: ${friendly_name} Manual Trigger
+    name: Manual Trigger
     id: manual_trigger
     icon: mdi:play-circle
     turn_on_action:
-      - if:
-          condition:
-            and:
-              - binary_sensor.is_off: trap_triggered
-              - binary_sensor.is_off: emergency_stop
-          then:
-            - logger.log: Manual trigger activated
-            - script.execute: activate_trap_sequence
-          else:
-            - logger.log: Manual trigger ignored - system disabled or emergency stop active
+      - script.execute: activate_trap_sequence
 
 script:
+  # safety_disarm stops this script, so an aborted run is not counted.
   - id: activate_trap_sequence
     mode: single
     then:
       - if:
           condition:
-            and:
-              - switch.is_on: system_armed
-              - binary_sensor.is_off: emergency_stop
-              - binary_sensor.is_off: trap_triggered
+            switch.is_on: system_armed
           then:
-            - logger.log: Trap sequence initiated - hybrid detection confirmed
-            # - binary_sensor.template.publish:
-            #     id: rodent_detected
-            #     state: on
             - binary_sensor.template.publish:
                 id: trap_triggered
-                state: on
-
-            # Trigger Camera and CV (if available)
-            - script.execute: capture_evidence
-            # - script.execute: run_classification # Placeholder
-
-            - switch.turn_on: vacuum_relay
+                state: true
             - lambda: id(last_trigger_time) = millis();
-            - delay: !lambda "return id(vacuum_runtime).state * id(ms_conversion_factor);"
+            - switch.turn_on: vacuum_relay
+            - delay: !lambda return id(vacuum_runtime).state * 1000;
             - switch.turn_off: vacuum_relay
-            - lambda: |-
-                auto call = id(capture_count).make_call();
-                call.set_value(id(capture_count).state + 1);
-                call.perform();
-            - lambda: |-
-                float runtime_minutes = id(vacuum_runtime).state / 60.0;
-                id(total_vacuum_runtime) += runtime_minutes;
-                id(vacuum_runtime_sensor).publish_state(id(total_vacuum_runtime));
-            - delay: 2s
+            - number.increment: capture_count
+            - lambda: id(total_vacuum_runtime) += id(vacuum_runtime).state / 60.0f;
             - binary_sensor.template.publish:
                 id: trap_triggered
-                state: off
-            - delay: !lambda "return id(cooldown_period).state * id(ms_conversion_factor);"
-            # - binary_sensor.template.publish:
-            #     id: rodent_detected
-            #     state: off
-            - logger.log: Trap sequence complete - system re-armed
+                state: false
+            - logger.log: Trap sequence complete
           else:
-            - logger.log: Trap sequence blocked - system disarmed or emergency stop active
+            - logger.log: Trap sequence blocked - disarmed
 
 button:
   - platform: restart
-    name: ${friendly_name} Restart ESP32
-    id: restart_button
+    name: Restart
   - platform: template
-    name: ${friendly_name} Thermal Shutdown
-    id: thermal_shutdown_button
+    name: Run Diagnostics
     on_press:
-      - script.execute: thermal_shutdown
-
-  - platform: template
-    name: ${friendly_name} Run Diagnostics
-    id: run_diagnostics
-    on_press:
-      - logger.log: Running system diagnostics...
       - lambda: |-
-          bool system_ok = true;
-          std::string diagnostic_results = "";
-          // Check ToF Sensor
-          if (!id(distance_sensor).has_state()) {
-            system_ok = false;
-            diagnostic_results += "VL53L4CX ToF sensor not responding. ";
-          }
-          // Check IR Presence Sensor (STHS34PF80)
-          if (!id(ir_presence).has_state()) {
-            system_ok = false;
-            diagnostic_results += "STHS34PF80 IR presence sensor not responding. ";
-          }
-
-          if (!id(env_temperature).has_state()) {
-            system_ok = false;
-            diagnostic_results += "BME280 environmental sensor not responding. ";
-          }
-          if (id(esp32_temp).state > ${diagnostic_temp_threshold}) {
-            system_ok = false;
-            diagnostic_results += "Temperature high: " + to_string(id(esp32_temp).state) + "C. ";
-          }
-          if (system_ok) {
-            ESP_LOGI("diagnostics", "System diagnostics passed");
-            id(last_fault_type) = "DIAGNOSTICS_PASSED";
+          std::string failed;
+          if (!id(distance_sensor).has_state()) failed += "ToF unit, ";
+          if (!id(ir_presence).has_state()) failed += "TMOS PIR unit, ";
+          if (!id(accel_z).has_state()) failed += "6-DoF unit, ";
+          if (!id(vacuum_power).has_state()) failed += "power meter, ";
+          if (failed.empty()) {
+            ESP_LOGI("diagnostics", "All sensors respond");
+            id(last_fault) = "none";
           } else {
-            ESP_LOGW("diagnostics", "System diagnostics failed: %s", diagnostic_results.c_str());
-            id(last_fault_type) = "DIAGNOSTICS: " + diagnostic_results;
+            failed.resize(failed.size() - 2);
+            ESP_LOGW("diagnostics", "Not responding: %s", failed.c_str());
+            id(last_fault) = "Not responding: " + failed;
             id(fault_count)++;
-            id(fault_count_sensor).publish_state(id(fault_count));
           }
-          id(last_fault_type_sensor).publish_state(id(last_fault_type));
-      - logger.log: Diagnostics complete
 
 globals:
   - id: last_trigger_time
@@ -157,14 +127,10 @@ globals:
     type: float
     restore_value: yes
     initial_value: "0"
-  - id: ms_conversion_factor
-    type: int
-    restore_value: no
-    initial_value: "1000"
 
 number:
   - platform: template
-    name: ${friendly_name} Capture Count
+    name: Capture Count
     id: capture_count
     min_value: 0
     max_value: 10000
@@ -174,40 +140,34 @@ number:
     restore_value: yes
     initial_value: 0
 
-  - platform: template
-    name: ${friendly_name} Detection Threshold (mm)
-    id: detection_threshold
-    min_value: 50
-    max_value: 500
-    step: 10
-    initial_value: 150
-    restore_value: true
-    optimistic: true
   # Detection window bounds (mm) and vibration threshold (m/s^2) consumed by
-  # the Detection module in packages/detection_logic.h. Promoted from magic
-  # numbers that were previously hard-coded inside the rodent_detected lambda.
+  # packages/detection_logic.h.
   - platform: template
-    name: ${friendly_name} Detection Near Bound (mm)
+    name: Detection Near Bound
     id: detection_near_mm
+    unit_of_measurement: mm
     min_value: 10
     max_value: 200
     step: 5
-    initial_value: 50
+    initial_value: 10
     restore_value: true
     optimistic: true
   - platform: template
-    name: ${friendly_name} Detection Far Bound (mm)
+    name: Detection Far Bound
     id: detection_far_mm
-    min_value: 200
+    unit_of_measurement: mm
+    # The tube is 95 mm wide inside. This must stay below the empty-trap reading
+    # or the ToF signal is always on.
+    min_value: 50
     max_value: 1000
-    step: 10
-    initial_value: 500
+    step: 5
+    initial_value: 80
     restore_value: true
     optimistic: true
   - platform: template
-    name: ${friendly_name} Vibration Threshold
+    name: Vibration Threshold
     id: vibration_threshold
-    min_value: 9
+    min_value: 10 # above gravity (9.8), which is always present
     max_value: 30
     step: 0.5
     initial_value: 12
@@ -215,7 +175,8 @@ number:
     restore_value: true
     optimistic: true
   - platform: template
-    name: ${friendly_name} Vacuum Runtime (seconds)
+    name: Vacuum Runtime
+    unit_of_measurement: s
     id: vacuum_runtime
     min_value: 1
     max_value: 30
@@ -224,7 +185,8 @@ number:
     restore_value: true
     optimistic: true
   - platform: template
-    name: ${friendly_name} Cooldown Period (seconds)
+    name: Cooldown Period
+    unit_of_measurement: s
     id: cooldown_period
     min_value: 10
     max_value: 300
@@ -233,40 +195,9 @@ number:
     restore_value: true
     optimistic: true
 
-  - platform: template
-    name: ${friendly_name} ESP32 Critical Temperature
-    id: esp32_temp_critical_threshold
-    min_value: 70
-    max_value: 95
-    step: 1
-    initial_value: 85
-    unit_of_measurement: °C
-    restore_value: true
-    optimistic: true
-
-  - platform: template
-    name: ${friendly_name} ESP32 Warning Temperature
-    id: esp32_temp_warning_threshold
-    min_value: 60
-    max_value: 85
-    step: 1
-    initial_value: 75
-    unit_of_measurement: °C
-    restore_value: true
-    optimistic: true
-
-  - platform: template
-    name: ${friendly_name} IR LED Brightness
-    id: ir_brightness_number
-    min_value: 0
-    max_value: 100
-    step: 10
-    initial_value: 80
-    unit_of_measurement: "%"
-    restore_value: true
-    optimistic: true
-
 web_server:
   port: 80
   version: 2
-  include_internal: true
+  auth:
+    username: admin
+    password: !secret web_password

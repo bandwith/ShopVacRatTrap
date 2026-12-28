@@ -3,6 +3,6 @@
 See [`AGENTS.md`](../AGENTS.md) for repository-wide commands, package management (`uv`), external documentation references, and conventions.
 
 ## Hardware & Safety Constraints
-- Never bypass 15A AC circuit protection, galvanic isolation (`>1MΩ`), or emergency stop (`GPIO4`) overrides; see `docs/getting-started/safety.md` and `docs/hardware/electrical.md`.
-- Keep total 3.3V sensor load within the ESP32-S3 regulator budget (`<= 400mA`).
-- Primary ESPHome configurations are `esphome/rat-trap.yaml` and `esphome/rat-trap-stemma-camera.yaml` (shared packages in `esphome/packages/`).
+- Keep mains inside the closed Atom Socket. The switch on the power cord is the emergency stop and must never depend on firmware; see `docs/getting-started/safety.md`.
+- Only the trap sequence may switch the relay (`GPIO23`), and it must stay off at boot; see `docs/hardware/electrical.md`.
+- The ESPHome configuration is `esphome/rat-trap.yaml` (packages in `esphome/packages/`).

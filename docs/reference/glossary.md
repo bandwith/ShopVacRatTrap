@@ -4,9 +4,11 @@ Technical terms and abbreviations used throughout the documentation.
 
 ## A
 
-**AC (Alternating Current)** - Electrical current that periodically reverses direction. Used for mains power (120V/230V).
+**Atom Lite** - Small M5Stack controller with an ESP32, a button and a light. Included with the Atom Socket.
 
-**APDS9960** - Proximity, ambient light, RGB, and gesture sensor used for primary detection.
+**Atom Socket** - M5Stack's switched outlet with a relay, 5V supply and power meter.
+
+**AC (Alternating Current)** - Electrical current that periodically reverses direction. Used for mains power (120V here).
 
 **API** - Application Programming Interface. ESPHome uses an API for communication with Home Assistant.
 
@@ -14,7 +16,7 @@ Technical terms and abbreviations used throughout the documentation.
 
 ## B
 
-**BME280** - Environmental sensor measuring temperature, humidity, and barometric pressure.
+**BMI270** - Motion sensor in the 6-DoF unit, used for vibration.
 
 **BOM** - Bill of Materials. Complete list of components needed for the project.
 
@@ -22,21 +24,17 @@ Technical terms and abbreviations used throughout the documentation.
 
 **CE (Conformité Européenne)** - European safety certification marking.
 
-**CT (Current Transformer)** - Sensor that measures AC current flow for motor protection.
-
 ## D
 
 **DC (Direct Current)** - Electrical current flowing in one direction. Used for electronics (5V, 3.3V).
 
 ## E
 
-**ESP32-S3** - Microcontroller from Espressif with WiFi, Bluetooth, and multiple peripherals.
+**ESP32** - Microcontroller from Espressif with WiFi, Bluetooth, and multiple peripherals.
 
 **ESPHome** - Firmware platform for ESP32/ESP8266 that uses YAML configuration.
 
 ## F
-
-**Feather** - Form factor for microcontroller boards from Adafruit with standardized pinout.
 
 **FOV (Field of View)** - The area a sensor can detect.
 
@@ -44,13 +42,15 @@ Technical terms and abbreviations used throughout the documentation.
 
 ** GFCI (Ground Fault Circuit Interrupter)** - Safety device that cuts power when ground fault detected. Required for wet locations.
 
+**Grove (HY2.0-4P)** - 4-pin plug-in cable system used by all M5Stack units.
+
 **GPIO (General Purpose Input/Output)** - Configurable pins on microcontroller for sensors and controls.
 
 ## H
 
 **HA** - Home Assistant. Open-source home automation platform.
 
-**Hot Swap** - Ability to connect/disconnect while powered (STEMMA QT supports this).
+**HLW8032** - Power meter chip inside the Atom Socket.
 
 ## I
 
@@ -60,17 +60,11 @@ Technical terms and abbreviations used throughout the documentation.
 
 **IR (Infrared)** - Light beyond visible spectrum used for night vision and proximity sensing.
 
-## J
-
-**JST** - Japanese Solderless Terminal. Connector standard used for cables and headers.
-
 ## L
 
 **LED (Light Emitting Diode)** - Semiconductor light source used for indicators and illumination.
 
 ## M
-
-**MCB (Miniature Circuit Breaker)** - European term for circuit breaker.
 
 **mDNS (Multicast DNS)** - Network protocol allowing discovery of devices by name (rat-trap.local).
 
@@ -80,17 +74,10 @@ Technical terms and abbreviations used throughout the documentation.
 
 **NEC (National Electrical Code)** - North American electrical safety code.
 
-**NPN** - Type of transistor configuration, commonly used in optocouplers.
-
 ## O
-
-**OLED (Organic Light Emitting Diode)** - Display technology used for status screen.
-
-**Optocoupler** - Electrical isolator using light to separate circuits (4N35 model used).
 
 **OTA (Over-The-Air)** - Wireless firmware updates without USB connection.
 
-**OV5640** - 5 megapixel camera sensor with autofocus capability.
 
 ## P
 
@@ -98,23 +85,14 @@ Technical terms and abbreviations used throughout the documentation.
 
 **PETG** - Polyethylene Terephthalate Glycol. Strong, durable 3D printing filament.
 
-**PIR (Passive Infrared)** - Motion sensor detecting infrared radiation from warm objects.
-
 **PLA** - Polylactic Acid. Common but not recommended 3D printing filament (not durable enough).
 
-**PSU (Power Supply Unit)** - Converts AC mains to DC voltage for electronics.
-
 **PWM (Pulse Width Modulation)** - Technique for varying power by rapidly switching on/off.
-
-## Q
-
-**Qwiic** - SparkFun's version of STEMMA QT (compatible).
 
 ## R
 
 **RCD (Residual Current Device)** - European term for GFCI.
 
-**RGB** - Red, Green, Blue. Color sensing capability of APDS9960.
 
 ## S
 
@@ -122,9 +100,7 @@ Technical terms and abbreviations used throughout the documentation.
 
 **SDA (Serial  Data)** - Data line for I2C communication.
 
-**SSR (Solid State Relay)** - Electronic switch for AC loads with no moving parts.
-
-**STEMMA** - Adafruit's solderless connector system. QT variant uses JST SH 4-pin for I2C.
+**STHS34PF80** - Body heat sensor in the TMOS PIR unit.
 
 **STL** - Standard Tessellation Language. 3D model file format for printing.
 
@@ -162,8 +138,6 @@ Technical terms and abbreviations used throughout the documentation.
 
 | Abbr | Full Term |
 |------|-----------|
-| CB | Circuit Breaker |
-| CT | Current Transformer |
 | E-stop | Emergency Stop |
 | GND | Ground |
 | HOT | Live/Line (AC power) |
@@ -173,10 +147,8 @@ Technical terms and abbreviations used throughout the documentation.
 | NO | Normally Open |
 | OTA | Over-The-Air |
 | PPE | Personal Protective Equipment |
-| PSU | Power Supply Unit |
 | RTD | Read the Docs |
 | SSH | Secure Shell |
-| SSR | Solid State Relay |
 | ToF | Time of Flight |
 | UL | Underwriters Laboratories |
 | USB | Universal Serial Bus |
@@ -201,7 +173,7 @@ Technical terms and abbreviations used throughout the documentation.
 
 ## Sensor Terms
 
-**Active** - Sensor emitting energy (ToF, proximity)
+**Active** - Sensor emitting energy (ToF)
 
 **Ambient** - Background condition measurement
 
@@ -209,9 +181,7 @@ Technical terms and abbreviations used throughout the documentation.
 
 **Dead Zone** - Minimum detection distance
 
-**Gesture** - Motion pattern recognition (APDS9960)
-
-**Passive** - Sensor detecting existing energy (PIR)
+**Passive** - Sensor detecting existing energy (STHS34PF80)
 
 **Proximity** - Close-range detection
 

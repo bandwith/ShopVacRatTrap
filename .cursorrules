@@ -1,7 +1,7 @@
 # ShopVac Rat Trap 2025 - AI Rules
 
 ## Project Context
-This project is an IoT-based rodent control system using ESP32-S3, ESPHome, and Python.
+This project is an IoT-based rodent control system using an M5Stack Atom Lite (ESP32), ESPHome, and Python.
 It involves hardware control, 3D printing, and automated BOM management.
 
 ## Coding Standards

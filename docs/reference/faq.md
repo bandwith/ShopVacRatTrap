@@ -6,30 +6,21 @@ Common questions about the ShopVac Rat Trap project.
 
 ### What is this project?
 
-The ShopVac Rat Trap is an open-source, ESP32-based IoT rodent control system that uses a shop vacuum for humane capture. It features hybrid sensor detection, Home Assistant integration, and professional safety compliance.
+The ShopVac Rat Trap is an open-source, ESP32-based IoT rodent control system that uses a shop vacuum for humane capture. It has three sensors, one power cord and Home Assistant integration.
 
 ### Is this safe?
 
-When built according to the documentation and electrical codes, yes. The project includes:
-- Multiple layers of electrical protection
-- Compliance with NEC/IEC safety standards
-- Emergency stop system
-- Current monitoring for motor protection
-
-**However**, AC wiring must be done by someone with electrical expertise.
+You do not touch mains wiring: the vacuum plugs into a ready-made switched outlet. A switch on the power cord cuts everything. The finished trap is a hobby design and has no safety certification. Read the [Safety Guidelines](../getting-started/safety.md).
 
 ### How much does it cost?
 
-- **Standard variant**: ~$150
-- **Camera variant**: ~$190
+About $63 in parts, before shipping and filament.
 
 Plus a shop vacuum if you don't already have one (~$50-150).
 
 ### Do I need soldering skills?
 
-No! The design uses STEMMA QT plug-and-play connectors for all sensor connections. The only potential soldering is:
-- Optional case for wire strain relief
-- AC power connections (can use terminal blocks)
+No. Every part plugs in or clicks in.
 
 ### What programming experience do I need?
 
@@ -57,40 +48,30 @@ Yes! The detection logic runs entirely offline on the ESP32. WiFi and Home Assis
 
 ### What's the detection range?
 
-- **VL53L0X ToF**: Up to 2 meters (configured for ~500mm)
-- **APDS9960 Proximity**: ~10-20cm
-- **PIR Motion**: ~5 meters (adjusted via pot)
+- **Distance (VL53L0X)**: 10-80mm, across the tube
+- **Body heat (STHS34PF80)**: near the sensor window
+- **Vibration (BMI270)**: anything that shakes the front body
 
 The trap entrance dimensions determine the effective detection zone.
 
 ### How accurate is the detection?
 
-The "2 of 3" sensor confirmation provides:
-- **False Positive Rate**: <1% (environmental triggers)
-- **True Positive Rate**: >95% (actual rodents)
-- **Response Time**: 150-250ms (sensor to vacuum)
+It has not been measured yet. All three sensors must agree before the vacuum runs, which favors missing a rodent over a false trigger.
 
 ### Can it detect small vs large rodents?
 
-Yes. The VL53L0X distance sensor can measure rodent height/size. The camera variant can classify species using computer vision (beta feature).
+Not yet known. Small, light animals may not shake the tube enough. Lower the vibration threshold if the trap misses them.
 
 ### What shop vacuum should I use?
 
-Any standard shop vacuum with:
-- 5-12gallon capacity
-- 5-6 peak HP
-- Corded (not battery)
-- AC 120V/230V
-
-Examples: Ridgid, Craftsman, Shop-Vac brand
+A **120V vacuum with 8A or less on the label**, a two-prong plug and a switch that stays on. Many large shop vacuums draw 10-12A and must not be used. See [which vacuum you can use](../getting-started/safety.md#vacuum).
 
 ## Component Questions
 
 ### Can I use different sensors?
 
 The software is designed for the specific sensors listed, but you could adapt:
-- Different ToF sensors (VL53L1X, VL53L4CX)
-- Different proximity sensors
+- Different ToF sensors (VL53L1X)
 - Additional sensor types
 
 This requires ESPHome configuration changes.
@@ -105,57 +86,33 @@ See [Component Sourcing](../hardware/sourcing.md) for:
 
 ### Can I use generic/cheaper parts?
 
-**Safety-critical components** (PSU, SSR, fuses): Use specified brands for UL/CE compliance
+**Atom Socket and power cord**: Use the listed parts, or a UL-listed cord with a switch. Never replace the socket with a bare relay
 
-**Sensors and electronics**: Generics usually work but may need adjusted I2C addresses or pin assignments
+**Sensors**: Other boards with the same chips work, but will not fit the printed pegs
 
 **3D printed parts**: Must use PETG/ASA for durability
 
 ### What if a component is out of stock?
 
-The project includes automated component availability checking. See:
-- [Mouser automation](../hardware/sourcing.md#automated-bom-management)
-- Alternative vendors in BOM
-- Substitute recommendations
+See the [substitutes](../hardware/sourcing.md#possible-substitutes). M5Stack parts are also sold by Mouser, DigiKey and others.
 
 ## Assembly Questions
 
 ### How long does assembly take?
 
-| Phase | Time |
-|-------|------|
-| 3D Printing | 8-12 hours |
-| Electronics assembly | 2-4 hours |
-| Software setup | 1-2 hours |
-| Testing/calibration | 1-2 hours |
-| **Total hands-on** | **4-8 hours** |
-
-Plus component shipping time (1-2 weeks).
+Not measured yet. Printing takes longest. There are four sensor plugs, one long cable and 16 bolts.
 
 ### Do I need special tools?
 
-**Required:**
-- Screwdrivers (Phillips, flathead)
-- Wire strippers
-- Multimeter
-- Safety glasses
-- Insulated gloves
-
-**Recommended:**
-- Heat shrink tubing and gun
-- Label maker
-- Cable ties
-- 3D printer access
+No, only access to a 3D printer. The bolts take wing nuts.
 
 ### Can I assemble this without an electrician?
 
-**Only if** you:
-- Understand AC electrical safety
-- Know your local electrical codes
-- Have proper safety equipment
-- Feel 100% confident
+Yes. All mains connections are ordinary plugs. If your outlet is not grounded or GFCI-protected, have an electrician fix that first.
 
-**Otherwise**, hire a licensed electrician for the AC portion.
+### Does it work on 230V?
+
+No. This version of the Atom Socket is for 100-120V.
 
 ## Operation Questions
 
@@ -173,7 +130,7 @@ Home Assistant can send reminders based on capture count.
 The vacuum will still operate but may:
 - Lose suction effectiveness
 - Sound different (muffled)
-- Show increased current draw (monitored)
+- Draw a different amount of power (see **Vacuum Power**)
 
 Set up HA automation to alert at specific capture counts.
 
@@ -210,17 +167,16 @@ Check:
 1. System armed (`switch.rat_trap_system_armed`)
 2. Detection thresholds not too strict
 3. Sensors aligned properly
-4. Emergency stop not engaged
-5. Recent trigger (cooldown period)
+4. Recent trigger (cooldown period)
 
 See [Troubleshooting Guide](troubleshooting.md#no-detection-false-negatives)
 
 ### Too many false triggers
 
 Adjust thresholds in Home Assistant:
-- Increase ToF detection distance
-- Decrease APDS proximity sensitivity
-- Add delay before cooldown period
+- Lower the far bound
+- Raise the vibration threshold
+- Lengthen the cooldown period
 
 See [Troubleshooting Guide](troubleshooting.md#false-positives)
 
@@ -229,16 +185,7 @@ See [Troubleshooting Guide](troubleshooting.md#false-positives)
 Common causes:
 - Weak signal (add extender)
 - Router compatibility (try different security)
-- Power supply issues (check 5V stability)
-- Interference from AC switching
-
-### Display shows odd characters
-
-Usually I2C communication issues:
-- Recheck OLED cable connection
-- Verify I2C address (0x3C)
-- Try different update interval
-- Check for voltage drops
+- The metal vacuum or canister standing between the trap and the router
 
 ## Customization Questions
 
@@ -255,43 +202,24 @@ Default is 8 seconds.
 
 Yes, modify the ESPHome configuration to:
 - Comment out sensor definitions
-- Adjust the "2 of 3" logic to "1 of 2"
+- Drop the signal from `is_rodent_detected` in `esphome/packages/detection_logic.h`
 - Disable specific sensor components
 
 ### Can I add more sensors?
 
-Yes! The ESP32-S3 has:
-- Extra GPIO pins (GPIO 1, 2, 11, 12, etc.)
-- Additional I2C bus capability
-- UART for serial sensors
-
-Just needs ESPHome config additions.
-
-### Can I change the OLED display content?
-
-Absolutely. Edit `esphome/packages/display-base.yaml` to:
-- Rearrange layout
-- Add/remove information
-- Change fonts/sizes
-- Add custom graphics
+Yes, any Grove I2C unit with an address other than 0x29, 0x5A or 0x68. All three hub outputs are in use, so add a second hub.
 
 ## Safety Questions
 
-### Is the AC wiring dangerous?
+### Is there any dangerous voltage?
 
-Yes! 120V/230V AC can be lethal. This is why:
-- Detailed safety documentation provided
-- Licensed electrician recommended
-- Multiple layers of protection required
-- Safety testing mandatory
+Yes, inside the Atom Socket and the vacuum. Never open the socket. The Grove cables carry 5V.
 
 ### What if I get shocked?
 
 **Prevention** is key:
 - Always disconnect power before work
-- Use insulated tools
-- Test for voltage before touching
-- Keep one hand in pocket
+- Never open the socket
 
 **If shocked**:
 - Call emergency services immediately
@@ -355,7 +283,6 @@ Include:
 - Steps to reproduce
 - Expected vs actual behavior
 - Logs if applicable
-- Hardware variant
 
 ### Can I sell kits/assembled units?
 

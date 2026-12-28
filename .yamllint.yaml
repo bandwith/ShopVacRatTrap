@@ -46,4 +46,3 @@ ignore: |
   .git/
   *.stl
   *.gcode
-  pricing_backup/

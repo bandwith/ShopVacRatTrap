@@ -28,27 +28,11 @@
       "assembly_module": "placed_bait_station"
     },
     {
-      "name": "control_box_exit_mount",
-      "scad_file": "3d_models/control_box_exit_mount.scad",
-      "stl_file": "3d_models/control_box_exit_mount.stl",
-      "quantity": 1,
-      "description": "Electronics enclosure base with adapter mounting bracket",
-      "assembly_module": "placed_control_box"
-    },
-    {
-      "name": "control_box_lid",
-      "scad_file": "3d_models/control_box_lid.scad",
-      "stl_file": "3d_models/control_box_lid.stl",
-      "quantity": 1,
-      "description": "Snap-fit / screw-mounted enclosure lid with OLED and button cutouts",
-      "assembly_module": "placed_control_box_lid"
-    },
-    {
       "name": "trap_body_front",
       "scad_file": "3d_models/trap_body_front.scad",
       "stl_file": "3d_models/trap_body_front.stl",
       "quantity": 1,
-      "description": "Front body tube section with sensor mounts",
+      "description": "Front body tube section with snap pegs for the sensor units",
       "assembly_module": "placed_body_front"
     },
     {
@@ -72,7 +56,7 @@
       "scad_file": "3d_models/vacuum_adapter_universal.scad",
       "stl_file": "3d_models/vacuum_adapter_universal.stl",
       "quantity": 1,
-      "description": "Universal stepped vacuum hose adapter and control box mount",
+      "description": "Universal stepped vacuum hose adapter with Atom Socket cradle",
       "assembly_module": "placed_vacuum_adapter"
     }
   ]

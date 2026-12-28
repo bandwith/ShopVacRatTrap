@@ -63,10 +63,6 @@ jobs:
       - name: Run unit tests
         run: pytest tests/ --tb=short
 
-      - name: Create backup of current BOM and manage older backups
-        run: |
-          bash ./.github/scripts/backup_bom.sh
-
       - name: Run BOM validation and generate all files
         id: bom_validation
         run: |
@@ -216,7 +212,6 @@ jobs:
             directly. Review the pricing/availability changes before merging.
           add-paths: |
             BOM_*.csv
-            pricing_backup/
             purchasing/
 
       - name: Upload artifacts
@@ -228,7 +223,6 @@ jobs:
             purchasing/validation_results.json
             pricing_report.md
             availability_report.md
-            pricing_backup/
             purchasing/
           retention-days: 30
           if-no-files-found: warn

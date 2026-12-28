@@ -21,9 +21,11 @@ print_tolerance = 0.3;              // FDM clearance for mating parts (mm)
 // ============================================================
 // CABLE CHANNEL PARAMETERS
 // ============================================================
-cable_channel_od = 12;              // Outer diameter of cable conduit
-cable_channel_id = 8;               // Inner diameter - fits JST SH connectors (~6mm)
-cable_channel_y = tube_od/2 + cable_channel_od/2 - 0.3; // 56.5mm center height
+// Rectangular bore, sized so a Grove (HY2.0-4P) plug passes through.
+cable_channel_width = 11.5;         // Bore width (X, mm)
+cable_channel_height = 7;           // Bore height (Y, mm)
+cable_channel_wall = 3.2;           // Same as the tube wall, for chew resistance
+cable_channel_y = tube_od/2 + 1.5 + cable_channel_height/2; // 55.8mm bore centre
 
 // ============================================================
 // FLANGE JOINT PARAMETERS
@@ -70,177 +72,43 @@ oring_groove_width = 3;             // For 2.5mm cross-section O-ring
 oring_groove_depth = 1.5;           // Depth of O-ring channel
 
 // ============================================================
-// BOM COMPONENT DIMENSIONS - STEMMA QT Sensors (VL53L4CX, STHS34PF80, APDS9960, LSM6DSOX)
+// BOM COMPONENT DIMENSIONS - M5Stack Units (ToF U010, TMOS PIR U185, 6-DoF U228, Hub U006)
 // ============================================================
-stemma_qt_board_width = 17.78;      // 0.7" PCB width
-stemma_qt_board_length = 25.4;      // 1.0" PCB length
-stemma_qt_board_thickness = 1.6;    // Standard PCB thickness
-stemma_qt_hole_diameter = 2.7;      // M2.5 clearance hole
-stemma_qt_hole_spacing_x = 12.7;   // Mounting hole X spacing
-stemma_qt_hole_spacing_y = 20.3;   // Mounting hole Y spacing
-
-// Legacy PIR aliases (deprecated in favor of STHS34PF80)
-pir_board_width = 24;
-pir_board_length = 32;
-pir_dome_diameter = 12;
-pir_dome_clearance = 14;
+// All share a 24mm wide, 8mm thick case with two LEGO-size holes.
+unit_width = 24;                    // Case width (mm)
+unit_length = 32;                   // Case length; the 6-DoF unit is 24mm (mm)
+unit_thickness = 8;                 // Case thickness at the holes (mm)
+unit_hole_spacing = 16;             // Between the two holes (mm)
+unit_hole_z = 19.8;                 // Holes from the end opposite the cable socket (mm)
+unit_eye_z = 8;                     // Sensor eye from the same end (mm)
+imu_hole_z = 12;                    // Same as unit_hole_z, for the 24mm 6-DoF case (mm)
 
 // ============================================================
-// BOM COMPONENT DIMENSIONS - Camera (Adafruit 5946 OV5640 / Seeed 101021112)
+// BOM COMPONENT DIMENSIONS - Atom Socket (K055)
 // ============================================================
-camera_board_size = 32;             // Square PCB (32x32mm)
-camera_hole_diameter = 2.7;         // M2.5 clearance hole
-camera_hole_spacing = 28;           // Corner hole spacing
-camera_lens_clearance = 14;         // M12 lens mount clearance hole
-
-// ============================================================
-// BOM COMPONENT DIMENSIONS - OLED Display (Adafruit 326, 128x64)
-// ============================================================
-oled_board_width = 27.0;            // Display PCB width (mm)
-oled_board_height = 27.5;           // Display PCB height (mm)
-oled_hole_diameter = 2.7;           // M2.5 clearance
-oled_active_width = 21.7;           // Visible active display area width (mm)
-oled_active_height = 10.9;          // Visible active display area height (mm)
-oled_cutout_width = 23.0;           // Panel viewing window cutout width (mm)
-oled_cutout_height = 12.0;          // Panel viewing window cutout height (mm)
-
-// ============================================================
-// BOM COMPONENT DIMENSIONS - ESP32 Feather (Adafruit 5323)
-// ============================================================
-esp32_board_width = 22.9;           // PCB width (mm)
-esp32_board_length = 50.8;          // PCB length (mm)
-esp32_hole_diameter = 2.7;          // M2.5 clearance
-esp32_hole_spacing_x = 20.32;      // Mounting hole X spacing
-esp32_hole_spacing_y = 48.26;      // Mounting hole Y spacing
-
-// ============================================================
-// BOM COMPONENT DIMENSIONS - SSR (Panasonic AQA411VL) & Heat Pad
-// ============================================================
-ssr_length = 58.0;                  // Base length (mounting axis, mm)
-ssr_width = 43.0;                   // Base width (mm)
-ssr_height = 25.5;                  // Height off chassis (mm)
-ssr_hole_spacing = 47.5;            // Mounting holes center-to-center (mm)
-ssr_hole_diameter = 4.5;            // M4 clearance hole (mm)
-ssr_heat_pad_thickness = 1.65;      // Crydom HSP-7 thermal pad thickness (mm)
-
-// ============================================================
-// BOM COMPONENT DIMENSIONS - Power Supply (Mean Well LRS-35-5)
-// ============================================================
-psu_length = 99.0;                  // Chassis length (mm)
-psu_width = 82.0;                   // Chassis width (mm)
-psu_height = 30.0;                  // Chassis height (mm)
-psu_mount_spacing_x = 86.0;         // Chassis mounting hole spacing X (mm)
-psu_mount_spacing_y = 70.0;         // Chassis mounting hole spacing Y (mm)
-psu_mount_hole_dia = 3.5;           // M3 mounting hole clearance (mm)
-
-// ============================================================
-// BOM COMPONENT DIMENSIONS - Operator Controls & Power Sockets
-// ============================================================
-arcade_button_cutout_dia = 30.0;    // Adafruit 471 (30mm translucent arcade button)
-arcade_button_bezel_dia = 33.0;     // Bezel outer flange diameter (mm)
-arcade_button_depth = 35.0;         // Required depth behind panel (mm)
-
-estop_cutout_dia = 16.0;            // Schneider XB6ETN521P (16mm E-Stop switch)
-estop_head_dia = 32.0;              // Mushroom head diameter (mm)
-estop_depth = 55.0;                 // Depth behind panel (mm)
-
-c14_inlet_cutout_w = 27.5;          // Schurter DF11 C14 inlet cutout width (mm)
-c14_inlet_cutout_h = 19.8;          // Schurter DF11 C14 inlet cutout height (mm)
-c14_inlet_screw_spacing = 40.0;     // M3 screw hole spacing (mm)
-
-c13_outlet_cutout_w = 24.8;         // Schurter 6600.3100 C13 outlet cutout width (mm)
-c13_outlet_cutout_h = 32.5;         // Schurter 6600.3100 C13 outlet cutout height (mm)
-
-terminal_block_w = 10.0;            // GCT TBC05-02-1-G-G terminal block width (mm)
-terminal_block_l = 15.0;            // Terminal block length (mm)
-terminal_block_h = 12.0;            // Terminal block height (mm)
-
-// ============================================================
-// CONTROL BOX ENCLOSURE DIMENSIONS (Single Source of Truth)
-// ============================================================
-ctrl_box_wall = 4;                  // Box wall thickness (mm)
-ctrl_box_int_length = 120;          // Internal cavity length (X, mm)
-ctrl_box_int_width = 100;           // Internal cavity width (Y, mm)
-ctrl_box_int_height = 65;           // Internal cavity height (Z, mm)
-ctrl_box_outer_length = ctrl_box_int_length + 2*ctrl_box_wall; // 128mm
-ctrl_box_outer_width = ctrl_box_int_width + 2*ctrl_box_wall;   // 108mm
-ctrl_box_outer_height = ctrl_box_int_height + ctrl_box_wall;   // 69mm
-ctrl_box_lid_thickness = 4;         // Lid plate thickness (mm)
-ctrl_box_lid_post_diameter = 8;     // Corner screw post diameter (mm)
-ctrl_box_lid_post_inset = 6;        // Inset from inner wall to post center (mm)
-ctrl_box_lid_screw_diameter = 3.2;  // M3 tap/insert clearance
-
-// Legacy Hammond aliases
-hammond_ext_length = 200;
-hammond_ext_width = 120;
-hammond_ext_height = 75;
-hammond_int_length = 192;
-hammond_int_width = 112;
-hammond_int_height = 69;
-
-// ============================================================
-// CONTROL BOX <-> VACUUM ADAPTER MOUNTING INTERFACE
-// ============================================================
-// Single source of truth for the bolted joint between the vacuum adapter's
-// mounting bracket and the exit-mounted control box.
-mount_bolt_spacing_x = 60;          // Horizontal bolt spacing (mm)
-mount_bolt_spacing_z = 45;          // Vertical bolt spacing (mm)
-mount_bolt_diameter = 3.5;          // M3 clearance hole (mm)
-mount_bolt_center_z = 37.5;         // Vertical center of the pattern (= (15+60)/2)
-
-// Shared sensor window dimensions (aligned between control box and adapter bracket)
-sensor_window_width = 44;           // Clear width inside 60mm bolt spacing
-sensor_window_rect_height = 22;     // Vertical side wall height of window
-sensor_window_arch_height = 14;     // 45-deg self-supporting gabled roof height
-sensor_window_base_z = 20;          // Bottom Z of window opening
+// From M5Stack's K055 drawing. Length excludes the power inlet's 1.3mm rim.
+socket_length = 89.4;               // Outlet end to inlet end (mm)
+socket_width = 41.4;                // (mm)
+socket_depth = 32;                  // Back to front face, without outlets and handle (mm)
+socket_handle_z = 55.7;             // Outlet end to the near side of the handle (mm)
 
 // ============================================================
 // MODULES
 // ============================================================
 
-// ---------- CONTROL BOX BOLT PATTERN ----------
-module control_box_bolt_pattern(spacing_x=mount_bolt_spacing_x,
-                                spacing_z=mount_bolt_spacing_z) {
-    for (dx = [-spacing_x/2, spacing_x/2]) {
-        for (dz = [-spacing_z/2, spacing_z/2]) {
-            translate([dx, 0, dz])
-                children();
-        }
-    }
-}
-
-// ---------- PRINTABLE SENSOR WINDOW PROFILE ----------
-// 3D cutout prism along Y with a 45-degree gabled roof so it prints vertically
-// without supports or >20mm horizontal lintel overhangs.
-module printable_sensor_window(width=sensor_window_width,
-                               rect_h=sensor_window_rect_height,
-                               arch_h=sensor_window_arch_height,
-                               depth=10,
-                               margin=0) {
-    w = width + 2*margin;
-    rh = rect_h + margin;
-    ah = arch_h + margin;
-    top_flat = max(4, w - 2*ah);
-
-    rotate([90, 0, 0])
-        linear_extrude(height=depth, center=true)
-            polygon(points=[
-                [-w/2, -margin],
-                [ w/2, -margin],
-                [ w/2,  rh],
-                [ top_flat/2, rh + ah],
-                [-top_flat/2, rh + ah],
-                [-w/2,  rh]
-            ]);
-}
-
 // ---------- CABLE CONDUIT PROFILE ----------
 // External top cable conduit + bridge web for a given Z span.
 module cable_conduit_outer(h) {
-    translate([0, cable_channel_y, 0])
-        cylinder(d=cable_channel_od, h=h);
-    translate([-cable_channel_od/2, tube_od/2 - 2, 0])
-        cube([cable_channel_od, cable_channel_y - tube_od/2 + 2, h]);
+    w = cable_channel_width + 2*cable_channel_wall;
+    top = cable_channel_y + cable_channel_height/2 + cable_channel_wall;
+    translate([-w/2, tube_od/2 - 2, 0])
+        cube([w, top - tube_od/2 + 2, h]);
+}
+
+// Matching bore, to subtract.
+module cable_channel_bore(h) {
+    translate([-cable_channel_width/2, cable_channel_y - cable_channel_height/2, 0])
+        cube([cable_channel_width, cable_channel_height, h]);
 }
 
 // ---------- FLANGE JOINT MALE ----------
@@ -285,8 +153,8 @@ module flange_joint_male(include_cable_conduit=true) {
 
         // Cable channel through-hole (exits at flat mating face z = flange_thickness)
         if (include_cable_conduit) {
-            translate([0, cable_channel_y, -chamfer_h - 1])
-                cylinder(d=cable_channel_id, h=chamfer_h + flange_thickness + 2);
+            translate([0, 0, -chamfer_h - 1])
+            cable_channel_bore(chamfer_h + flange_thickness + 2);
         }
     }
 }
@@ -345,8 +213,8 @@ module flange_joint_female(include_cable_conduit=true) {
 
         // Cable channel through-bore
         if (include_cable_conduit) {
-            translate([0, cable_channel_y, -1])
-                cylinder(d=cable_channel_id, h=joint_height + 2);
+            translate([0, 0, -1])
+            cable_channel_bore(joint_height + 2);
         }
     }
 }
@@ -511,9 +379,8 @@ module trap_module_base(length, male_end=true, female_end=true) {
         }
 
         // Continuous hollow cable channel through body and flanges
-        translate([0, cable_channel_y, -1])
-            cylinder(d=cable_channel_id,
-                     h=body_z_offset + length + (male_end ? flange_thickness + 2 : 2));
+        translate([0, 0, -1])
+            cable_channel_bore(body_z_offset + length + (male_end ? flange_thickness + 2 : 2));
 
         // Ensure main bore is clear through any internal features
         translate([0, 0, body_z_offset - 0.5])
@@ -521,37 +388,72 @@ module trap_module_base(length, male_end=true, female_end=true) {
     }
 }
 
-// ---------- SENSOR MODULE ----------
-// Tube section with sensor cutouts for VL53L0X (ToF) and PIR.
-module sensor_module(length=80) {
-    body_z_offset = lip_length + flange_thickness;
+// ---------- SENSOR MOUNTS ----------
+// Flat pads on the +X and -X sides of a tube. M5Stack units snap onto two pegs
+// each, sensor side toward the tube and cable socket up (+Z). No tools needed.
+unit_face_x = 55;                   // Plane the units rest on, distance from tube axis
+unit_low_z = [20, 75];              // Lower end of each unit; leaves room for its plug
+peg_diameter = 4.6;                 // Fits the 4.8mm holes
+peg_barb = 0.4;                     // Barb height per side (mm)
+peg_slit = 1.4;                     // Lets the two halves of the peg flex (mm)
+eye_window_diameter = 8.5;          // Opening at the unit, widens 45 deg inward
 
-    difference() {
-        trap_module_base(length);
-
-        // ToF Sensor cutout (side-facing, centered along length)
-        translate([0, 0, body_z_offset + length/2])
-            rotate([90, 0, 0])
-                cylinder(d=stemma_qt_board_width + 2*print_tolerance, h=tube_od);
-
-        // PIR Sensor cutout (offset along length, larger dome clearance)
-        translate([0, 0, body_z_offset + length/2 + 20])
-            rotate([90, 0, 90])
-                cylinder(d=pir_dome_clearance, h=tube_od);
-    }
-
-    // Sensor mount boss (external, for ToF sensor bracket)
-    translate([0, -tube_od/2 - 5, body_z_offset + length/2]) {
+module unit_peg() {
+    rotate([0, 90, 0])
         difference() {
-            cube([stemma_qt_board_length + 4, 8, stemma_qt_board_width + 4], center=true);
-            cube([stemma_qt_board_length + 2*print_tolerance,
-                  10,
-                  stemma_qt_board_width + 2*print_tolerance], center=true);
-            for (dx = [-stemma_qt_hole_spacing_y/2, stemma_qt_hole_spacing_y/2]) {
-                translate([dx, 0, 0])
-                    rotate([90, 0, 0])
-                        cylinder(d=stemma_qt_hole_diameter, h=12, center=true);
+            translate([0, 0, -1]) {
+                cylinder(d=peg_diameter, h=unit_thickness + 1.3, $fn=32);
+                translate([0, 0, unit_thickness + 1.2])
+                    cylinder(d1=peg_diameter + 2*peg_barb, d2=peg_diameter - 1, h=2, $fn=32);
             }
+            translate([-5, -peg_slit/2, 2])
+                cube([10, peg_slit, unit_thickness + 4]);
         }
+}
+
+module unit_mounts(body_length) {
+    socket_id = tube_od + 2*lip_clearance;
+    base_x = tube_id/2 + 1;
+    difference() {
+        for (side = [0, 180])
+            rotate([0, 0, side])
+                translate([base_x, -unit_width/2, 0])
+                    cube([unit_face_x - base_x, unit_width, lip_length + flange_thickness + body_length + 1]);
+
+        // Keep the female socket clear
+        translate([0, 0, -1])
+            cylinder(d=socket_id, h=lip_length + 1.01);
+        translate([0, 0, lip_length])
+            cylinder(d1=socket_id, d2=tube_id, h=(socket_id - tube_id)/2 + 0.01);
     }
+
+    // [side, hole height]: ToF and TMOS on +X; 6-DoF (below) and hub (above) on -X
+    for (m = [[0, unit_low_z[0] + unit_hole_z], [0, unit_low_z[1] + unit_hole_z],
+              [180, unit_low_z[0] + imu_hole_z], [180, unit_low_z[1] + unit_hole_z]],
+         y = [-unit_hole_spacing/2, unit_hole_spacing/2])
+        rotate([0, 0, m[0]])
+            translate([unit_face_x, y, m[1]])
+                unit_peg();
+}
+
+// Windows for the ToF and TMOS units. The -X side stays solid: the ToF sensor
+// measures against it.
+module unit_window_cuts() {
+    cone_h = unit_face_x - tube_id/2 + 2;
+    for (z = unit_low_z)
+        translate([tube_id/2 - 2, 0, z + unit_eye_z])
+            rotate([0, 90, 0])
+                cylinder(d1=eye_window_diameter + 2*cone_h, d2=eye_window_diameter, h=cone_h + 0.1);
+}
+
+// Opening from the -X side into the cable channel, tall enough to turn a plug.
+module conduit_entry_cut(z, height=20) {
+    // 45-deg gable, prints without support. 0.2mm clear of the bore walls: flush
+    // faces leave zero-area triangles in the STL.
+    roof = cable_channel_height/2 - 0.2;
+    y = cable_channel_y;
+    rotate([90, 0, -90])
+        linear_extrude(height=cable_channel_width/2 + cable_channel_wall + 1)
+            polygon([[-y - roof, z], [-y + roof, z], [-y + roof, z + height],
+                     [-y, z + height + roof], [-y - roof, z + height]]);
 }

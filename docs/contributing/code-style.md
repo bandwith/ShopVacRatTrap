@@ -121,7 +121,7 @@ sensor:
 binary_sensor:
   # Detection sensors
   - platform: template
-    name: "PIR Motion"
+    name: "IR Presence"
     id: pir_detection
 
   - platform: template
@@ -130,17 +130,13 @@ binary_sensor:
 
   # Safety sensors
   - platform: gpio
-    name: "Emergency Stop"
-    id: emergency_stop
+    name: "Relay Stuck"
+    id: relay_stuck
 
 # Comment complex logic inline
 lambda: |-
-  // Check if 2 of 3 sensors are triggered
-  int active_sensors = 0;
-  if (id(apds_detection).state) active_sensors++;
-  if (id(tof_detection).state) active_sensors++;
-  if (id(pir_detection).state) active_sensors++;
-  return active_sensors >= 2;  // Trigger threshold
+  // Presence only counts while the trap is armed
+  return id(ir_presence).state && id(system_armed).state;
 ```
 
 ### Formatting
@@ -342,7 +338,6 @@ prek update
 - `yamllint` - YAML linting
 - `yamlfmt` - YAML formatting
 - `markdownlint` - Markdown linting
-- `detect-secrets` - Prevent credential commits
 - `trailing-whitespace` - Clean whitespace
 - `end-of-file-fixer` - Ensure newlines
 

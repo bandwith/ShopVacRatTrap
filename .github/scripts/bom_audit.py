@@ -32,25 +32,19 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-PRIMARY_DISTRIBUTOR = "Mouser"
+PRIMARY_DISTRIBUTOR = "M5Stack"
 
 # ESPHome driver (top-level key or ``platform:`` value) -> (manufacturer,
 # manufacturer part number) tuples in the BOM that satisfy it. Any one pair
 # being present is enough.
 HARDWARE_DRIVERS: dict[str, frozenset[tuple[str, str]]] = {
-    "esp32": frozenset({("Adafruit", "5323")}),  # Adafruit ESP32-S3 Feather
-    "deep_sleep": frozenset({("Adafruit", "5323")}),
-    "apds9960": frozenset({("Adafruit", "3595")}),
-    "vl53l4cx": frozenset({("Adafruit", "5425")}),
-    "sths34pf80": frozenset({("Adafruit", "6426")}),
-    "lsm6ds": frozenset({("Adafruit", "4438")}),
-    "bme280_i2c": frozenset({("Adafruit", "2652")}),
-    "ssd1306_i2c": frozenset({("Adafruit", "326")}),
-    "esp32_camera": frozenset({("Adafruit", "5946")}),
-    "ledc": frozenset({("Adafruit", "5639")}),  # IR illuminator PWM
-    "monochromatic": frozenset({("Adafruit", "5639")}),
-    # Grove Vision AI V2 over UART (camera variant).
-    "uart": frozenset({("Seeed Studio", "101021112")}),
+    "esp32": frozenset({("M5Stack", "K055")}),  # Atom Lite, in the Atom Socket kit
+    "esp32_rmt_led_strip": frozenset({("M5Stack", "K055")}),
+    "uart": frozenset({("M5Stack", "K055")}),  # power meter
+    "hlw8032": frozenset({("M5Stack", "K055")}),
+    "vl53l0x": frozenset({("M5Stack", "U010")}),
+    "sths34pf80": frozenset({("M5Stack", "U185")}),
+    "bmi270": frozenset({("M5Stack", "U228")}),
 }
 
 # Drivers/keys with no part to order: ESPHome core, logical sensors, buses
@@ -82,9 +76,7 @@ SOFTWARE_DRIVERS: frozenset[str] = frozenset(
         "light",
         "output",
         "display",
-        "motion",  # container for the lsm6ds hub and its derived entities
-        "rodent_classifier",  # on-device placeholder, no hardware
-        "psram",  # MCU integrated feature, no separate part to order
+        "motion",  # container for the bmi270 hub and its derived entities
         # platforms
         "template",
         "gpio",  # pin binding; physical parts are covered by the pin audit
@@ -98,8 +90,10 @@ SOFTWARE_DRIVERS: frozenset[str] = frozenset(
     }
 )
 
-# Gaps that are tracked by a ticket. Key: (check, subject). Value: reason.
-KNOWN_GAPS: dict[tuple[str, str], str] = {}
+# Accepted gaps. Key: (check, subject). Value: reason.
+KNOWN_GAPS: dict[tuple[str, str], str] = {
+    ("single-distributor", "SW1"): "switched power cord: M5Stack does not sell one",
+}
 
 SKU_PATTERNS: dict[str, re.Pattern[str]] = {
     "Mouser": re.compile(r"^\d{2,3}-\S+$"),
@@ -139,10 +133,10 @@ def firmware_drivers(esphome_dir: Path) -> dict[str, set[str]]:
     """
     found: dict[str, set[str]] = {}
     for path in sorted(esphome_dir.rglob("*.yaml")):
-        if path.name.startswith("secrets"):
+        rel = path.relative_to(esphome_dir).as_posix()
+        if path.name.startswith("secrets") or rel.startswith(".esphome/"):  # build cache
             continue
         text = path.read_text(encoding="utf-8")
-        rel = path.relative_to(esphome_dir).as_posix()
         for pattern in (_TOP_LEVEL_KEY, _PLATFORM):
             for name in pattern.findall(text):
                 found.setdefault(name, set()).add(rel)

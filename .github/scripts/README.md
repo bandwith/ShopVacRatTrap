@@ -34,8 +34,7 @@ Consolidated tooling for Bill of Materials (BOM) validation, pricing updates, an
 
 - **`bom_manager.py`**: Validates component pricing/availability, updates `BOM_CONSOLIDATED.csv`, emits structured validation summaries (`purchasing/validation_summary.json`), and generates Mouser upload templates and `PURCHASE_GUIDE.md`.
 - **`mouser_api.py`**: Mouser Electronics Search API v1 client with retry/backoff, part number normalization, and price break selection.
-- **`backup_bom.sh`**: Retains the 5 most recent timestamped backups of `BOM_CONSOLIDATED.csv` in `pricing_backup/`.
-- **`config.json`**: Vendor prefix mappings and priority component MPNs.
+- **`config.json`**: Priority component MPNs.
 
 **Usage:**
 

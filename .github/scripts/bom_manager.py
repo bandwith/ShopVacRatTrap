@@ -444,8 +444,6 @@ class BOMValidator:
                             validation_results["pricing_changes"]["significant_changes"] = True
         else:
             component_result["error"] = mouser_validation_data["error"]
-            if mouser_validation_data.get("suggestions"):
-                component_result["suggestions"] = mouser_validation_data["suggestions"]
 
         return component_result, current_extended, updated_extended
 

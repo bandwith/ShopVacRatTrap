@@ -12,15 +12,12 @@ dependencies = [
   "pandas>=2.3.0",
   "python-dotenv>=1.0.0",
   "requests>=2.32.0",
-  "xlrd>=2.0.1",
 ]
 
 [dependency-groups]
 dev = [
-  "detect-secrets>=1.5.0",
   "prek>=0.5.0",
   "pytest>=8.0.0",
-  "pytest-mock>=3.12.0",
   "ruff>=0.12.9",
   "yamllint>=1.32.0",
 ]

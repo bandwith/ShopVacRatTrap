@@ -14,8 +14,6 @@ on:
     paths:
       - esphome/**
       - .github/workflows/esphome-compile.yml
-  release:
-    types: [created]
 
 # Cancel superseded runs on the same branch/PR to avoid burning Actions
 # minutes on firmware compiles that a newer push has already made obsolete.
@@ -33,7 +31,6 @@ jobs:
       matrix:
         yaml-file:
           - esphome/rat-trap.yaml
-          - esphome/rat-trap-stemma-camera.yaml
 
     steps:
       - name: Checkout repository
@@ -49,28 +46,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-esphome-
 
-      - name: Create dummy secrets.yaml (base64 encoded)
+      - name: Create dummy secrets.yaml
         run: |
-          # Create base64-encoded dummy secrets used by esphome packages that expect <name>_base64
-          # ESPHome requires 32-byte keys, which when base64 encoded produce 44-character strings
-          WIFI_SSID_BASE64=$(echo -n "dummy_ssid" | base64)
-          WIFI_PASSWORD_BASE64=$(echo -n "dummy_password" | base64)
-          OTA_PASSWORD_BASE64=$(echo -n "dummy_ota_password" | base64)
-          # Generate a proper 32-byte random key for API encryption (results in 44 chars base64)
-          API_ENCRYPTION_KEY_BASE64=$(openssl rand -base64 32)
-          AP_PASSWORD_BASE64=$(echo -n "dummy_ap_password" | base64)
-
-          # Write base64-encoded dummy secrets into file
-          echo "# Dummy secrets for CI — base64 encoded so files that expect <name>_base64 work" > esphome/secrets.yaml
-          echo "wifi_ssid_base64: $WIFI_SSID_BASE64" >> esphome/secrets.yaml
-          echo "wifi_password_base64: $WIFI_PASSWORD_BASE64" >> esphome/secrets.yaml
-          echo "ota_password_base64: $OTA_PASSWORD_BASE64" >> esphome/secrets.yaml
-          echo "api_encryption_key_base64: $API_ENCRYPTION_KEY_BASE64" >> esphome/secrets.yaml
-          echo "ap_password_base64: $AP_PASSWORD_BASE64" >> esphome/secrets.yaml
-          echo "" >> esphome/secrets.yaml
-          echo "# Non-sensitive device names remain in plain text" >> esphome/secrets.yaml
-          echo "device_name: dummy_device_name" >> esphome/secrets.yaml
-          echo "friendly_name: dummy_friendly_name" >> esphome/secrets.yaml
+          sed -e "s|^api_encryption_key:.*|api_encryption_key: $(openssl rand -base64 32)|" \
+            -e "s/^\(ap\|web\)_password:.*/\1_password: ci_dummy_password/" \
+            esphome/secrets.yaml.example > esphome/secrets.yaml
 
       - name: Build ESPHome firmware
         uses: esphome/build-action@v8.1.0
@@ -97,53 +77,3 @@ jobs:
             ${{ steps.esphome-build.outputs.name }}/manifest.json
           retention-days: 30
           if-no-files-found: warn
-
-  release-firmware:
-    runs-on: ubuntu-latest
-    needs: compile
-    if: github.event_name == 'release'
-    permissions:
-      contents: write
-
-    steps:
-      - name: Download all firmware artifacts
-        uses: actions/download-artifact@v8
-        with:
-          path: firmware-artifacts
-          pattern: firmware-*
-          merge-multiple: true
-
-      - name: Create firmware archive
-        run: |
-          cd firmware-artifacts
-          zip -r ../rat-trap-firmware-${{ github.ref_name }}.zip .
-          cd ..
-
-      - name: Upload firmware to release
-        uses: softprops/action-gh-release@v3
-        with:
-          files: rat-trap-firmware-${{ github.ref_name }}.zip
-          fail_on_unmatched_files: true
-          body: |
-            ## 🔌 Firmware Files
-
-            This release includes pre-compiled firmware for:
-            - `rat-trap.yaml` - Standard configuration with ToF sensor
-            - `rat-trap-stemma-camera.yaml` - Camera-enhanced configuration
-
-            ### 📥 Installation Methods
-
-            **Method 1: Web Flasher (Recommended for first install)**
-            1. Connect ESP32 via USB
-            2. Visit [ESPHome Web](https://web.esphome.io/)
-            3. Upload the `.factory.bin` file
-
-            **Method 2: OTA Update (For existing installations)**
-            1. Download the `.ota.bin` file
-            2. Use Home Assistant ESPHome dashboard
-            3. Click "Install" → "Manual download" → Select file
-
-            **Method 3: ESPHome CLI**
-            ```bash
-            esphome run rat-trap.yaml --device /dev/ttyUSB0
-            ```
