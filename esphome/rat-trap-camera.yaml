@@ -1,5 +1,5 @@
 ---
-# Optional camera: M5Stack Unit CamS3-5MP plus RGB Unit, on their own USB charger.
+# Optional camera: M5Stack Unit CamS3-5MP plus RGB Unit, powered by the AtomS3R's USB-C socket.
 # Pins and camera settings are from M5Stack's ESPHome guide for the unit.
 esphome:
   name: rat-trap-camera

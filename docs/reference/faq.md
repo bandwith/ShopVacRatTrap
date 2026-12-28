@@ -50,6 +50,10 @@ Only M5Stack's small Atom controllers fit the pins on the socket. Of those, the 
 
 An Atom with a built-in camera would fit the socket, but there it cannot see into the tube. The separate camera stays.
 
+### Can I add a battery for power cuts?
+
+It would not catch anything: the vacuum needs the wall outlet too. M5Stack's Atomic Battery Base also cannot take over by itself. It has a switch for either charging or powering, and gives at most 0.3A. Use the [Trap offline](../software/home-assistant.md#trap-offline) alert instead. After a power cut the trap starts again by itself, armed or disarmed as before.
+
 ### Which bait works?
 
 Peanut butter is a good start, because a rodent cannot carry it away. Put it in the bait cap.

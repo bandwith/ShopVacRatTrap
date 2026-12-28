@@ -28,17 +28,17 @@ M5Stack's schematic shows the low-voltage side separated from the mains by the s
 
 | Load | Highest current |
 |------|-----------------|
-| Atom Lite, WiFi sending (370mA) and status light | about 0.4A |
-| Relay coil | up to 0.2A, estimated |
+| Atom Lite or AtomS3R, WiFi sending | about 0.3A |
+| Relay coil (56Ω) | 0.09A |
 | Sensors and hub | about 0.05A |
-| **Trap** | **about 0.65A** |
-| Camera, WiFi sending | about 0.4A |
-| Camera light, full white | about 0.1A |
-| **Trap and camera** | **about 1.15A** |
+| **Trap** | **about 0.45A** |
+| Camera, WiFi sending | about 0.35A |
+| Camera light at half brightness | about 0.05A |
+| **Trap and camera** | **about 0.85A** |
 
-The socket's supply module gives about **1A**. That leaves a third spare for the trap alone, but it is too small for the camera as well, so the [camera](camera.md) has its own USB charger.
+The socket's supply module gives about **1A**, so it can also run the [camera](camera.md). The total only occurs if both WiFi radios send while the relay is on. If the supply is overloaded, the controller restarts and the relay turns off.
 
-M5Stack publishes no 5V rating. The 1A is from a shop listing of a module with nearly the same part number as in the socket's schematic. The WiFi figures are from the chips' datasheets; the rest is estimated, nothing was measured. The [AtomS3R](screen.md) should need about as much as the Atom Lite.
+M5Stack publishes no 5V rating. The 1A is from a shop listing of a module with nearly the same part number as in the socket's schematic. The WiFi figures are from the chips' datasheets (350 to 370mA at 3.3V), converted to 5V at an assumed 85% efficiency. Nothing was measured.
 
 ## Pins
 

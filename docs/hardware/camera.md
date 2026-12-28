@@ -1,6 +1,6 @@
 # Camera (optional)
 
-Takes a picture whenever something enters the tube and saves it in Home Assistant. The trap works the same without it, and a camera fault cannot stop the trap.
+Takes a picture whenever something enters the tube and saves it in Home Assistant. The trap works the same without it. It gets its power from the trap, through the USB-C socket of the [AtomS3R with a screen](screen.md).
 
 !!! warning "Untested"
     The firmware compiles and the printed part passes the model checks, but nobody has printed it or taken a picture with it yet. The lens is focused at 0.6 m and the rodent is about 5 cm away, so expect a soft picture: enough to see what is there, not fine detail.
@@ -15,21 +15,24 @@ Takes a picture whenever something enters the tube and saves it in Home Assistan
 | 1 | [RGB Unit](https://shop.m5stack.com/products/rgb-unit), the light | M5Stack U003 | $3.95 |
 | | **Total** | | **$21.45** |
 
-Also needed: a USB phone charger (5V, 1A or more) with a USB-A to USB-C cable, a second wall outlet, and the printed `bait_station_camera` **instead of** `bait_station`. It takes the same cap and bolts and makes the trap 45mm longer.
+Also needed: the [AtomS3R](screen.md) on the socket, a USB-C to USB-C cable of 50cm or more, and the printed `bait_station_camera` **instead of** `bait_station`. It takes the same cap and bolts and makes the trap 45mm longer.
 
 ## Wiring
 
 ```mermaid
 graph LR
-    Charger[USB charger<br/>5V, 1A or more] --> |USB-C cable| Adapter[USB-C adapter<br/>from the camera box]
+    Atom[AtomS3R on the socket<br/>USB-C socket] --> |USB-C cable| Adapter[USB-C adapter<br/>from the camera box]
     Adapter --> |20cm, into socket OUT| Light[RGB Unit<br/>light]
     Light --> |20cm, from socket IN| Cam[Unit CamS3-5MP<br/>camera]
 ```
 
 The light passes the 5V on to the camera. The camera controls the light through the same cable, on GPIO20. If you swap **IN** and **OUT**, the camera works but the light stays dark.
 
+!!! note "With the Atom Lite, use a phone charger"
+    A diode in the Atom Lite blocks power out of its USB-C socket. Plug the USB-C cable into a phone charger (5V, 1A or more) instead. Do the same if the trap restarts when the camera takes a picture: the supply is then [too weak for both](electrical.md#5v-budget). The cord switch does not turn off a camera on a charger.
+
 !!! danger "Never plug the camera into the trap's hub"
-    Its two signal wires are USB lines. They would block the sensors, and the trap's 5V supply is [too small for both](electrical.md#5v-budget).
+    Its two signal wires are USB lines. They would block the sensors. The Grove port on the socket itself is connected to the relay: leave it empty too.
 
 ## Load the firmware
 
@@ -51,7 +54,7 @@ Stand `bait_station_camera` on the end with the wide socket. All units click in 
 | Side with the large window, upper | Camera | Lens toward the tube, cable up |
 | Side with the large window, lower | RGB Unit | LEDs toward the tube, socket **IN** up |
 
-Connect the cables as shown above. The cord switch does not turn the camera off.
+Connect the cables as shown above, with the power cord unplugged.
 
 ## Take pictures
 
@@ -70,7 +73,7 @@ actions:
       entity_id: light.rat_trap_camera_light
     data:
       rgb_color: [255, 255, 255]
-      brightness_pct: 100
+      brightness_pct: 50
   - delay:
       milliseconds: 500
   - action: camera.snapshot

@@ -16,7 +16,7 @@ Shows on the trap itself what it is doing. A controller with a built-in screen, 
 
 Below the bar is the number of catches, whether the tube is empty and the measured distance. After a fault, it shows the reason until you arm the trap again.
 
-With the [camera](camera.md), the last picture takes that place, with the number of catches in the corner.
+With the [camera](camera.md), the last picture takes that place, with the number of catches in the corner. The AtomS3R also powers the camera, so the trap keeps a single power cord.
 
 The screen is also the button: press it to stop and disarm the trap, press it again to arm.
 
