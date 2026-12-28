@@ -38,19 +38,21 @@ M5Stack's schematic shows the low-voltage side separated from the mains by the s
 
 The socket's supply module gives about **1A**. That leaves a third spare for the trap alone, but it is too small for the camera as well, so the [camera](camera.md) has its own USB charger.
 
-M5Stack publishes no 5V rating. The 1A is from a shop listing of a module with nearly the same part number as in the socket's schematic. The WiFi figures are from the chips' datasheets; the rest is estimated, nothing was measured.
+M5Stack publishes no 5V rating. The 1A is from a shop listing of a module with nearly the same part number as in the socket's schematic. The WiFi figures are from the chips' datasheets; the rest is estimated, nothing was measured. The [AtomS3R](screen.md) should need about as much as the Atom Lite.
 
-## Pins of the Atom Lite
+## Pins
 
-| GPIO | Function |
-|------|----------|
-| **23** | Vacuum relay (high = on). A resistor in the socket holds it off |
-| 22 | Power meter (HLW8032, 4800 baud) |
-| 26 / 32 | I2C SDA / SCL, on the Grove port |
-| 39 | Button |
-| 27 | Status light |
+| Atom Lite | [AtomS3R](screen.md) | Function |
+|-----------|---------|----------|
+| **GPIO23** | **GPIO7** | Vacuum relay (high = on). A resistor in the socket holds it off |
+| GPIO22 | GPIO5 | Power meter (HLW8032, 4800 baud) |
+| GPIO26 / 32 | GPIO2 / 1 | I2C SDA / SCL, on the Grove port |
+| GPIO39 | GPIO41 | Button |
+| GPIO27 | - | Status light |
+| - | GPIO14, 15, 21, 42, 48 | Screen |
+| - | GPIO45 / 0 | Inner I2C bus, for the screen's backlight |
 
-Use the Grove port **on the Atom Lite**. The socket's own Grove port is directly below it, looks the same and is connected to the relay: leave it empty.
+Use the Grove port **on the controller**. The socket's own Grove port is directly below it, looks the same and is connected to the relay: leave it empty.
 
 ## What the firmware protects
 

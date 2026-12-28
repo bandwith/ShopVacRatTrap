@@ -4,12 +4,15 @@
 
 | File | Contents |
 |------|----------|
-| `esphome/rat-trap.yaml` | Entry point: name, packages, I2C bus |
+| `esphome/rat-trap.yaml` | Entry point: name and packages |
+| `esphome/rat-trap-screen.yaml` | The same for the [optional screen](../hardware/screen.md) |
 | `esphome/rat-trap-camera.yaml` | Firmware of the [optional camera](../hardware/camera.md) |
-| `packages/common.yaml` | Board, WiFi, API, updates |
-| `packages/sensors.yaml` | Sensors, power meter, detection |
+| `packages/atom-lite.yaml` | Atom Lite: board, pins, status light |
+| `packages/atoms3r.yaml` | AtomS3R: board, pins, screen |
+| `packages/common.yaml` | WiFi, API, updates |
+| `packages/sensors.yaml` | I2C bus, sensors, power meter, detection |
 | `packages/safety.yaml` | Arming, overload and stuck-relay checks |
-| `packages/rat-trap-base.yaml` | Button, light, relay, trap sequence, settings |
+| `packages/rat-trap-base.yaml` | Button, relay, trap sequence, settings |
 | `packages/detection_logic.h` | The detection rule |
 | `components/sths34pf80/` | Driver for the body heat sensor |
 

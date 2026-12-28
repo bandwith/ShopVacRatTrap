@@ -3,12 +3,15 @@
 # Controls, trap sequence and settings
 
 binary_sensor:
-  # Button on the Atom Lite: stops the trap when armed, arms it when disarmed.
-  # GPIO39 picks up short noise pulses from the WiFi radio, hence the filter.
+  # Button on the controller: stops the trap when armed, arms it when disarmed.
+  # The Atom Lite's GPIO39 picks up short noise pulses from the WiFi radio, hence the filter.
   - platform: gpio
     pin:
-      number: GPIO39
+      number: ${button_pin}
       inverted: true
+      mode:
+        input: true
+        pullup: ${button_pullup}
     id: atom_button
     filters:
       - delayed_on: 30ms
@@ -26,18 +29,8 @@ binary_sensor:
     id: trap_triggered
     icon: mdi:power
 
-light:
-  - platform: esp32_rmt_led_strip
-    id: status_led
-    internal: true
-    pin: GPIO27
-    chipset: SK6812
-    channel_colors: GRB
-    num_leds: 1
-    default_transition_length: 0s
-    restore_mode: ALWAYS_OFF
-
-# Status colour: red = vacuum on, yellow = fault, green = armed, blue = disarmed
+# Status for show_status, which is in the controller's package:
+# 0 red = vacuum on, 1 yellow = fault, 2 green = armed, 3 blue = disarmed
 interval:
   - interval: 250ms
     then:
@@ -48,12 +41,11 @@ interval:
           const int want = id(vacuum_relay).state ? 0 : fault ? 1 : id(system_armed).state ? 2 : 3;
           if (want == shown) return;
           shown = want;
-          static const float RGB[4][3] = {{1, 0, 0}, {1, 0.6, 0}, {0, 1, 0}, {0, 0, 1}};
-          id(status_led).turn_on().set_rgb(RGB[want][0], RGB[want][1], RGB[want][2]).set_brightness(0.3).perform();
+          id(show_status).execute(want);
 
 switch:
   - platform: gpio
-    pin: GPIO23
+    pin: ${relay_pin}
     # Internal: only the trap sequence may switch it, so arming can't be
     # bypassed from Home Assistant or the web page.
     internal: true

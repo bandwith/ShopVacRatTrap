@@ -1,5 +1,7 @@
 ---
+# The trap with the Atom Lite that comes with the Atom Socket
 packages:
+  controller: !include packages/atom-lite.yaml
   common: !include packages/common.yaml
   sensors: !include packages/sensors.yaml
   safety: !include packages/safety.yaml
@@ -8,16 +10,3 @@ packages:
 substitutions:
   device_name: rat-trap
   friendly_name: Rat Trap # entity IDs start with this: rat_trap_
-
-external_components:
-  - source:
-      type: local
-      path: components
-
-# Grove port of the Atom Lite, to the three sensor units
-i2c:
-  - id: bus_a
-    sda: GPIO26
-    scl: GPIO32
-    scan: true
-    frequency: 100kHz # about 1.5 m of cable in total

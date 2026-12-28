@@ -6,12 +6,6 @@ esphome:
   includes:
     - detection_logic.h
 
-# Atom Lite, included with the Atom Socket
-esp32:
-  board: m5stack-atom
-  framework:
-    type: arduino
-
 logger:
   level: INFO
 

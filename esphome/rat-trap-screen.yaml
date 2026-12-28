@@ -1,0 +1,12 @@
+---
+# The trap with a screen: an AtomS3R V1B replaces the Atom Lite
+packages:
+  controller: !include packages/atoms3r.yaml
+  common: !include packages/common.yaml
+  sensors: !include packages/sensors.yaml
+  safety: !include packages/safety.yaml
+  base: !include packages/rat-trap-base.yaml
+
+substitutions:
+  device_name: rat-trap
+  friendly_name: Rat Trap # entity IDs start with this: rat_trap_

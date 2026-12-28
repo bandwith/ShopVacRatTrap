@@ -30,6 +30,6 @@ These are not in the CSV or the total.
 | 1 | Lamp with an ordinary plug, for the first tests |
 | - | Bait, such as peanut butter |
 
-For pictures of what enters the tube, add the [optional camera](camera.md), $24.95.
+For pictures of what enters the tube, add the [optional camera](camera.md), $24.95. For a display on the trap, add the [optional screen](screen.md), $16.50.
 
 Prices are from December 2026. Links are in [Component Sourcing](sourcing.md).

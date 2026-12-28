@@ -1,0 +1,175 @@
+---
+# esphome/packages/atoms3r.yaml
+# Controller: AtomS3R V1B, on the Atom Socket in place of the Atom Lite. Shows the
+# status, the number of catches, faults and the last picture on its screen.
+
+substitutions:
+  # Same places on the socket's connector as the Atom Lite's GPIO23 and GPIO22
+  relay_pin: GPIO7
+  meter_rx_pin: GPIO5
+  sda_pin: GPIO2
+  scl_pin: GPIO1
+  button_pin: GPIO41 # press the screen
+  button_pullup: "true"
+  # Upright with the socket in the trap's cradle. Try 0, 90 or 180 if the text is turned.
+  screen_rotation: "270"
+
+esphome:
+  on_boot:
+    # Backlight: the LP5562 chip. Same register values as M5Stack's M5GFX library.
+    - lambda: |-
+        for (auto &reg : {std::array<uint8_t, 2>{0x00, 0x40}, {0x08, 0x01}, {0x70, 0x00}, {0x0E, 100}}) {
+          if (id(internal_bus).write(0x30, reg.data(), 2) != i2c::ERROR_OK) ESP_LOGW("screen", "No backlight");
+          delay(1);
+        }
+
+esp32:
+  variant: esp32s3
+  flash_size: 8MB
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+i2c:
+  - id: internal_bus
+    scan: false
+    sda:
+      number: GPIO45
+      ignore_strapping_warning: true
+    scl:
+      number: GPIO0
+      ignore_strapping_warning: true
+
+spi:
+  clk_pin: GPIO15
+  mosi_pin: GPIO21
+
+font:
+  - file: gfonts://Roboto@700
+    id: font_title
+    size: 18
+  - file: gfonts://Roboto
+    id: font_text
+    size: 15
+
+# A download can block the firmware until this timeout, see show_picture below
+http_request:
+  timeout: 3s
+
+image:
+  - platform: online_image
+    id: picture
+    url: http://homeassistant.local:8123/ # show_picture sets the real one
+    format: JPEG
+    type: RGB565
+    resize: 128x96
+    on_download_finished:
+      - lambda: id(has_picture) = true;
+      - component.update: screen
+    on_error:
+      - logger.log: Picture download failed
+
+globals:
+  - id: has_picture
+    type: bool
+    initial_value: "false"
+  - id: trap_status
+    type: int
+    initial_value: "3"
+
+api:
+  actions:
+    - action: show_picture
+      variables:
+        url: string
+      then:
+        - script.execute:
+            id: show_picture
+            url: !lambda return url;
+
+script:
+  - id: show_status
+    parameters:
+      status: int # see rat-trap-base.yaml
+    then:
+      - lambda: id(trap_status) = status;
+      - component.update: screen
+
+  # Never download while the vacuum runs or something is in the tube: the relay
+  # could then turn off late, or a rodent be missed.
+  - id: show_picture
+    mode: restart
+    parameters:
+      url: string
+    then:
+      - wait_until:
+          and:
+            - switch.is_off: vacuum_relay
+            - binary_sensor.is_off: tube_occupied
+            - not:
+                script.is_running: activate_trap_sequence
+      - online_image.set_url:
+          id: picture
+          url: !lambda return url;
+
+display:
+  - platform: mipi_spi
+    id: screen
+    # Values of ESPHome's M5STACK-ATOMS3R-ST7735 model, which needs a newer ESPHome
+    model: ST7735
+    cs_pin: GPIO14
+    dc_pin: GPIO42
+    reset_pin: GPIO48
+    data_rate: 40MHz
+    color_order: BGR
+    invert_colors: true
+    dimensions:
+      width: 128
+      height: 128
+      offset_width: 2
+      offset_height: 1
+      pad_width: 2
+      pad_height: 3
+    rotation: ${screen_rotation}
+    update_interval: 1s
+    lambda: |-
+      static const char *const TITLE[] = {"VACUUM ON", "FAULT", "ARMED", "DISARMED"};
+      static const Color COLOR[] = {Color(200, 0, 0), Color(200, 120, 0), Color(0, 130, 0), Color(0, 60, 200)};
+      const int status = id(trap_status);
+      it.filled_rectangle(0, 0, 128, 28, COLOR[status]);
+      it.print(64, 14, id(font_title), Color::WHITE, TextAlign::CENTER, TITLE[status]);
+
+      // A fault stays on the screen until the trap is armed again
+      if (!id(system_armed).state && id(last_fault) != "none") {
+        std::string line;
+        int y = 34;
+        size_t pos = 0;
+        const std::string text = id(last_fault) + " ";
+        while (pos < text.size()) {
+          const size_t end = text.find(' ', pos);
+          const std::string word = text.substr(pos, end - pos);
+          int width, x_offset, baseline, height;
+          id(font_text).measure((line + word).c_str(), &width, &x_offset, &baseline, &height);
+          if (width > 124 && !line.empty()) {
+            it.print(2, y, id(font_text), line.c_str());
+            y += 18;
+            line.clear();
+          }
+          line += word + " ";
+          pos = end + 1;
+        }
+        it.print(2, y, id(font_text), line.c_str());
+        return;
+      }
+      if (id(has_picture)) {
+        it.image(0, 32, id(picture));
+        it.printf(126, 126, id(font_title), Color::WHITE, TextAlign::BOTTOM_RIGHT, "%.0f", id(capture_count).state);
+        return;
+      }
+      it.printf(64, 56, id(font_title), TextAlign::CENTER, "Caught: %.0f", id(capture_count).state);
+      it.print(64, 84, id(font_text), TextAlign::CENTER, id(tube_occupied).state ? "Tube: occupied" : "Tube: empty");
+      if (id(distance_sensor).state > 0)
+        it.printf(64, 108, id(font_text), TextAlign::CENTER, "%.0f mm", id(distance_sensor).state);

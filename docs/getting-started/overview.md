@@ -20,7 +20,7 @@ The socket slides into a cradle on the vacuum adapter, so the trap has one cord 
 
 - **Switch on the power cord**: cuts all power. This is the emergency stop.
 - **Button on the Atom Lite**: stops and disarms the trap. Press it again to arm.
-- **Light on the Atom Lite**: green = armed, red = vacuum running, blue = disarmed, yellow = fault.
+- **Light on the Atom Lite**: green = armed, red = vacuum running, blue = disarmed, yellow = fault. The [optional screen](../hardware/screen.md) shows the same and more.
 - **Web page or Home Assistant**: settings, history and a manual trigger.
 
 See [Sensor Logic](../hardware/sensor-logic.md) for the detection rule and [Electrical Design](../hardware/electrical.md) for the limits.

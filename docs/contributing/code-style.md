@@ -22,7 +22,7 @@
 ```yaml
 switch:
   - platform: gpio
-    pin: GPIO23
+    pin: ${relay_pin}
     # Internal: only the trap sequence may switch it, so arming can't be
     # bypassed from Home Assistant or the web page.
     internal: true

@@ -1,6 +1,19 @@
 ---
 # esphome/packages/sensors.yaml
 
+external_components:
+  - source:
+      type: local
+      path: components
+
+# Grove port of the controller, to the three sensor units
+i2c:
+  - id: bus_a
+    sda: ${sda_pin}
+    scl: ${scl_pin}
+    scan: true
+    frequency: 100kHz # about 1.5 m of cable in total
+
 # M5Stack 6-DoF Unit (BMI270). Read fast enough to catch a short knock; the axes
 # stay internal so this doesn't flood Home Assistant.
 motion:
@@ -13,7 +26,7 @@ motion:
 # Power meter inside the Atom Socket
 uart:
   - id: meter_uart
-    rx_pin: GPIO22
+    rx_pin: ${meter_rx_pin}
     baud_rate: 4800
     parity: EVEN
 

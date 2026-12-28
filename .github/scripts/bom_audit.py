@@ -45,7 +45,8 @@ HARDWARE_DRIVERS: dict[str, frozenset[tuple[str, str]]] = {
     "sths34pf80": frozenset({("M5Stack", "U185")}),
     "bmi270": frozenset({("M5Stack", "U228")}),
     "esp32_camera": frozenset({("M5Stack", "U174-B")}),
-    "psram": frozenset({("M5Stack", "U174-B")}),
+    "psram": frozenset({("M5Stack", "U174-B"), ("M5Stack", "C126-V1B")}),
+    "mipi_spi": frozenset({("M5Stack", "C126-V1B")}),  # screen of the AtomS3R
 }
 
 # Drivers/keys with no part to order: ESPHome core, logical sensors, buses
@@ -77,6 +78,10 @@ SOFTWARE_DRIVERS: frozenset[str] = frozenset(
         "light",
         "output",
         "display",
+        "spi",
+        "image",
+        "online_image",
+        "http_request",
         "motion",  # container for the bmi270 hub and its derived entities
         # platforms
         "template",

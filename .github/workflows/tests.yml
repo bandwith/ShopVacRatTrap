@@ -72,4 +72,4 @@ jobs:
           sed -e "s|^api_encryption_key:.*|api_encryption_key: $(openssl rand -base64 32)|" \
             -e "s/^\(ap\|web\)_password:.*/\1_password: ci_dummy_password/" \
             esphome/secrets.yaml.example > esphome/secrets.yaml
-          uv run --locked --group firmware esphome config esphome/rat-trap.yaml
+          uv run --locked --group firmware esphome config esphome/rat-trap.yaml esphome/rat-trap-screen.yaml

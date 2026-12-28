@@ -31,6 +31,7 @@ jobs:
       matrix:
         yaml-file:
           - esphome/rat-trap.yaml
+          - esphome/rat-trap-screen.yaml
           - esphome/rat-trap-camera.yaml
 
     steps:

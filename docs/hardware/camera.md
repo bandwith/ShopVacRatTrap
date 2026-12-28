@@ -105,4 +105,6 @@ To get the picture with the [capture alert](../software/home-assistant.md#captur
         image: /media/local/rat_trap/last.jpg
 ```
 
+To see it on the trap itself, add the [optional screen](screen.md).
+
 The picture is taken about a second after something enters the tube. A rodent that sets the vacuum off sooner may already be gone. The light may also startle it.

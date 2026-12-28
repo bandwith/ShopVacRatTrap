@@ -4,7 +4,7 @@
 
 ### How much does it cost?
 
-About $63 in parts, plus shipping, filament, bolts and a shop vacuum. The [optional camera](../hardware/camera.md) adds about $25.
+About $63 in parts, plus shipping, filament, bolts and a shop vacuum. The [optional camera](../hardware/camera.md) adds about $25, the [optional screen](../hardware/screen.md) $16.50.
 
 ### Do I need to solder, code or wire mains?
 
