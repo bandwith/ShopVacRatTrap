@@ -66,3 +66,11 @@ light:
     num_leds: 3
     default_transition_length: 0s
     restore_mode: ALWAYS_OFF
+
+# Passes nearby Bluetooth signals to Home Assistant, for example for Bermuda
+esp32_ble_tracker:
+  scan_parameters:
+    active: false
+
+bluetooth_proxy:
+  active: false # listen only

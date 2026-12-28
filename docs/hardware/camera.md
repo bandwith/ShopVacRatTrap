@@ -108,3 +108,16 @@ To get the picture with the [capture alert](../software/home-assistant.md#captur
 To see it on the trap itself, add the [optional screen](screen.md).
 
 The picture is taken about a second after something enters the tube. A rodent that sets the vacuum off sooner may already be gone. The light may also startle it.
+
+## Use it as a Bluetooth sensor
+
+The camera also passes nearby Bluetooth signals to Home Assistant. Home Assistant finds this Bluetooth proxy by itself once the camera is added. It only listens; it cannot connect to Bluetooth devices.
+
+With [Bermuda](https://github.com/agittins/bermuda), a separate integration, it helps to find which room a phone or tag is in:
+
+1. Install Bermuda as its own page describes.
+2. Give **Rat Trap Camera** an area under **Settings → Devices & services → ESPHome**. Bermuda reports that area.
+
+One proxy only tells whether something is near the trap. To tell rooms apart, you need proxies in several rooms.
+
+To turn this off, delete `esp32_ble_tracker` and `bluetooth_proxy` from `esphome/rat-trap-camera.yaml`.

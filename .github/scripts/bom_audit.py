@@ -82,6 +82,8 @@ SOFTWARE_DRIVERS: frozenset[str] = frozenset(
         "image",
         "online_image",
         "http_request",
+        "esp32_ble_tracker",
+        "bluetooth_proxy",
         "motion",  # container for the bmi270 hub and its derived entities
         # platforms
         "template",

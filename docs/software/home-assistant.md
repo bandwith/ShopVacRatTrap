@@ -117,6 +117,89 @@ actions:
         tag: rat_trap_empty
 ```
 
+### Trap offline
+
+A trap without power or WiFi looks the same as a quiet one. This tells you after 10 minutes. It also does so when you switch the trap off at the cord.
+
+```yaml
+alias: Rat Trap - Offline
+triggers:
+  - trigger: state
+    entity_id: switch.rat_trap_system_armed
+    to: unavailable
+    for:
+      minutes: 10
+actions:
+  - action: notify.mobile_app_your_phone
+    data:
+      title: Rat trap offline
+      message: No contact for 10 minutes. Check the power and WiFi.
+      data:
+        tag: rat_trap_offline
+```
+
+### Visited but not caught
+
+Something was in the tube, but the vacuum did not run. If this happens often, check the [far bound](../hardware/sensor-logic.md#set-the-far-bound), then lower **Vibration Threshold** a little. Visits within 2 minutes after a run are ignored, because the trap may still be in its cooldown.
+
+```yaml
+alias: Rat Trap - Visited but not caught
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.rat_trap_tube_occupied
+    from: "on"
+    to: "off"
+    for:
+      minutes: 1
+conditions:
+  - condition: state
+    entity_id: switch.rat_trap_system_armed
+    state: "on"
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state.last_changed
+      - states.binary_sensor.rat_trap_trap_triggered.last_changed
+      > timedelta(minutes=2) }}
+actions:
+  - action: notify.mobile_app_your_phone
+    data:
+      title: Rat trap
+      message: "Something visited at {{ now().strftime('%H:%M') }} but was not caught."
+      data:
+        tag: rat_trap_visit
+```
+
+### Check the bait
+
+Sent when nothing has entered the tube for 14 days, then every 14 days. The automation also runs on every visit without sending anything: that is how it remembers the last one, even after a restart. The 14 days start on the first morning.
+
+```yaml
+alias: Rat Trap - Check the bait
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.rat_trap_tube_occupied
+    from: "off"
+    to: "on"
+    id: visit
+  - trigger: time
+    at: "08:00:00"
+    id: morning
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.id == 'visit' or this.attributes.last_triggered is none
+      or now() - this.attributes.last_triggered >= timedelta(days=14) }}
+actions:
+  - condition: template
+    value_template: "{{ trigger.id == 'morning' and this.attributes.last_triggered is not none }}"
+  - action: notify.mobile_app_your_phone
+    data:
+      title: Check the rat trap's bait
+      message: Nothing has entered the trap for 14 days.
+      data:
+        tag: rat_trap_bait
+```
+
 ### Monthly maintenance
 
 ```yaml
