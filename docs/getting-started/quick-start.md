@@ -4,7 +4,7 @@ Read the [Safety Guidelines](safety.md) first. They tell you which vacuums fit.
 
 ## 1. Order the parts
 
-Everything is in the [Bill of Materials](../hardware/bom.md), about $68: one M5Stack order plus the power cord.
+Everything is in the [Bill of Materials](../hardware/bom.md), about $68: one order of M5Stack parts plus the power cord. [Component Sourcing](../hardware/sourcing.md) links to the shops.
 
 ## 2. Print
 

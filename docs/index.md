@@ -25,7 +25,7 @@ A printed tube trap that switches on a shop vacuum when two sensors agree a rode
 
 -   :material-cart:{ .lg .middle } **[Parts](hardware/bom.md)**
 
-    One M5Stack order plus the power cord.
+    One order of M5Stack parts plus the power cord.
 
 -   :material-screwdriver:{ .lg .middle } **[Assembly](hardware/assembly.md)**
 
