@@ -83,3 +83,21 @@ Yes, but every use of it has to go. For the distance sensor, for example: remove
 ### Can I sell it?
 
 The [license](https://github.com/bandwith/ShopVacRatTrap/blob/main/LICENSE) allows it, but patents may not, and the trap has no safety certification. Talk to a patent attorney first. This is not legal advice.
+
+### Can I use a Raspberry Pi instead?
+
+You can, but it would be a different design, and it would not catch better. This is what changes:
+
+| | Atom Socket (this design) | Raspberry Pi |
+|---|---|---|
+| Switching the vacuum | Controller, relay, 5V supply and power meter in one unit | The Pi doesn't fit the socket. It needs a separate switched outlet, such as a relay box, and its own 5V supply |
+| Fault checks | The meter detects a stuck relay and a vacuum that doesn't start | Lost, unless you add a power meter |
+| Power cuts | Restarts quickly | Linux starts more slowly, and a power cut can damage the memory card. A read-only system lowers that risk |
+| Software hangs | A watchdog restarts the controller | You have to set up and test a watchdog |
+| Firmware | ESPHome | ESPHome doesn't run on it, so the trap logic, sensor driver and simulation must be rewritten. Linux needs updates |
+| Printed parts | Ready | New mounts for the Pi and the relay box |
+| Cost | See the [Bill of Materials](../hardware/bom.md) | At least $18 more in December 2026, before the memory card and 5V supply |
+
+A Pi is better at handling pictures: it has autofocus cameras and can recognize animals. For that, use one as a separate computer that receives pictures from the [optional camera](../hardware/camera.md). The trap must keep working without it.
+
+A Raspberry Pi Pico W runs ESPHome, but it doesn't fit the socket either.
