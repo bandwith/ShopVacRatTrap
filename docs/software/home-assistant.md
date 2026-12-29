@@ -38,8 +38,7 @@ If it does not appear, add the **ESPHome** integration by hand with the trap's I
 | `switch.rat_trap_system_armed` | Arm the trap, or stop and disarm it | |
 | `switch.rat_trap_manual_trigger` | Run the vacuum now, if the trap is armed | |
 | `number.rat_trap_capture_count` | Captures since you last set it to 0. Counts a run when the vacuum ran and the tube was clear afterwards | 0-10000 |
-| `number.rat_trap_detection_near_bound` | Nearest distance that counts | 10-200 mm |
-| `number.rat_trap_detection_far_bound` | Farthest distance that counts | 50-1000 mm |
+| `number.rat_trap_detection_far_bound` | Farthest distance that counts | 50-90 mm |
 | `number.rat_trap_vacuum_runtime` | How long the vacuum runs | 1-30 s |
 | `number.rat_trap_cooldown_period` | Shortest time between two runs | 10-300 s |
 | `button.rat_trap_run_diagnostics` | Look for sensors that do not answer | |
@@ -77,7 +76,7 @@ For a picture with the alert, see the [optional camera](../hardware/camera.md).
 
 ### Fault alert
 
-Sent for every fault: stuck relay, overload, vacuum did not start, tube not clear, sensor not responding. A stuck relay needs you at once: only the switch on the power cord stops the vacuum.
+Sent for every fault: stuck relay, overload, vacuum did not start, tube not clear, restarted during a run, sensor not responding. It repeats when an offline trap returns with a fault. A stuck relay needs you at once: only the switch on the power cord stops the vacuum.
 
 ```yaml
 alias: Rat Trap - Fault alert
@@ -86,6 +85,11 @@ triggers:
     entity_id: sensor.rat_trap_fault_count
     not_from: [unavailable, unknown]
     not_to: [unavailable, unknown]
+  # A fault while the trap was offline
+  - trigger: state
+    entity_id: sensor.rat_trap_last_fault
+    from: [unavailable, unknown]
+    not_to: ["none", unavailable, unknown]
 actions:
   - action: notify.mobile_app_your_phone
     data:

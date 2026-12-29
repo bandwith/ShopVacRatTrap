@@ -23,8 +23,7 @@ binary_sensor:
   - platform: template
     id: distance_in_range
     lambda: |-
-      return id(distance_sensor).state > id(detection_near_mm).state &&
-             id(distance_sensor).state < id(detection_far_mm).state;
+      return id(distance_sensor).state > 0 && id(distance_sensor).state < id(detection_far_mm).state;
     filters:
       - delayed_on: 150ms
       - delayed_off: 2s
@@ -108,6 +107,7 @@ script:
                 id: trap_triggered
                 state: true
             - lambda: id(last_trigger_time) = millis();
+            - switch.turn_on: vacuum_running
             - switch.turn_on: vacuum_relay
             - delay: !lambda return id(vacuum_runtime).state * 1000;
             # A dead meter reads NaN and passes. The extra second skips a bad reading.
@@ -124,6 +124,7 @@ script:
                       reason: Vacuum did not start - check its switch and plug
                 else:
                   - switch.turn_off: vacuum_relay
+                  - switch.turn_off: vacuum_running
                   - lambda: id(total_vacuum_runtime) += id(vacuum_runtime).state / 60.0f;
                   - binary_sensor.template.publish:
                       id: trap_triggered
@@ -160,8 +161,6 @@ button:
           if (std::isnan(id(vacuum_power).state)) failed += "power meter, ";
           if (failed.empty()) {
             ESP_LOGI("diagnostics", "All sensors respond");
-            id(last_fault) = "none";
-            id(last_fault_sensor).update();
           } else {
             failed.resize(failed.size() - 2);
             id(record_fault).execute("Not responding: " + failed);
@@ -189,17 +188,6 @@ number:
     restore_value: yes
     initial_value: 0
 
-  # Detection window
-  - platform: template
-    name: Detection Near Bound
-    id: detection_near_mm
-    unit_of_measurement: mm
-    min_value: 10
-    max_value: 200
-    step: 5
-    initial_value: 10
-    restore_value: true
-    optimistic: true
   - platform: template
     name: Detection Far Bound
     id: detection_far_mm
@@ -207,7 +195,7 @@ number:
     # The tube is 95 mm wide inside. This must stay below the empty-trap reading
     # or the ToF signal is always on.
     min_value: 50
-    max_value: 1000
+    max_value: 90
     step: 5
     initial_value: 80
     restore_value: true

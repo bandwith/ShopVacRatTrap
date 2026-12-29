@@ -29,10 +29,11 @@ Press **Manual Trigger** for each of these. The lamp turns on for the vacuum run
 Press the button to arm the trap again, press **Manual Trigger** and check that the lamp is on. Then use the cord switch.
 
 - [ ] The cord switch turns everything off at once
+- [ ] When you switch it on again, the light turns blue and **Last Fault** says "Restarted during a run"
 
 ## 4. Detection
 
-Turn the cord switch back on. Fill a small bottle with warm water. Disarm the trap with the button, put the bottle in the tube in front of the sensors and take your hand out. Arm the trap again. It waits for the cooldown, 30 seconds, before it can fire.
+The trap is still disarmed. Fill a small bottle with warm water, put the bottle in the tube in front of the sensors and take your hand out. Arm the trap again. It waits for the cooldown, 30 seconds, before it can fire.
 
 - [ ] The lamp stays off for the first 30 seconds, then turns on
 - [ ] **Last Fault** says "Tube not clear", because the bottle is still there

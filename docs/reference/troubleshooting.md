@@ -22,7 +22,8 @@ Switch the trap off at the cord before you touch cables or reach into the tube.
 2. The vacuum's own switch must be on, and its plug fully in.
 3. If the light turns red but nothing runs, try a lamp. If the lamp works, check the vacuum. If not, the socket's fuse or relay has failed: replace the socket. **Mains Voltage** near 0V, while the controller still runs, points to the fuse.
 4. **Last Fault** says "did not start": the relay was on but almost no power was used. Do steps 2 and 3, then press the button to arm the trap again.
-5. **Last Fault** says "draws more than 1000 W": the vacuum is too large.
+5. **Last Fault** says "Restarted during a run": the power was cut, or the starting vacuum pulled the voltage down and restarted the trap. Check the tube, then try another outlet or a smaller vacuum.
+6. **Last Fault** says "draws more than 1000 W": the vacuum is too large.
 
 The socket has a small green light of its own. It means that the controller is switching the relay **on**, not that the trap is armed. It cannot show a stuck relay.
 

@@ -7,6 +7,12 @@ substitutions:
   max_power_w: "1000" # M5Stack's recommended limit for the Atom Socket
   idle_power_w: "30" # below this the vacuum is not running
 
+esphome:
+  on_boot:
+    - priority: -100 # after everything has started
+      then:
+        - script.execute: check_last_run
+
 switch:
   - platform: template
     id: system_armed
@@ -26,6 +32,17 @@ switch:
       - script.execute: stop_vacuum
       - lambda: global_preferences->sync();
       - delay: 2s
+      - lambda: global_preferences->sync();
+
+  # Still on at the next start if the power failed during a run. A switch, because
+  # globals are saved up to a second late: too late if the starting motor restarts the trap.
+  - platform: template
+    id: vacuum_running
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      - lambda: global_preferences->sync();
+    on_turn_off:
       - lambda: global_preferences->sync();
 
 binary_sensor:
@@ -95,6 +112,17 @@ script:
       - binary_sensor.template.publish:
           id: trap_triggered
           state: false
+      - switch.turn_off: vacuum_running
+
+  - id: check_last_run
+    then:
+      - if:
+          condition:
+            switch.is_on: vacuum_running
+          then:
+            - script.execute:
+                id: report_fault
+                reason: Restarted during a run - check the tube and the power
 
   - id: safety_disarm
     then:

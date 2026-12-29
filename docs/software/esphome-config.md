@@ -23,8 +23,7 @@ Change these on the web page or in Home Assistant. They survive a restart.
 
 | Setting | Default | Range |
 |---------|---------|-------|
-| Detection Near Bound | 10 mm | 10-200 |
-| Detection Far Bound | 80 mm | 50-1000 |
+| Detection Far Bound | 80 mm | 50-90 |
 | Vacuum Runtime | 8 s | 1-30 |
 | Cooldown Period | 30 s | 10-300 |
 

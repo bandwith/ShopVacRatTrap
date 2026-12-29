@@ -28,7 +28,7 @@ The button on the Atom Lite also stops the vacuum, but only while the firmware r
 
 **The socket has a button of its own. It does nothing in this trap**, so never use it to stop the vacuum.
 
-After you switch the power back on, the trap is armed again if it was armed before.
+After you switch the power back on, the trap is armed again if it was armed before. If you cut the power during a run, it comes back disarmed.
 
 **Switch off and unplug the trap before you** reach into the tube, clear a jam, change the bait or touch the cables. It can fire at any time while it is armed, and a warm hand in front of the sensors sets it off.
 

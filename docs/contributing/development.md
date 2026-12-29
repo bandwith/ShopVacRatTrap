@@ -20,7 +20,7 @@ Leave out `--group firmware` if you do not build the firmware: it is a large dow
 | `3d_models/` | OpenSCAD sources and the STL files made from them |
 | `esphome/` | [Firmware](../software/esphome-config.md) |
 | `docs/` | This site |
-| `.github/scripts/` | STL build and parts list check |
+| `.github/scripts/` | STL build |
 | `tests/` | Tests for models, parts list, docs and the simulated trap |
 | `BOM_*.csv` | Parts lists |
 
@@ -52,7 +52,7 @@ The firmware checks need an `esphome/secrets.yaml`, see [Installation](../softwa
 uv run python .github/scripts/build.py --build 3d_models/bait_cap.scad
 ```
 
-**A sensor:** add its driver to `HARDWARE_DRIVERS` in `.github/scripts/bom_audit.py` and the part to a `BOM_*.csv`. The tests fail if the firmware uses a part that nobody can order.
+**A sensor:** add the part to a `BOM_*.csv`.
 
 **An entity name:** Home Assistant builds the entity ID from it, so update the docs too. The tests find IDs that no longer exist.
 

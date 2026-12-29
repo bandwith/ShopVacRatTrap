@@ -16,12 +16,13 @@ substitutions:
 
 esphome:
   on_boot:
-    # Backlight: the LP5562 chip. Same register values as M5Stack's M5GFX library.
-    - lambda: |-
-        for (auto &reg : {std::array<uint8_t, 2>{0x00, 0x40}, {0x08, 0x01}, {0x70, 0x00}, {0x0E, 100}}) {
-          if (id(internal_bus).write(0x30, reg.data(), 2) != i2c::ERROR_OK) ESP_LOGW("screen", "No backlight");
-          delay(1);
-        }
+    - then:
+        # Backlight: the LP5562 chip. Same register values as M5Stack's M5GFX library.
+        - lambda: |-
+            for (auto &reg : {std::array<uint8_t, 2>{0x00, 0x40}, {0x08, 0x01}, {0x70, 0x00}, {0x0E, 100}}) {
+              if (id(internal_bus).write(0x30, reg.data(), 2) != i2c::ERROR_OK) ESP_LOGW("screen", "No backlight");
+              delay(1);
+            }
 
 esp32:
   variant: esp32s3

@@ -4,7 +4,7 @@ The trap fires by itself only when **both** signals agree:
 
 | Signal | Sensor | Counts when |
 |--------|--------|-------------|
-| Distance | ToF Unit (VL53L0X) | Two readings in a row are between the near and far bounds (default 10-80mm). It then counts for 2 more seconds |
+| Distance | ToF Unit (VL53L0X) | Two readings in a row are below the far bound (default 80mm). It then counts for 2 more seconds |
 | Body heat | TMOS PIR Unit (STHS34PF80) | Presence is detected for 0.3 seconds |
 
 **Manual Trigger** ignores the sensors and the cooldown: it starts the vacuum whenever the trap is armed.
@@ -23,7 +23,7 @@ The ToF sensor looks across the tube, which is 95mm wide inside, so it sees the 
 ## What happens when it fires
 
 1. Both signals agree, the trap is armed and the cooldown has passed.
-2. The vacuum runs for the set time (default 8 seconds). If the power meter shows that it did not start, the trap reports a fault and disarms.
+2. The vacuum runs for the set time (default 8 seconds). If the trap restarts or loses power during the run, it reports a fault and disarms when it is back. If the power meter shows that it did not start, the trap reports a fault and disarms.
 3. The trap checks that the tube is clear. If something is still in front of the sensors after 10 seconds, or a sensor does not answer, it reports a fault and disarms, so it does not fire again by itself. Otherwise **Capture Count** goes up by one.
 4. The trap waits before it can fire again (default 30 seconds, counted from the start of the run). The same wait starts when you arm it.
 

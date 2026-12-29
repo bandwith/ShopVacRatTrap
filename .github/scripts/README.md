@@ -13,11 +13,3 @@ python .github/scripts/build.py --generate-report                # only the repo
 ```
 
 A file whose shape did not change stays as it is. `stl-generation.yml` builds all parts on GitHub and fails if a committed file is out of date.
-
-## `bom_audit.py`: parts list check
-
-Checks offline that every sensor in the firmware has a part in the `BOM_*.csv` files. The tests run it too.
-
-```bash
-python .github/scripts/bom_audit.py
-```
