@@ -16,6 +16,14 @@ binary_sensor:
     lambda: return id(ir_presence).state || id(distance_in_range).state;
     filters:
       - delayed_off: 2s
+    on_press:
+      - if:
+          condition:
+            - switch.is_on: system_armed # someone may be working on a disarmed trap
+            - not:
+                script.is_running: activate_trap_sequence
+          then:
+            - lambda: id(total_visits)++;
 
   # NaN (no target, or a dead sensor) is never in range. Needs two readings in a
   # row, then holds for 2 s: a walking mouse blocks the beam for well under a second
@@ -41,11 +49,10 @@ interval:
   - interval: 250ms
     then:
       - lambda: |-
-          static int shown = -1;
           const bool fault = id(vacuum_overload).state || id(relay_stuck).state || id(sensor_problem).state;
           const int want = id(vacuum_relay).state ? 0 : fault ? 1 : id(system_armed).state ? 2 : 3;
-          if (want == shown) return;
-          shown = want;
+          if (want == id(trap_status)) return;
+          id(trap_status) = want;
           id(show_status).execute(want);
 
   # Not on_press of rodent_detected: a rodent that is still there when the cooldown ends must count too
@@ -76,6 +83,21 @@ sensor:
     accuracy_decimals: 0
     state_class: total_increasing
     lambda: return id(fault_count);
+
+  # Unlike Capture Count, these two never go back to 0
+  - platform: template
+    name: Total Catches
+    icon: mdi:counter
+    accuracy_decimals: 0
+    state_class: total_increasing
+    lambda: return id(total_catches);
+
+  - platform: template
+    name: Total Visits
+    icon: mdi:paw
+    accuracy_decimals: 0
+    state_class: total_increasing
+    lambda: return id(total_visits);
 
 text_sensor:
   - platform: template
@@ -144,6 +166,9 @@ script:
                         - number.increment:
                             id: capture_count
                             cycle: false
+                        - lambda: |-
+                            id(total_catches)++;
+                            id(last_catch) = id(wall_clock).now().is_valid() ? id(wall_clock).timestamp_now() : 0;
                         - logger.log: Trap sequence complete
           else:
             - logger.log: Trap sequence blocked - disarmed
@@ -170,6 +195,21 @@ globals:
   - id: last_trigger_time
     type: unsigned long
     restore_value: no
+    initial_value: "0"
+  - id: trap_status
+    type: int
+    initial_value: "-1"
+  - id: total_catches
+    type: int
+    restore_value: yes
+    initial_value: "0"
+  - id: total_visits
+    type: int
+    restore_value: yes
+    initial_value: "0"
+  - id: last_catch # Unix time, 0 = not known
+    type: int64_t
+    restore_value: yes
     initial_value: "0"
   - id: total_vacuum_runtime
     type: float

@@ -12,7 +12,7 @@ Print one of each.
 | Part | What it is |
 |------|------------|
 | `trap_ramp_entrance` | Ramp and entrance |
-| `trap_body_front` | Front body with clips for the sensors and hub |
+| `trap_body_front` | Body with clips for the sensors, hub and display |
 | `bait_station` | Section with the bait port |
 | `bait_cap` | Twist-on cap for the bait port |
 | `vacuum_adapter_universal` | Hose adapter with the cradle for the Atom Socket |
@@ -37,7 +37,7 @@ Bolts and other parts are in the [Bill of Materials](../docs/hardware/bom.md). C
 
 - **Tube sections:** a 9.5 mm lip slides into the next section, and four M4×16 bolts with wing nuts hold the flanges together.
 - **Bait cap:** push and turn by 30 degrees.
-- **Sensors and socket:** click in.
+- **Sensors, display and socket:** click in.
 - **Cable:** one 1 m Grove cable runs through the channel on top of the tube.
 
 ## Change a model

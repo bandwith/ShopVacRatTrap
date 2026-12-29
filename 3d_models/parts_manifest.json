@@ -40,7 +40,7 @@
       "scad_file": "3d_models/trap_body_front.scad",
       "stl_file": "3d_models/trap_body_front.stl",
       "quantity": 1,
-      "description": "Front body tube section with clip-in sensor mounts",
+      "description": "Body tube section with clip-in mounts for sensors, hub and display",
       "assembly_module": "placed_body_front"
     },
     {

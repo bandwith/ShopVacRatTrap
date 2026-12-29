@@ -8,7 +8,7 @@
 ## What you need
 
 - A 3D printer with a 220 × 220 mm bed, and PETG or ASA filament
-- The [parts](../hardware/bom.md), about $57
+- The [parts](../hardware/bom.md), about $68
 - A 120V shop vacuum rated 8A or less
 - A computer with a USB-C data cable, for the firmware
 

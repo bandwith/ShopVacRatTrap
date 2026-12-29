@@ -11,7 +11,8 @@ A rodent walks into the tube toward the bait. When two sensors agree that it is 
 | Printed tube | Entrance ramp, front body, bait station, vacuum adapter |
 | Atom Socket | Switched outlet for the vacuum. Its Atom Lite controller runs the firmware, and it also measures power |
 | ToF and TMOS PIR units | Distance and body heat sensors, snapped onto the front body |
-| Hub and one Grove cable | Join the sensors to the controller, through the channel on top of the tube |
+| OLED unit | Display on the same printed section, tilted up so that you can read it from above |
+| Hub and one Grove cable | Join the sensors and the display to the controller, through the channel on top of the tube |
 | Power cord with switch | The only mains connection, and the emergency stop |
 
 The socket slides into a cradle on the vacuum adapter, so the trap has one cord to the wall. The vacuum plugs into the trap.
@@ -21,7 +22,8 @@ The socket slides into a cradle on the vacuum adapter, so the trap has one cord 
 - **Switch on the power cord**: cuts all power. This is the emergency stop.
 - **Button on the Atom Lite**: stops and disarms the trap. Press it again to arm.
 - **Light on the Atom Lite**: green = armed, red = vacuum running, blue = disarmed, yellow = fault.
-- **Web page or Home Assistant**: settings, history and a manual trigger. The [dashboard](../software/home-assistant.md#dashboard) on a phone or tablet is the trap's screen.
+- **Display**: status and what to do next, and every few seconds the statistics: all catches, visits and the last catch. It works without Home Assistant and cannot arm or stop anything.
+- **Web page or Home Assistant**: settings, history and a manual trigger. The [dashboard](../software/home-assistant.md#dashboard) shows the same on a phone or tablet.
 
 See [Sensor Logic](../hardware/sensor-logic.md) for the detection rule and [Electrical Design](../hardware/electrical.md) for the limits.
 

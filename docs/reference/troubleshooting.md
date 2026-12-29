@@ -12,6 +12,13 @@ Switch the trap off at the cord before you touch cables or reach into the tube.
 | Blue | Disarmed. If you did not do this, read **Last Fault** on the web page before you press the button to arm |
 | Yellow | The relay is stuck, the vacuum is overloading the socket, or a sensor or the power meter does not respond |
 
+## The display
+
+- **Dark:** push its plugs in firmly at the unit and at the hub, then restart the trap. It looks for the display only when it starts.
+- **Upside down:** set `display_rotation` in `esphome/packages/display.yaml` to `"270"` and load the firmware again.
+- **Last: -** means that nothing was caught yet, or that the trap had no internet time at the last catch.
+- **A sensor problem that comes and goes:** unplug the display and restart. They share one cable, so a broken display can disturb the sensors.
+
 ## Vacuum keeps running
 
 **Turn off the cord switch.** If the light was green, blue or yellow while the vacuum ran, or **Last Fault** says "Relay stuck", replace the socket. If you did not see the light, test again with a lamp.
@@ -33,7 +40,7 @@ Switch off at the cord and look for a stuck rodent or debris in the tube. The tr
 
 ## Sensors missing
 
-Restart the trap, wait a minute and press **Run Diagnostics**. **Last Fault** then names the ones that never responded. The start-up log should list `0x29` and `0x5A`.
+Restart the trap, wait a minute and press **Run Diagnostics**. **Last Fault** then names the ones that never responded. The start-up log should list `0x29`, `0x5A` and, for the display, `0x3C`.
 
 - The cable must be in the Grove port on the Atom Lite, not the one on the socket.
 - Reseat the plugs at the hub. Swap cables to find a bad one.

@@ -69,6 +69,7 @@ gasket_groove_depth = 1.5;          // Depth of sealing groove (mm)
 unit_width = 24;                    // Case width (mm)
 unit_length = 32;                   // Case length (mm)
 unit_thickness = 8;                 // Case thickness (mm)
+display_length = 56;                // OLED Unit: same width and thickness, but longer (mm)
 unit_eye_z = 8;                     // Sensor eye from the end opposite the cable socket (mm)
 
 // ============================================================

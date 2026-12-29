@@ -19,9 +19,11 @@ esphome:
             id(vacuum_runtime).publish_state(3);
             id(cooldown_period).publish_state(2);
             id(capture_count).publish_state(0);
+            id(total_catches) = id(total_visits) = id(last_catch) = 0;
             id(system_armed).turn_off();
         - delay: 100ms
         - switch.turn_on: system_armed
+        - delay: 5s # until the sensors have reported an empty tube
 
         - logger.log: 1. Detection
         - lambda: id(fake_mm) = 50;
@@ -56,6 +58,8 @@ esphome:
         - lambda: |-
             check(!id(vacuum_relay).state, "vacuum must stop by itself");
             check(id(capture_count).state == 1, "a run must count one capture");
+            check(id(total_catches) == 1 && id(last_catch) > 0, "the statistics must note the catch");
+            check(id(total_visits) == 1, "one stay in the tube must count as one visit");
             check(id(system_armed).state, "trap must stay armed after a capture");
             check(!id(vacuum_running).state, "the note must go after the run");
 
@@ -110,8 +114,14 @@ esphome:
         - lambda: id(relay_is_stuck) = true;
         - switch.turn_on: system_armed
         - delay: 6s
+        - lambda: visits = id(total_visits);
         - lambda: check_fault("Relay stuck", id(last_fault), id(system_armed).state, id(vacuum_relay).state);
-        - lambda: id(relay_is_stuck) = false;
+        - lambda: id(relay_is_stuck) = false; id(fake_mm) = 50;
+        - delay: 1s
+        - lambda: |-
+            check(id(tube_occupied).state && id(total_visits) == visits, "a disarmed trap must not count visits");
+            id(fake_mm) = 95;
+        - delay: 5s
 
         - logger.log: Restart during a run
         - switch.turn_on: system_armed
@@ -149,6 +159,10 @@ esphome:
 host:
 
 logger:
+
+time:
+  - platform: host
+    id: wall_clock
 
 globals:
   - {id: fake_mm, type: float, initial_value: '95'}

@@ -7,7 +7,7 @@ Wall outlet (GFCI, 120V)
 └─ power cord with switch = emergency stop
    └─ Atom Socket (in the trap's cradle)
       ├─ outlet → shop vacuum (its own switch left ON)
-      └─ Atom Lite → Grove cable → hub → two sensors
+      └─ Atom Lite → Grove cable → hub → two sensors and the display
 ```
 
 ## Limits
@@ -31,10 +31,11 @@ M5Stack's schematic shows the low-voltage side separated from the mains by the s
 | Atom Lite or AtomS3 Lite, WiFi sending | about 0.3A |
 | Relay coil (56Ω) | 0.09A |
 | Sensors and hub | about 0.05A |
-| **Trap** | **about 0.45A** |
+| Display | about 0.06A |
+| **Trap** | **about 0.5A** |
 | Camera, WiFi sending | about 0.35A |
 | Camera's infrared lights | about 0.05A |
-| **Trap and camera** | **about 0.85A** |
+| **Trap and camera** | **about 0.9A** |
 
 The socket's supply module gives about **1A**, so it can also run the [camera](camera.md). The total only occurs if both WiFi radios send while the relay is on. If the supply is overloaded, the controller restarts and the relay turns off.
 

@@ -63,6 +63,11 @@ module unit_placeholder(length=32) {
     color("white") translate([0, -12, 0]) cube([8, 24, length]);
 }
 
+module display_placeholder() {
+    unit_placeholder(56);
+    color("black") translate([8, -8.2, 3.9]) cube([0.2, 16.4, 31.9]);
+}
+
 module camera_placeholder() {
     color("black") {
         translate([0, -21, 0]) cube([1.6, 42, 42]);                                  // Board
@@ -155,6 +160,11 @@ module full_assembly() {
                     rotate([0, 0, u[0]])
                         translate([55, 0, u[1]])
                             unit_placeholder(u[2]);
+        translate([_x_front, 0, _ground_offset])
+            rotate([90, 0, 90])
+                rotate([0, 0, 135])
+                    translate([55, 0, 34])
+                        display_placeholder();
         if (with_camera)
             translate([_x_bait + e, 0, _ground_offset])
                 rotate([90, 0, 90])

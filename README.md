@@ -8,12 +8,13 @@ A printed tube trap that switches on a shop vacuum when two sensors agree a rode
 
 ![The assembled trap](docs/images/assembly.png)
 
-- **One vendor, one plug type**: M5Stack parts with Grove cables, about $57
+- **One vendor, one plug type**: M5Stack parts with Grove cables, about $68
 - **No soldering, no mains wiring**: the vacuum plugs into a ready-made switched outlet on the trap
 - **Two-signal detection**: distance and body heat must both agree
+- **Display on the trap**: status, what to do next and how many it caught, without a phone
 - **ESPHome firmware**: works offline, with optional Home Assistant integration
 - **Optional camera**: [pictures of what enters the tube](docs/hardware/camera.md), about $27 more
-- **Dashboard**: [status, next step and the last picture](docs/software/home-assistant.md#dashboard) on a phone or tablet
+- **Optional dashboard**: [the same and the last picture](docs/software/home-assistant.md#dashboard) on a phone or tablet
 
 > [!NOTE]
 > The firmware compiles and the 3D models pass their checks, but this design has not been printed or run on hardware yet.

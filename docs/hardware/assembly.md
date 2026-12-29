@@ -7,7 +7,7 @@ Load the [firmware](../software/installation.md) before you start, while the Ato
 !!! note
     These parts have not been test-printed yet. Print the vacuum adapter and the front body first and try the fits. `cradle_clearance` in `vacuum_adapter_universal.scad` adjusts the socket fit; `unit_clip_wall` and `unit_clip_reach` in `trap_modules.scad` adjust the sensor clips.
 
-## 1. Sensors
+## 1. Sensors and display
 
 Stand `trap_body_front` on its entrance end with the cable channel facing away from you. Hold each unit with its cable socket pointing **up**. Hook its lower end behind the two small lips, then press the upper end toward the tube until both side clips snap over it. To remove it, bend one clip outward.
 
@@ -16,8 +16,9 @@ Stand `trap_body_front` on its entrance end with the cable channel facing away f
 | Side with two round windows, lower | ToF | Sensor toward the tube |
 | Side with two round windows, upper | TMOS PIR | Sensor toward the tube |
 | Solid side, upper | Hub | Three outputs outward |
+| Tilted side next to the cable channel | OLED | Screen outward |
 
-Plug both sensors into the hub. One output stays free. The ToF and TMOS PIR cables go around the outside of the tube.
+Plug both sensors and the display into the hub, in any order. The ToF and TMOS PIR cables go around the outside of the tube.
 
 ## 2. Tube
 

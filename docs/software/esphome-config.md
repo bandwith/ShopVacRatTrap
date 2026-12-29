@@ -8,6 +8,7 @@
 | `esphome/rat-trap-atoms3-lite.yaml` | The same for the AtomS3 Lite, only its pins differ |
 | `esphome/rat-trap-camera.yaml` | Firmware of the [optional camera](../hardware/camera.md) |
 | `packages/atom-lite.yaml` | Atom Lite: board, pins, status light |
+| `packages/display.yaml` | OLED Unit: status and statistics |
 | `packages/common.yaml` | WiFi, API, updates, web page |
 | `packages/sensors.yaml` | Everything that is wired: sensors, power meter, relay, button |
 | `packages/safety.yaml` | Arming, and checks for overload, a stuck relay and dead sensors |
@@ -34,6 +35,7 @@ Change these on the web page or in Home Assistant. They survive a restart.
 |------|---------|
 | ToF (VL53L0X) | 0x29 |
 | TMOS PIR (STHS34PF80) | 0x5A |
+| OLED (SH1107) | 0x3C |
 
 ## Commands
 

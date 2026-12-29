@@ -3,6 +3,7 @@
 #include <string>
 
 static int failures = 0;
+static int visits = 0;
 
 inline void check(bool ok, const char *what) {
   printf("%s: %s\n", ok ? "ok" : "FAIL", what);

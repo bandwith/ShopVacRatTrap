@@ -442,6 +442,7 @@ def test_authoritative_dimensions_consistency() -> None:
         24,
         8,
     ]
+    assert "56 × 24 × 8 mm" in doc_text and get_num(trap_mods, "display_length") == 56
 
 
 def test_socket_latch_clears_the_power_inlet() -> None:

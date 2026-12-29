@@ -13,6 +13,7 @@ graph LR
         Hub[Hub Unit]
         ToF[ToF Unit<br/>distance, 0x29]
         TMOS[TMOS PIR Unit<br/>body heat, 0x5A]
+        OLED[OLED Unit<br/>display, 0x3C]
     end
 
     Switch --> |C13 plug| Socket
@@ -22,3 +23,4 @@ graph LR
     Atom <--> |100cm: 5V, GND, SDA GPIO26, SCL GPIO32| Hub
     Hub <--> |20cm| ToF
     Hub <--> |20cm| TMOS
+    Hub --> |20cm| OLED

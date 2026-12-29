@@ -6,6 +6,7 @@ packages:
   sensors: !include packages/sensors.yaml
   safety: !include packages/safety.yaml
   base: !include packages/rat-trap-base.yaml
+  display: !include packages/display.yaml
 
 substitutions:
   device_name: rat-trap

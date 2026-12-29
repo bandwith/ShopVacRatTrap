@@ -8,6 +8,7 @@ Plug the lamp into the trap and the cord into a GFCI outlet, then turn on the co
 
 - [ ] The lamp stays off
 - [ ] The light on the Atom Lite turns green
+- [ ] The display says **ARMED** and changes to **STATISTICS** every 8 seconds
 - [ ] The trap's web page opens (user `admin`)
 - [ ] **Run Diagnostics** leaves **Last Fault** at "none"
 

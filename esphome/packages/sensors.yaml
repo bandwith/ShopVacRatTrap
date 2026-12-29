@@ -7,7 +7,7 @@ external_components:
       type: local
       path: components
 
-# Grove port of the controller, to the two sensor units
+# Grove port of the controller, to the hub with both sensor units and the display
 i2c:
   - id: bus_a
     sda: ${sda_pin}

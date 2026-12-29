@@ -21,6 +21,8 @@ If it does not appear, add the **ESPHome** integration by hand with the trap's I
 | `sensor.rat_trap_mains_voltage` | Mains voltage | V |
 | `sensor.rat_trap_last_fault` | Last fault, or "none" | text |
 | `sensor.rat_trap_fault_count` | Faults since first start | count |
+| `sensor.rat_trap_total_catches` | Captures since first start. Never goes back to 0 | count |
+| `sensor.rat_trap_total_visits` | Times something entered the armed trap. Your own hand counts too | count |
 | `sensor.rat_trap_wifi_signal_strength` | Signal strength | dBm |
 | `sensor.rat_trap_total_vacuum_runtime` | Total runtime | minutes |
 | `binary_sensor.rat_trap_rodent_detected` | Both signals agree | |
@@ -225,7 +227,7 @@ The full schedule is in the [Assembly Guide](../hardware/assembly.md#maintenance
 
 ## Dashboard
 
-This is the trap's screen. Open it on a phone, or leave it open on an old tablet where you will see it. It says what the trap is doing and what you should do next.
+It shows the same as the display on the trap. Open it on a phone, or leave it open on an old tablet where you will see it. It says what the trap is doing and what you should do next.
 
 Add a **Manual** card to a dashboard and paste this. It only uses cards that come with Home Assistant. **Stop** disarms the trap and stops the vacuum. There is no button to arm it, because someone may have a hand in the tube: arm it at the trap.
 
@@ -295,6 +297,12 @@ cards:
       - type: tile
         entity: binary_sensor.rat_trap_tube_occupied
         name: Tube
+      - type: tile
+        entity: sensor.rat_trap_total_catches
+        name: Caught in all
+      - type: tile
+        entity: sensor.rat_trap_total_visits
+        name: Visits in all
   - type: history-graph
     hours_to_show: 24
     entities:

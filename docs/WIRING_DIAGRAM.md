@@ -13,7 +13,8 @@
 | Atom Lite Grove port | Hub input | 100cm, through the cable channel |
 | Hub | ToF Unit | 20cm |
 | Hub | TMOS PIR Unit | 20cm |
+| Hub | OLED Unit | 20cm |
 
-All Grove plugs fit one way only, and the three hub outputs are the same; one stays free. Leave the Grove port on the socket itself empty.
+All Grove plugs fit one way only, and the three hub outputs are the same. Leave the Grove port on the socket itself empty.
 
 Pins and limits are in [Electrical Design](hardware/electrical.md).

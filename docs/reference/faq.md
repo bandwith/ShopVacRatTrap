@@ -4,7 +4,7 @@
 
 ### How much does it cost?
 
-About $57 in parts, plus shipping, filament, bolts and a shop vacuum. The [optional camera](../hardware/camera.md) adds about $27.
+About $68 in parts, plus shipping, filament, bolts and a shop vacuum. The [optional camera](../hardware/camera.md) adds about $27.
 
 ### Do I need to solder, code or wire mains?
 
@@ -74,7 +74,7 @@ Yes. Give each one its own `device_name` and `friendly_name` in `esphome/rat-tra
 
 ### Can I add a sensor?
 
-Yes, any Grove I2C unit with an address other than 0x29 or 0x5A. One hub output is free. Check the [5V budget](../hardware/electrical.md#5v-budget).
+Yes, any Grove I2C unit with an address other than 0x29, 0x3C or 0x5A. The hub is full, so you need a second Hub Unit. Check the [5V budget](../hardware/electrical.md#5v-budget).
 
 ### Can I leave a sensor out?
 

@@ -29,6 +29,11 @@ wifi:
 
 captive_portal:
 
+# Only for "last catch" on the display
+time:
+  - platform: sntp
+    id: wall_clock
+
 web_server:
   port: 80
   version: 2
