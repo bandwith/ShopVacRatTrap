@@ -5,7 +5,7 @@
 Load the [firmware](../software/installation.md) before you start, while the Atom Lite is still off the socket. Leave the power cord unplugged until the end.
 
 !!! note
-    These parts have not been test-printed yet. Print the small [fit test](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#fit-test) first, then the vacuum adapter to try the socket. `cradle_clearance` in `vacuum_adapter_universal.scad` adjusts the socket fit; `strap_hook` in `trap_modules.scad` adjusts the sensor straps.
+    These parts have not been test-printed yet. Print the small [fit test](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#fit-test) first. It also has a small piece to try the socket. `cradle_clearance` in `vacuum_adapter_universal.scad` adjusts the socket fit; `strap_hook` in `trap_modules.scad` adjusts the sensor straps.
 
 ## 1. Sensors and display
 

@@ -51,6 +51,13 @@
       "assembly_module": "placed_joint_clips"
     },
     {
+      "name": "socket_test",
+      "scad_file": "3d_models/socket_test.scad",
+      "stl_file": "3d_models/socket_test.stl",
+      "quantity": 1,
+      "description": "Slice of the Atom Socket cradle to test the fit; not part of the trap"
+    },
+    {
       "name": "trap_body_front",
       "scad_file": "3d_models/trap_body_front.scad",
       "stl_file": "3d_models/trap_body_front.stl",

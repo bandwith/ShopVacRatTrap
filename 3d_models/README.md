@@ -18,6 +18,7 @@ Print one of each, nine `joint_clip` and four `unit_strap`. Print a few spares o
 | `bait_cap` | Twist-on cap for the bait port |
 | `vacuum_adapter_universal` | Hose adapter with the cradle for the Atom Socket |
 | `fit_test` | Small test piece, not part of the trap. Print two |
+| `socket_test` | Small slice of the socket cradle, not part of the trap |
 | `joint_clip` | Snap clip for the tube joints, three per joint |
 | `bait_station_camera` | Only for the [optional camera](../docs/hardware/camera.md), instead of `bait_station` |
 
@@ -42,6 +43,7 @@ The tube walls are 3.2 mm thick, so three walls from each side fill most of them
 | Part | Time | PETG |
 |------|------|------|
 | `fit_test`, each | 1.5 h | 30 g |
+| `socket_test` | 0.3 h | 6 g |
 | `joint_clip`, each | 0.3 h | 3 g |
 | `unit_strap`, each | 0.2 h | 1.5 g |
 | `trap_body_front` | 14 h | 286 g |
@@ -62,6 +64,8 @@ Print the clip first, let it cool and measure it with a caliper, above the botto
 1. Plug one test piece onto the other. They should slide together by hand until the rims meet.
 2. Push the clip over both rims, thick arm toward the piece on top (the one whose lip is free). It should click and stay on.
 3. Put a sensor into the seat on the inside of a test piece, cable socket up: lower end first, behind the two lips. It should drop in without force. Snap the strap over it, across the band next to the cable socket.
+
+Then print one `socket_test` and slide the Atom Socket through it, back against the long side. It should move freely with a little play. If it is tight, fix the printer first, or raise `cradle_clearance` in `vacuum_adapter_universal.scad`. The test does not cover the latch at the end of the cradle.
 
 | Problem | Fix |
 |---------|-----|

@@ -497,7 +497,7 @@ def test_adapter_lets_a_rat_and_the_hose_through() -> None:
 
 def test_parts_manifest_schema_and_completeness() -> None:
     """The parts manifest must declare all printable parts with valid files and metadata."""
-    assert len(MANIFEST["parts"]) == 9
+    assert len(MANIFEST["parts"]) == 10
     names = set()
     for part in MANIFEST["parts"]:
         name = part["name"]
@@ -515,7 +515,7 @@ def test_assembly_scad_inclusions_match_manifest() -> None:
         encoding="utf-8"
     )
     for part in MANIFEST["parts"]:
-        if part["name"] == "fit_test":
+        if part["name"] in ("fit_test", "socket_test"):
             continue
         scad_name = Path(part["scad_file"]).name
         assert f"use <{scad_name}>" in assembly_text, f"{scad_name} not included in assembly.scad"
