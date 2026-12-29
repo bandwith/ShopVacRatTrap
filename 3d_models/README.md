@@ -55,6 +55,8 @@ The trap needs about 50 hours and 1 kg of PETG, plus the fit test and spares, so
 
 Print two `fit_test` and one `joint_clip` with the settings above. They have the real joint and a real sensor clip, so a bad fit costs you a small print and not a whole section.
 
+Print the clip first, let it cool and measure it with a caliper, above the bottom layer: the back should be **25.4 mm long** and the clip **16 mm** from the back to the tips. If both are too large, set XY compensation to minus half the difference: 0.2 mm too large means -0.1 mm. If only one is off, tighten the belts first.
+
 1. Plug one test piece onto the other. They should slide together by hand until the rims meet.
 2. Push the clip over both rims, thick arm toward the piece on top (the one whose lip is free). It should click and stay on.
 3. Clip a sensor into the inside of a test piece. It should click in and not rattle.
