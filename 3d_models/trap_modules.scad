@@ -29,18 +29,25 @@ cable_channel_y = tube_od/2 + 1.5 + cable_channel_height/2; // 55.8mm bore centr
 
 // ============================================================
 // FLANGE JOINT PARAMETERS
-// Bolted flange joint replaces twist-lock for reliable assembly.
-// Male lip slides into female socket; 4x M4 bolts at 45/135/225/315 deg
-// straddle the top cable conduit and bottom cradle base.
+// Male lip slides into female socket; three joint_clip parts push over both flanges.
+// The angles clear the cable conduit, cradle base, sensor pads and Atom Socket cradle.
 // ============================================================
 flange_od = 130;                    // Outer diameter of flange ring (mm)
 flange_thickness = 5;               // Thickness of each flange plate (mm)
 lip_length = 10;                    // Length of male lip / female socket depth (mm)
 lip_clearance = print_tolerance;    // Radial clearance on lip (0.3mm)
-bolt_hole_diameter = 4.5;           // M4 clearance hole (4mm + tolerance)
-bolt_hole_inset = 6.5;              // Distance from flange edge to bolt center (r=58.5mm)
-bolt_count = 4;                     // Number of bolts (spaced at 90 deg)
-bolt_angle_offset = 45;             // 45 deg offset clears top cable channel & bottom cradle
+joint_clip_angles = [45, 165, 315]; // Around the tube axis (deg)
+joint_clip_width = 12;              // (mm)
+joint_clip_arm = 4;                 // Thickness of the stiff arm on the male side (mm)
+joint_clip_arm_hose = 5;            // Other arm: too thick for the male cutout, so the clip can't go in backwards (mm)
+joint_clip_base_r = 69;             // Inner face of the clip's back, from the tube axis (mm)
+joint_cut_r = 56.5;                 // Inner end of the cuts for the clip (mm)
+joint_tongue = 1.6;                 // Thickness of the springy tongue (mm)
+joint_tongue_s = 0.1;               // Gap between the tongue and the mating face (mm)
+joint_hook = 0.9;                   // Height of the tongue's hook (mm)
+joint_ledge_r = 61;                 // The hook sits inward of this ledge (mm)
+joint_ledge_depth = 1.9;            // Depth of the female recess at the ledge (mm)
+joint_flex_depth = 1.1;             // Male recess: room for the tongue to bend (mm)
 
 // Ground reference distance from tube centerline (matches flange outer radius)
 cradle_ground_offset = flange_od / 2; // 65mm from tube center to flat floor
@@ -100,6 +107,31 @@ module cable_channel_bore(h) {
         cube([cable_channel_width, cable_channel_height, h]);
 }
 
+// ---------- JOINT CLIP CUTS ----------
+// Shared by both flanges: x = distance from the tube axis, z = 0 at the mating face,
+// male section below it and female section above it.
+module joint_clip_cut(from_r, to_r, z0, z1) {
+    w = joint_clip_width + 2*print_tolerance;
+    translate([from_r, -w/2, z0])
+        cube([to_r - from_r, w, z1 - z0]);
+}
+
+module joint_clip_cuts_male() {
+    for (a = joint_clip_angles)
+        rotate([0, 0, a]) {
+            joint_clip_cut(joint_cut_r, flange_od, -flange_thickness - joint_clip_arm - 0.5, -flange_thickness);
+            joint_clip_cut(joint_cut_r, flange_od, -joint_flex_depth, 1);
+        }
+}
+
+module joint_clip_cuts_female() {
+    for (a = joint_clip_angles)
+        rotate([0, 0, a]) {
+            joint_clip_cut(joint_cut_r, flange_od, -1, joint_ledge_depth);
+            joint_clip_cut(joint_cut_r, joint_ledge_r, -1, joint_ledge_depth + joint_hook + 0.1);
+        }
+}
+
 // ---------- FLANGE JOINT MALE ----------
 // Attached at the top (+Z end) of a tube section (at z = body_z_offset + length).
 // Includes:
@@ -133,12 +165,8 @@ module flange_joint_male(include_cable_conduit=true) {
         translate([0, 0, -chamfer_h - 1])
             cylinder(d=tube_id, h=chamfer_h + flange_thickness + effective_lip_h + 2);
 
-        // 4x M4 bolt holes at 45, 135, 225, 315 deg
-        for (i = [0 : bolt_count - 1]) {
-            rotate([0, 0, bolt_angle_offset + i * (360 / bolt_count)])
-                translate([flange_od/2 - bolt_hole_inset, 0, -chamfer_h - 1])
-                    cylinder(d=bolt_hole_diameter, h=chamfer_h + flange_thickness + 2);
-        }
+        translate([0, 0, flange_thickness])
+            joint_clip_cuts_male();
 
         // Cable channel through-hole (exits at flat mating face z = flange_thickness)
         if (include_cable_conduit) {
@@ -193,12 +221,7 @@ module flange_joint_female(include_cable_conduit=true) {
         translate([0, 0, -1])
             cylinder(d=tube_id, h=joint_height + 2);
 
-        // 4x M4 bolt holes at 45, 135, 225, 315 deg
-        for (i = [0 : bolt_count - 1]) {
-            rotate([0, 0, bolt_angle_offset + i * (360 / bolt_count)])
-                translate([flange_od/2 - bolt_hole_inset, 0, -1])
-                    cylinder(d=bolt_hole_diameter, h=flange_thickness + 2);
-        }
+        joint_clip_cuts_female();
 
         // Cable channel through-bore
         if (include_cable_conduit) {
@@ -211,7 +234,7 @@ module flange_joint_female(include_cable_conduit=true) {
 // ---------- FLAT CRADLE BASE ----------
 // Continuous flat cradle base running from z=0 (build plate) to total_z,
 // sitting at Y = -cradle_ground_offset (-65mm, flush with flange bottom).
-// Width 70mm stays inside the 45-deg bolt hole X positions (+/-41.37mm).
+// Width 70mm stays clear of the joint clips.
 module tube_cradle_base(body_length, cradle_width=70) {
     body_z_offset = lip_length + flange_thickness;
     total_z = body_z_offset + body_length + flange_thickness;

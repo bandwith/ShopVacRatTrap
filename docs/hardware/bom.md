@@ -21,10 +21,8 @@ These are not in the CSV or the total.
 
 | Qty | Item |
 |-----|------|
-| 12 | M4×16 bolts |
-| 12 | M4 washers |
-| 12 | M4 wing nuts |
 | 1 each | Printed parts, in PETG or ASA: `trap_ramp_entrance`, `trap_body_front`, `bait_station`, `bait_cap`, `vacuum_adapter_universal` |
+| 9 | Printed `joint_clip`, plus a few spares. They hold the tube together, so you need no bolts |
 | 1 | Shop vacuum: 120V, 8A or less, 2.5 inch hose or larger (see [which vacuum you can use](../getting-started/safety.md#vacuum)) |
 | 1 | USB-C data cable, to load the firmware |
 | 1 | Lamp with an ordinary plug, for the first tests |

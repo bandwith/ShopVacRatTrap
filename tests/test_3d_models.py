@@ -225,7 +225,7 @@ def test_printable_part_manifold_and_print_orientation(part_name: str) -> None:
     assert abs(float(stats["z_min"])) < 1e-3, (
         f"{part_name}.stl floats at z_min={stats['z_min']}mm instead of resting on z=0"
     )
-    assert float(stats["bed_contact_area_mm2"]) >= 1000.0, (
+    assert float(stats["bed_contact_area_mm2"]) >= min(1000.0, 15 * sz), (
         f"{part_name}.stl has insufficient bed contact area: {stats['bed_contact_area_mm2']} mm^2"
     )
     assert sx <= MAX_BED_X_MM and sy <= MAX_BED_Y_MM and sz <= MAX_BED_Z_MM, (
@@ -405,17 +405,34 @@ def test_component_allowances_and_rodent_resistance() -> None:
     assert flange_t >= 5.0, f"Flange thickness ({flange_t}mm) must be >= 5.0mm"
     assert lip_len >= 10.0, f"Telescoping spigot ({lip_len}mm) must shield internal joint seam"
 
-    # 3. Tool-free servicing: bayonet twist-lock & thumbscrew/wing-nut flange clearance
+    # 3. Tool-free servicing: bayonet twist-lock
     assert get_num(trap_mods, "bayonet_tab_count") >= 3
     assert get_num(trap_mods, "bayonet_rotation") >= 25
-    flange_od = get_num(trap_mods, "flange_od")
-    tube_od = get_num(trap_mods, "tube_od")
-    bolt_inset = get_num(trap_mods, "bolt_hole_inset")
-    bolt_radius = flange_od / 2.0 - bolt_inset
-    radial_finger_clearance = bolt_radius - tube_od / 2.0
-    assert radial_finger_clearance >= 7.5, (
-        f"Insufficient radial clearance ({radial_finger_clearance:.2f}mm) for M4 wing nuts/thumbscrews"
-    )
+
+    # 4. Joint clips: the tongue must catch the ledge, have room to bend, and not break
+    tongue = get_num(trap_mods, "joint_tongue")
+    gap = get_num(trap_mods, "joint_tongue_s")
+    hook_top = gap + tongue + get_num(trap_mods, "joint_hook")
+    catch = hook_top - get_num(trap_mods, "joint_ledge_depth")
+    length = get_num(trap_mods, "joint_clip_base_r") - get_num(trap_mods, "joint_ledge_r")
+    assert catch >= 0.5
+    assert gap + get_num(trap_mods, "joint_flex_depth") > catch
+    assert 1.5 * tongue * catch / length**2 < 0.03
+    # Stiff arms, and enough flange left above the recess that they press on
+    assert get_num(trap_mods, "joint_clip_arm") >= 4
+    # The male cutout is 0.5mm wider than its arm; the other arm must not fit in it
+    assert get_num(trap_mods, "joint_clip_arm_hose") > get_num(trap_mods, "joint_clip_arm") + 0.6
+    assert flange_t - hook_top >= 2
+
+
+def test_joint_clip_angles_match_the_assembly() -> None:
+    """assembly.scad repeats the angles and the clip count of the manifest."""
+    trap_mods = (MODELS_DIR / "trap_modules.scad").read_text(encoding="utf-8")
+    match = re.search(r"joint_clip_angles\s*=\s*(\[[^\]]*\])", trap_mods)
+    assert match
+    assert f"a = {match.group(1)}" in (MODELS_DIR / "assembly.scad").read_text(encoding="utf-8")
+    clip = next(p for p in MANIFEST["parts"] if p["name"] == "joint_clip")
+    assert clip["quantity"] == 3 * len(json.loads(match.group(1)))
 
 
 def test_authoritative_dimensions_consistency() -> None:
@@ -462,7 +479,7 @@ def test_adapter_lets_a_rat_and_the_hose_through() -> None:
 
 def test_parts_manifest_schema_and_completeness() -> None:
     """The parts manifest must declare all printable parts with valid files and metadata."""
-    assert len(MANIFEST["parts"]) == 6
+    assert len(MANIFEST["parts"]) == 7
     names = set()
     for part in MANIFEST["parts"]:
         name = part["name"]

@@ -11,14 +11,14 @@ include <trap_modules.scad>
 // ========== CORE PARAMETERS ==========
 
 body_length = 125;                  // Tube section length (not including joints)
-cradle_width = 70;                  // Cradle base width (clears 45-deg flange bolts)
+cradle_width = 70;                  // Cradle base width (clears the joint clips)
 
 display_angle = 135;                // Upper -X side: visible from above, on the socket's side
-display_low_z = 34;                 // Leaves room for the wing nut below it
+display_low_z = 34;                 // Leaves room for the joint clips
 
 // ========== MODULES ==========
 
-// Unlike the other pads this one stops short of the flanges: it is in line with a bolt
+// Unlike the other pads this one stops short of the flanges, clear of the joint clips
 module display_mount() {
     base_x = tube_id/2 + 1;
     half_width = unit_width/2 + print_tolerance + unit_clip_wall;

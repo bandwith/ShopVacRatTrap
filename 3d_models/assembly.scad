@@ -13,6 +13,7 @@ use <bait_station.scad>
 use <bait_station_camera.scad>
 use <bait_cap.scad>
 use <vacuum_adapter_universal.scad>
+use <joint_clip.scad>
 
 // ========== ASSEMBLY PARAMETERS ==========
 
@@ -122,6 +123,17 @@ module placed_vacuum_adapter(e=0) {
             vacuum_adapter_universal();
 }
 
+module placed_joint_clips(e=0) {
+    // Same angles as joint_clip_angles in trap_modules.scad
+    for (x = [_x_ramp + _ramp_advance - e/2, _x_bait + e/2, _x_adapter + 1.5*e], a = [45, 165, 315])
+        translate([x, 0, _ground_offset])
+            rotate([90, 0, 90])
+                rotate([0, 0, a])
+                    translate([e, 6, 0])
+                        rotate([90, 0, 0])
+                            joint_clip();
+}
+
 // ========== FULL ASSEMBLY ==========
 
 module full_assembly() {
@@ -147,6 +159,10 @@ module full_assembly() {
     // 5. Universal Vacuum Adapter
     color("slategray", 0.85)
         placed_vacuum_adapter(e);
+
+    // 6. Joint clips
+    color("firebrick")
+        placed_joint_clips(e);
 
     // Bought parts
     if (show_components) {

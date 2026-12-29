@@ -12,7 +12,7 @@ include <trap_modules.scad>
 ramp_length = 150;                  // Total axial length of ramp approach (mm)
 ramp_taper_length = 128;            // Length over which wide entrance transitions to tube
 ramp_width = 130;                   // Wide base at entrance (matches flange_od, fits 220mm bed)
-rear_cradle_width = 70;             // Rear base width (matches trap_body_front cradle, clears bolts)
+rear_cradle_width = 70;             // Rear base width (matches trap_body_front cradle, clears the joint clips)
 ramp_floor_thickness = 4;           // Floor panel thickness at entrance (mm)
 side_wall_thickness = 4;            // Side wall thickness at entrance (mm)
 side_wall_height_front = 40;        // Side wall vertical height at entrance before arch (mm)

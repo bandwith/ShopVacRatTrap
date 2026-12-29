@@ -4,11 +4,11 @@
 
 ### How much does it cost?
 
-About $68 in parts, plus shipping, filament, bolts and a shop vacuum. The [optional camera](../hardware/camera.md) adds about $27.
+About $68 in parts, plus shipping, filament and a shop vacuum. The [optional camera](../hardware/camera.md) adds about $27.
 
 ### Do I need to solder, code or wire mains?
 
-No. Every part plugs in or clicks in, and the bolts take wing nuts. For the firmware you fill in one file and run one command.
+No. Every part plugs in or clicks in, without bolts. For the firmware you fill in one file and run one command.
 
 ### Is it safe?
 

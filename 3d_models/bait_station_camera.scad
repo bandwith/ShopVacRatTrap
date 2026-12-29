@@ -114,6 +114,21 @@ module board_cuts() {
             window(3, led_z[0] - 3, led_z[1] + 3);
 }
 
+// Room for the joint clip at 165 deg. The 45-deg roof follows the underside of the ledge.
+module joint_clip_notch() {
+    roof_z = flange_thickness + joint_clip_arm_hose + 0.5;
+    roof_x = 57.7;                              // The slope starts here
+    intersection() {
+        rotate([0, 0, joint_clip_angles[1]])
+            joint_clip_cut(joint_cut_r, flange_od, flange_thickness, 2*flange_od);
+        rotate([90, 0, 180])
+            translate([0, 0, -flange_od/2])
+                linear_extrude(height=flange_od)
+                    polygon([[0, 0], [flange_od, 0], [flange_od, roof_z + flange_od - roof_x],
+                             [roof_x, roof_z], [0, roof_z]]);
+    }
+}
+
 module bait_station_camera() {
     difference() {
         union() {
@@ -124,6 +139,8 @@ module bait_station_camera() {
         }
         rotate([0, 0, 180])
             translate([0, 0, board_low_z]) board_cuts();
+        joint_clip_notch();
+        joint_clip_cuts_female();               // Again, the pad covers them
     }
 }
 

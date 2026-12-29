@@ -8,7 +8,7 @@ include <trap_modules.scad>
 // ========== CORE PARAMETERS ==========
 
 bait_length = 80;                   // Tube body length
-cradle_width = 70;                  // Cradle base width (clears 45-deg flange bolts)
+cradle_width = 70;                  // Cradle base width (clears the joint clips)
 cap_od = bait_cap_od;               // 46mm
 port_id = bait_port_id;             // 36mm
 port_od = bait_port_od;             // 40mm

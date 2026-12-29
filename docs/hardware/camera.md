@@ -17,7 +17,7 @@ Takes a picture whenever something enters the tube and saves it in Home Assistan
 
 The Atom Lite from the socket kit is then a spare. The camera is also the reason for the other controller: without a camera, keep the Atom Lite.
 
-Also needed: a USB-C to USB-C cable of 50cm or more, and the printed `bait_station_camera` **instead of** `bait_station`. It has the same length and takes the same cap and bolts.
+Also needed: a USB-C to USB-C cable of 50cm or more, and the printed `bait_station_camera` **instead of** `bait_station`. It has the same length and takes the same cap and joint clips.
 
 The speaker and the loose wires from the box are not used.
 

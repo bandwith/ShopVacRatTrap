@@ -36,6 +36,14 @@
       "assembly_module": "placed_bait_station_camera"
     },
     {
+      "name": "joint_clip",
+      "scad_file": "3d_models/joint_clip.scad",
+      "stl_file": "3d_models/joint_clip.stl",
+      "quantity": 9,
+      "description": "Snap clip that holds a tube joint together, three per joint",
+      "assembly_module": "placed_joint_clips"
+    },
+    {
       "name": "trap_body_front",
       "scad_file": "3d_models/trap_body_front.scad",
       "stl_file": "3d_models/trap_body_front.stl",
