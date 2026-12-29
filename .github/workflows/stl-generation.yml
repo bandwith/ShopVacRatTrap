@@ -7,14 +7,10 @@ on:
       - main
   pull_request:
     paths:
-      - 3d_models/**.scad
+      - 3d_models/**
+      - .github/scripts/build.py
+      - .github/workflows/stl-generation.yml
   workflow_dispatch:
-    inputs:
-      force_regenerate:
-        description: Force regenerate all STL files even if unchanged
-        required: false
-        default: false
-        type: boolean
 
 # Cancel superseded runs on the same branch/PR to conserve Actions minutes.
 concurrency:
@@ -32,11 +28,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v8.3.2
+        uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
         with:
           enable-cache: true
           cache-dependency-glob: uv.lock
@@ -61,27 +55,11 @@ jobs:
       - name: Generate STL files
         id: generate
         run: |
-          scad_files_to_build_json="[]"
-          if [[ "${{ github.event.inputs.force_regenerate }}" == "true" ]]; then
-            scad_files_to_build_json=$(python .github/scripts/build.py --get-all-files)
-          else
-            changed_files=$(python .github/scripts/build.py --get-changed-files)
-            missing_files=$(python .github/scripts/build.py --get-missing-files)
-            scad_files_to_build_json=$(jq -n \
-            --argjson a "$changed_files" \
-            --argjson b "$missing_files" \
-            '$a + $b | unique')
-          fi
-
-          if [[ -z "$scad_files_to_build_json" || "$scad_files_to_build_json" == "[]" ]]; then
-            echo "No SCAD files to process."
-            echo "should_commit=false" >> $GITHUB_OUTPUT
-            exit 0
-          fi
-
-          echo "should_commit=true" >> $GITHUB_OUTPUT
-          scad_files_to_build=$(echo "$scad_files_to_build_json" | jq -r '.[]' | tr '\n' ' ')
-          python .github/scripts/build.py --build $scad_files_to_build
+          python .github/scripts/build.py --build
+          # build.py leaves a file alone when its shape did not change
+          if git diff --quiet -- 3d_models; then changed=false; else changed=true; fi
+          git diff --stat -- 3d_models
+          echo "should_commit=$changed" >> "$GITHUB_OUTPUT"
 
       - name: Validate generated STL geometry and printability
         if: steps.generate.outputs.should_commit == 'true'
@@ -116,7 +94,7 @@ jobs:
       # main is a protected branch, so a direct push is rejected (GH006).
       # Open (or update) a PR with the regenerated artifacts instead.
       - name: Create pull request with regenerated STL files
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7.0.11
         with:
           commit-message: 'ci: Auto-generate STL files and build report'
           author: GitHub Action STL Generator <action@github.com>

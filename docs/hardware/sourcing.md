@@ -5,7 +5,6 @@
 | K055 Atom Socket Kit | [M5Stack](https://shop.m5stack.com/products/atom-socket-kit-hlw8023-jp-us) |
 | U010 ToF Unit | [M5Stack](https://shop.m5stack.com/products/tof-sensor-unit) |
 | U185 TMOS PIR Unit | [M5Stack](https://shop.m5stack.com/products/tmos-pir-unit-sths34pf80) |
-| U228 6-DoF IMU Unit | [M5Stack](https://shop.m5stack.com/products/6-dof-imu-unit-bmi270) |
 | U006 Hub Unit | [M5Stack](https://shop.m5stack.com/products/mini-hub-module) |
 | A034-D Grove Cable, 100cm | [M5Stack](https://shop.m5stack.com/products/4pin-buckled-grove-cable) |
 | PWC-105B-06-SW power cord with switch | [Infinite Cables](https://us.infinitecables.com/products/nema-5-15p-to-iec-c13-power-cable-with-on-off-switch-sjt-jacket) |

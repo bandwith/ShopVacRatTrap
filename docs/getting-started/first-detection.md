@@ -11,7 +11,7 @@ In this tutorial you make the trap detect your hand and "fire", at your desk. It
 You need these [parts](../hardware/bom.md):
 
 - Atom Lite, from the Atom Socket kit
-- Hub, ToF, TMOS PIR and 6-DoF units with their short cables
+- Hub, ToF and TMOS PIR units with their short cables
 - The 100cm Grove cable
 - A computer with a USB-C data cable, and a 2.4GHz WiFi network
 
@@ -19,17 +19,17 @@ You need these [parts](../hardware/bom.md):
 
 Follow steps 1 to 3 of the [Installation Guide](../software/installation.md), then come back here.
 
-The light on the Atom Lite is now **yellow**. That is right: the firmware runs, but it cannot find the body heat sensor.
+After about 10 seconds the light on the Atom Lite turns **yellow**. That is right: the firmware runs, but it cannot find its sensors.
 
 ## 2. Connect the sensors
 
 1. Unplug the USB cable. The trap looks for its sensors only when it starts.
 2. Plug the 100cm cable into the Atom Lite and into the hub's single input.
-3. Plug the three sensor units into the hub's outputs, in any order. Use a 20cm cable for the 6-DoF unit, so that you can move it.
+3. Plug the two sensor units into the hub's outputs, in any order.
 4. Lay the ToF and TMOS PIR units side by side on the desk, with their sensors facing up and nothing above them.
 5. Plug the USB cable back in.
 
-After a few seconds the light turns **green**: the trap is armed.
+After a few seconds the light turns **green** and stays green: the trap is armed. Press the button on the Atom Lite. The light turns **blue**: it is disarmed, so you can try the sensors in peace.
 
 ## 3. Open the web page
 
@@ -55,15 +55,14 @@ Now hold it above the TMOS PIR unit.
 
 Take your hand away. After about two seconds **Tube Occupied** turns off.
 
-The light stayed green all the time. Two signals are not enough: the third one, vibration, was missing. It has no reading of its own on the web page, so you will see it at work in the next step.
+The light stayed blue all the time. A disarmed trap watches, but never fires.
 
-## 5. Make all three agree
+## 5. Make both agree
 
-Wait until the trap has been on for at least 30 seconds. It ignores all signals during this cooldown.
-
-1. Hold one hand about 5cm above **both** the ToF and the TMOS PIR unit.
-2. With the other hand, pick up the 6-DoF unit and shake it briefly.
-3. The light turns **red**. Take your hands away.
+1. Press the button. The light turns green. For the next 30 seconds the trap ignores all signals, so that you can take your hand away.
+2. Wait those 30 seconds.
+3. Hold one hand about 5cm above **both** units and keep it still.
+4. After a second the light turns **red**. Take your hand away.
 
 Red means the trap has switched the vacuum on. There is no vacuum here, so nothing else happens. After 8 seconds the light turns green again, and a moment later **Capture Count** goes up by one.
 
@@ -87,10 +86,10 @@ On the finished trap this button is handy, but it is not the emergency stop. Tha
 
 Set **Capture Count** back to 0 and unplug the USB cable.
 
-You have loaded the firmware, checked every sensor and seen the rule the trap lives by: distance, body heat and vibration must agree at the same moment.
+You have loaded the firmware, checked every sensor and seen the rule the trap lives by: distance and body heat must agree for a full second.
 
 ## Where to go next
 
 - Build the trap: [Assembly Guide](../hardware/assembly.md)
 - Then test it, first with a lamp: [Testing Guide](../software/testing.md)
-- Why three signals, and how to set them for the tube: [Sensor Logic](../hardware/sensor-logic.md)
+- Why two signals, and how to set them for the tube: [Sensor Logic](../hardware/sensor-logic.md)

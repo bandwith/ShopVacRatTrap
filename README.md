@@ -4,13 +4,13 @@
 [![Firmware](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/esphome-compile.yml/badge.svg)](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/esphome-compile.yml)
 [![Docs](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/deploy-docs.yml/badge.svg)](https://bandwith.github.io/ShopVacRatTrap/)
 
-A printed tube trap that switches on a shop vacuum when three sensors agree a rodent is inside. It is one unit with one power cord. Every part plugs in or clicks in.
+A printed tube trap that switches on a shop vacuum when two sensors agree a rodent is inside. It is one unit with one power cord. Every part plugs in or clicks in.
 
 ![The assembled trap](docs/images/assembly.png)
 
-- **One vendor, one plug type**: M5Stack parts with Grove cables, about $63
+- **One vendor, one plug type**: M5Stack parts with Grove cables, about $57
 - **No soldering, no mains wiring**: the vacuum plugs into a ready-made switched outlet on the trap
-- **Three-signal detection**: distance, body heat and vibration must all agree
+- **Two-signal detection**: distance and body heat must both agree for a second
 - **ESPHome firmware**: works offline, with optional Home Assistant integration
 - **Optional camera**: [pictures of what enters the tube](docs/hardware/camera.md), about $21 more
 - **Optional screen**: [status, catches and the last picture](docs/hardware/screen.md) on the trap itself, $16.50 more

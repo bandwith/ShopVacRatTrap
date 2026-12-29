@@ -2,7 +2,6 @@
 
 | Term | Meaning |
 |------|---------|
-| **6-DoF unit** | Motion sensor (BMI270 chip) that feels the tube shake |
 | **Armed** | The trap may run the vacuum. Disarmed means it will not |
 | **ASA** | Filament that stands up to sun and weather |
 | **Atom Lite** | Small M5Stack controller with an ESP32, a button and a light. It runs the firmware |

@@ -7,7 +7,7 @@ Wall outlet (GFCI, 120V)
 └─ power cord with switch = emergency stop
    └─ Atom Socket (in the trap's cradle)
       ├─ outlet → shop vacuum (its own switch left ON)
-      └─ Atom Lite → Grove cable → hub → three sensors
+      └─ Atom Lite → Grove cable → hub → two sensors
 ```
 
 ## Limits
@@ -62,6 +62,6 @@ Use the Grove port **on the controller**. The socket's own Grove port is directl
 | More than 30W for 5 seconds with the relay off | Relay is stuck: trap disarmed, fault reported. **Only the cord switch stops the vacuum** |
 | Less than 30W at the end of a run | Vacuum did not start: trap disarmed, fault reported, no capture counted |
 | Controller restarts | Relay stays off, and detection is blocked for the cooldown time |
-| A sensor is missing or stops answering | Its signal turns off within a second, so the trap does not fire |
+| A sensor is missing or stops answering | The trap does not fire. After 10 seconds it shows yellow and reports a fault, and every hour it restarts to look for the sensor again |
 
 The meter's conversion factors follow from the socket's schematic and the [HLW8032 datasheet](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/atombase/atom_socket/DS_HLW8032_CN.pdf) (Chinese). The readings were not checked against another meter, so treat them as approximate.

@@ -21,7 +21,7 @@ Leave out `--group firmware` if you do not build the firmware: it is a large dow
 | `esphome/` | [Firmware](../software/esphome-config.md) |
 | `docs/` | This site |
 | `.github/scripts/` | STL build and parts list check |
-| `tests/` | Tests for models, parts list, docs and detection logic |
+| `tests/` | Tests for models, parts list, docs and the simulated trap |
 | `BOM_*.csv` | Parts lists |
 
 ## Checks
@@ -35,10 +35,11 @@ uv run --group docs mkdocs build --strict
 uv run --group firmware esphome config esphome/rat-trap.yaml
 ```
 
-After a change to `detection_logic.h`:
+After a change to `rat-trap-base.yaml` or `safety.yaml`, simulate the trap. The program runs for about a minute and prints each check:
 
 ```bash
-g++ -std=c++17 -I esphome/packages tests/firmware/test_detection_logic.cpp -o /tmp/test_det && /tmp/test_det
+uv run --group firmware esphome compile tests/firmware/trap_sim.yaml
+tests/firmware/.esphome/build/trap-sim/.pioenvs/trap-sim/program
 ```
 
 The firmware checks need an `esphome/secrets.yaml`, see [Installation](../software/installation.md#2-add-your-secrets).

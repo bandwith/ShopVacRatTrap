@@ -4,7 +4,7 @@
 
 ### How much does it cost?
 
-About $63 in parts, plus shipping, filament, bolts and a shop vacuum. The [optional camera](../hardware/camera.md) adds about $21, the [optional screen](../hardware/screen.md) $16.50.
+About $57 in parts, plus shipping, filament, bolts and a shop vacuum. The [optional camera](../hardware/camera.md) adds about $21, the [optional screen](../hardware/screen.md) $16.50.
 
 ### Do I need to solder, code or wire mains?
 
@@ -38,7 +38,7 @@ Yes. Detection runs on the trap itself. WiFi adds the web page, updates and [Hom
 
 ### How accurate is it?
 
-Nobody has measured it yet. All three sensors must agree, which favors missing a rodent over a false trigger. Small, light animals may not shake the tube enough: lower the vibration threshold if the trap misses them.
+Nobody has measured it yet. Distance and body heat must agree for a second. A hand or a pet in the tube sets it off too.
 
 ### Can it send me pictures?
 
@@ -74,11 +74,11 @@ Yes. Give each one its own `device_name` and `friendly_name` in `esphome/rat-tra
 
 ### Can I add a sensor?
 
-Yes, any Grove I2C unit with an address other than 0x29, 0x5A or 0x68. All three hub outputs are in use, so add a second hub, and check the [5V budget](../hardware/electrical.md#5v-budget).
+Yes, any Grove I2C unit with an address other than 0x29 or 0x5A. One hub output is free. Check the [5V budget](../hardware/electrical.md#5v-budget).
 
 ### Can I leave a sensor out?
 
-Yes, but every use of it has to go. For the distance sensor, for example: remove it from `sensors.yaml`, drop its signal from `is_rodent_detected` in `detection_logic.h` and from the call in `sensors.yaml`, and remove it from **Tube Occupied** and **Run Diagnostics**. `esphome config` names many uses you missed. Fewer signals mean more false triggers.
+Yes, but every use of it has to go. For the distance sensor, for example: remove it from `sensors.yaml`, from **Tube Occupied**, **Rodent Detected** and **Run Diagnostics** in `rat-trap-base.yaml`, and from **Sensor Problem** in `safety.yaml`. `esphome config` names many uses you missed. Fewer signals mean more false triggers.
 
 ### Can I sell it?
 

@@ -1,15 +1,15 @@
 # ShopVac Rat Trap
 
-A printed tube trap that switches on a shop vacuum when three sensors agree a rodent is inside. It is one unit with one power cord: every part plugs in or clicks in.
+A printed tube trap that switches on a shop vacuum when two sensors agree a rodent is inside. It is one unit with one power cord: every part plugs in or clicks in.
 
 ![The assembled trap with the Atom Socket in its cradle](images/assembly.png)
 
 !!! warning "Not tried on hardware yet"
     The firmware compiles and the 3D models pass their checks, but nobody has printed or run this design.
 
-- **One vendor, one plug type**: M5Stack parts with Grove cables, about $63
+- **One vendor, one plug type**: M5Stack parts with Grove cables, about $57
 - **No soldering, no mains wiring**: the vacuum plugs into a ready-made switched outlet on the trap
-- **Three-signal detection**: distance, body heat and vibration must all agree
+- **Two-signal detection**: distance and body heat must both agree for a second
 - **Works offline**: WiFi and [Home Assistant](software/home-assistant.md) are optional
 
 <div class="grid cards" markdown>

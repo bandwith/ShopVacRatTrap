@@ -23,12 +23,13 @@ If it does not appear, add the **ESPHome** integration by hand with the trap's I
 | `sensor.rat_trap_fault_count` | Faults since first start | count |
 | `sensor.rat_trap_wifi_signal_strength` | Signal strength | dBm |
 | `sensor.rat_trap_total_vacuum_runtime` | Total runtime | minutes |
-| `binary_sensor.rat_trap_rodent_detected` | All three signals agree right now | |
+| `binary_sensor.rat_trap_rodent_detected` | Both signals agreed for a second | |
 | `binary_sensor.rat_trap_trap_triggered` | Vacuum active | |
 | `binary_sensor.rat_trap_ir_presence` | Body heat detected | |
 | `binary_sensor.rat_trap_tube_occupied` | Distance or body heat sees something | |
 | `binary_sensor.rat_trap_vacuum_overload` | Vacuum draws more than 1000W | |
 | `binary_sensor.rat_trap_relay_stuck` | Power flows with the relay off | |
+| `binary_sensor.rat_trap_sensor_problem` | A sensor does not answer, so the trap cannot fire | |
 
 ### Controls
 
@@ -39,7 +40,6 @@ If it does not appear, add the **ESPHome** integration by hand with the trap's I
 | `number.rat_trap_capture_count` | Captures since you last set it to 0. Counts a run when the vacuum ran and the tube was clear afterwards | 0-10000 |
 | `number.rat_trap_detection_near_bound` | Nearest distance that counts | 10-200 mm |
 | `number.rat_trap_detection_far_bound` | Farthest distance that counts | 50-1000 mm |
-| `number.rat_trap_vibration_threshold` | Vibration needed. Higher is less sensitive | 10-30 m/s² |
 | `number.rat_trap_vacuum_runtime` | How long the vacuum runs | 1-30 s |
 | `number.rat_trap_cooldown_period` | Shortest time between two runs | 10-300 s |
 | `button.rat_trap_run_diagnostics` | Look for sensors that do not answer | |
@@ -77,7 +77,7 @@ For a picture with the alert, see the [optional camera](../hardware/camera.md).
 
 ### Fault alert
 
-Sent for every fault: stuck relay, overload, vacuum did not start, tube not clear. A stuck relay needs you at once: only the switch on the power cord stops the vacuum.
+Sent for every fault: stuck relay, overload, vacuum did not start, tube not clear, sensor not responding. A stuck relay needs you at once: only the switch on the power cord stops the vacuum.
 
 ```yaml
 alias: Rat Trap - Fault alert
@@ -140,7 +140,7 @@ actions:
 
 ### Visited but not caught
 
-Something was in the tube, but the vacuum did not run. If this happens often, check the [far bound](../hardware/sensor-logic.md#set-the-far-bound), then lower **Vibration Threshold** a little. Visits within 2 minutes after a run are ignored, because the trap may still be in its cooldown.
+Something was in the tube, but the vacuum did not run. If this happens often, check the [far bound](../hardware/sensor-logic.md#set-the-far-bound). Visits within 2 minutes after a run are ignored, because the trap may still be in its cooldown.
 
 ```yaml
 alias: Rat Trap - Visited but not caught

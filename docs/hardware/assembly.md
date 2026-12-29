@@ -15,10 +15,9 @@ Stand `trap_body_front` on its entrance end with the cable channel facing away f
 |----------|------|-------|
 | Side with two round windows, lower | ToF | Sensor toward the tube |
 | Side with two round windows, upper | TMOS PIR | Sensor toward the tube |
-| Solid side, lower | 6-DoF | Label outward |
 | Solid side, upper | Hub | Three outputs outward |
 
-Plug the three sensors into the hub. The ToF and TMOS PIR cables go around the outside of the tube.
+Plug both sensors into the hub. One output stays free. The ToF and TMOS PIR cables go around the outside of the tube.
 
 ## 2. Tube
 

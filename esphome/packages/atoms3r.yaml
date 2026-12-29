@@ -143,7 +143,7 @@ display:
       it.print(64, 14, id(font_title), Color::WHITE, TextAlign::CENTER, TITLE[status]);
 
       // A fault stays on the screen until the trap is armed again
-      if (!id(system_armed).state && id(last_fault) != "none") {
+      if ((status == 1 || !id(system_armed).state) && id(last_fault) != "none") {
         std::string line;
         int y = 34;
         size_t pos = 0;

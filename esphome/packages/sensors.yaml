@@ -1,27 +1,19 @@
 ---
 # esphome/packages/sensors.yaml
+# Everything that is wired to the controller
 
 external_components:
   - source:
       type: local
       path: components
 
-# Grove port of the controller, to the three sensor units
+# Grove port of the controller, to the two sensor units
 i2c:
   - id: bus_a
     sda: ${sda_pin}
     scl: ${scl_pin}
     scan: true
     frequency: 100kHz # about 1.5 m of cable in total
-
-# M5Stack 6-DoF Unit (BMI270). Read fast enough to catch a short knock; the axes
-# stay internal so this doesn't flood Home Assistant.
-motion:
-  - platform: bmi270
-    i2c_id: bus_a
-    address: 0x68
-    accelerometer_range: 4G
-    update_interval: 50ms
 
 # Power meter inside the Atom Socket
 uart:
@@ -44,26 +36,6 @@ sensor:
       - multiply: 1000 # driver reports metres
       - timeout: 1s # NaN when the unit stops answering
 
-  # Accelerometer axes in g, for the vibration signal in detection_logic.h
-  - platform: motion
-    type: acceleration_x
-    internal: true
-    id: accel_x
-    filters:
-      - timeout: 500ms # NaN when the unit stops answering, so an old knock can't count
-  - platform: motion
-    type: acceleration_y
-    internal: true
-    id: accel_y
-    filters:
-      - timeout: 500ms
-  - platform: motion
-    type: acceleration_z
-    internal: true
-    id: accel_z
-    filters:
-      - timeout: 500ms
-
   - platform: hlw8032
     uart_id: meter_uart
     voltage_divider: 1.88 # 4 x 470k over 1k in the socket's schematic; the default reads 9% low
@@ -82,24 +54,6 @@ sensor:
         - throttle: 500ms
         - timeout: 5s # NaN when the meter stops, so an old reading can't raise a fault
 
-  - platform: template
-    name: Total Vacuum Runtime
-    id: vacuum_runtime_sensor
-    icon: mdi:vacuum
-    unit_of_measurement: min
-    accuracy_decimals: 1
-    device_class: duration
-    state_class: total_increasing
-    lambda: return id(total_vacuum_runtime);
-
-  - platform: template
-    name: Fault Count
-    id: fault_count_sensor
-    icon: mdi:alert
-    accuracy_decimals: 0
-    state_class: total_increasing
-    lambda: return id(fault_count);
-
   - platform: wifi_signal
     name: WiFi Signal Strength
     update_interval: 60s
@@ -116,33 +70,40 @@ binary_sensor:
     address: 0x5A
     update_interval: 200ms
 
-  - platform: template
-    name: Rodent Detected
-    id: rodent_detected
-    lambda: |-
-      return rat_trap::is_rodent_detected(
-        id(distance_sensor).state, id(detection_near_mm).state, id(detection_far_mm).state,
-        id(ir_presence).state,
-        id(accel_x).state, id(accel_y).state, id(accel_z).state, id(vibration_threshold).state);
+  # Button on the controller: stops the trap when armed, arms it when disarmed.
+  # The Atom Lite's GPIO39 picks up short noise pulses from the WiFi radio, hence the filter.
+  - platform: gpio
+    pin:
+      number: ${button_pin}
+      inverted: true
+      mode:
+        input: true
+        pullup: ${button_pullup}
+    id: atom_button
+    filters:
+      - delayed_on: 30ms
     on_press:
       - if:
           condition:
-            lambda: return millis() - id(last_trigger_time) > id(cooldown_period).state * 1000;
+            switch.is_on: system_armed
           then:
-            - logger.log: All three signals agree - activating trap
-            - script.execute: activate_trap_sequence
+            - script.execute: safety_disarm
+          else:
+            - switch.turn_on: system_armed
 
-  # Holds for 2 s because dark fur makes the ToF reading drop out. With an empty
-  # tube this must be off; if not, the far bound is too high.
-  - platform: template
-    name: Tube Occupied
-    id: tube_occupied
-    lambda: |-
-      return id(ir_presence).state ||
-             rat_trap::distance_in_range(id(distance_sensor).state, id(detection_near_mm).state,
-                                         id(detection_far_mm).state);
-    filters:
-      - delayed_off: 2s
+switch:
+  - platform: gpio
+    pin: ${relay_pin}
+    # Internal: only the trap sequence may switch it, so arming can't be
+    # bypassed from Home Assistant or the web page.
+    internal: true
+    id: vacuum_relay
+    icon: mdi:vacuum
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - logger.log: Relay on
+    on_turn_off:
+      - logger.log: Relay off
 
 text_sensor:
   - platform: wifi_info
@@ -155,9 +116,3 @@ text_sensor:
 
   - platform: version
     name: ESPHome Version
-
-  - platform: template
-    name: Last Fault
-    id: last_fault_sensor
-    icon: mdi:alert-circle
-    lambda: return id(last_fault);

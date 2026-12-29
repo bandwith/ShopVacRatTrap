@@ -9,11 +9,10 @@
 | `esphome/rat-trap-camera.yaml` | Firmware of the [optional camera](../hardware/camera.md) |
 | `packages/atom-lite.yaml` | Atom Lite: board, pins, status light |
 | `packages/atoms3r.yaml` | AtomS3R: board, pins, screen |
-| `packages/common.yaml` | WiFi, API, updates |
-| `packages/sensors.yaml` | I2C bus, sensors, power meter, detection |
-| `packages/safety.yaml` | Arming, overload and stuck-relay checks |
-| `packages/rat-trap-base.yaml` | Button, relay, trap sequence, settings |
-| `packages/detection_logic.h` | The detection rule |
+| `packages/common.yaml` | WiFi, API, updates, web page |
+| `packages/sensors.yaml` | Everything that is wired: sensors, power meter, relay, button |
+| `packages/safety.yaml` | Arming, and checks for overload, a stuck relay and dead sensors |
+| `packages/rat-trap-base.yaml` | Detection, trap sequence, settings |
 | `components/sths34pf80/` | Driver for the body heat sensor |
 
 Pins are listed in [Electrical Design](../hardware/electrical.md).
@@ -26,7 +25,6 @@ Change these on the web page or in Home Assistant. They survive a restart.
 |---------|---------|-------|
 | Detection Near Bound | 10 mm | 10-200 |
 | Detection Far Bound | 80 mm | 50-1000 |
-| Vibration Threshold | 12 m/s² | 10-30 |
 | Vacuum Runtime | 8 s | 1-30 |
 | Cooldown Period | 30 s | 10-300 |
 
@@ -38,7 +36,6 @@ Change these on the web page or in Home Assistant. They survive a restart.
 |------|---------|
 | ToF (VL53L0X) | 0x29 |
 | TMOS PIR (STHS34PF80) | 0x5A |
-| 6-DoF (BMI270) | 0x68, set by the switch on the unit |
 
 ## Commands
 

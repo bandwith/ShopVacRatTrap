@@ -8,11 +8,13 @@ on:
       - v*
     paths:
       - esphome/**
+      - uv.lock
       - .github/workflows/esphome-compile.yml
   pull_request:
     branches: [main]
     paths:
       - esphome/**
+      - uv.lock
       - .github/workflows/esphome-compile.yml
 
 # Cancel superseded runs on the same branch/PR to avoid burning Actions
@@ -43,8 +45,8 @@ jobs:
         with:
           path: |
             ~/.platformio
-            .esphome
-          key: ${{ runner.os }}-esphome-${{ hashFiles('esphome/**/*.yaml', 'esphome/**/*.h', 'esphome/**/*.py') }}
+            esphome/.esphome
+          key: ${{ runner.os }}-esphome-${{ hashFiles('esphome/**', 'uv.lock') }}
           restore-keys: |
             ${{ runner.os }}-esphome-
 
@@ -54,28 +56,12 @@ jobs:
             -e "s/^\(ap\|web\)_password:.*/\1_password: ci_dummy_password/" \
             esphome/secrets.yaml.example > esphome/secrets.yaml
 
+      - name: Install uv
+        uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      # The locked version, the same one the Installation Guide installs
       - name: Build ESPHome firmware
-        uses: esphome/build-action@v8.1.0
-        id: esphome-build
-        with:
-          yaml-file: ${{ matrix.yaml-file }}
-
-      - name: Prepare artifact name
-        id: artifact_name
-        run: |
-          # Replace slashes with hyphens for the artifact name
-          SAFE_NAME=$(echo "${{ matrix.yaml-file }}" | tr '/' '-')
-          echo "safe_name=$SAFE_NAME" >> $GITHUB_OUTPUT
-
-      - name: Upload firmware artifacts
-        uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: firmware-${{ steps.artifact_name.outputs.safe_name }}
-          path: |
-            ${{ steps.esphome-build.outputs.name }}/*.bin
-            ${{ steps.esphome-build.outputs.name }}/*.factory.bin
-            ${{ steps.esphome-build.outputs.name }}/*.ota.bin
-            ${{ steps.esphome-build.outputs.name }}/manifest.json
-          retention-days: 30
-          if-no-files-found: warn
+        run: uv run --locked --group firmware esphome compile ${{ matrix.yaml-file }}

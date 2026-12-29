@@ -15,18 +15,21 @@ Takes a picture whenever something enters the tube and saves it in Home Assistan
 | 1 | [RGB Unit](https://shop.m5stack.com/products/rgb-unit), the light | M5Stack U003 | $3.95 |
 | | **Total** | | **$21.45** |
 
-Also needed: the [AtomS3R](screen.md) on the socket, a USB-C to USB-C cable of 50cm or more, and the printed `bait_station_camera` **instead of** `bait_station`. It takes the same cap and bolts and makes the trap 45mm longer.
+Also needed: the [AtomS3R](screen.md) on the socket, a USB-C to USB-C cable of 50cm or more, a **USB-C data blocker**, and the printed `bait_station_camera` **instead of** `bait_station`. It takes the same cap and bolts and makes the trap 45mm longer.
 
 ## Wiring
 
 ```mermaid
 graph LR
-    Atom[AtomS3R on the socket<br/>USB-C socket] --> |USB-C cable| Adapter[USB-C adapter<br/>from the camera box]
+    Atom[AtomS3R on the socket<br/>USB-C socket] --> |data blocker and<br/>USB-C cable| Adapter[USB-C adapter<br/>from the camera box]
     Adapter --> |20cm, into socket OUT| Light[RGB Unit<br/>light]
     Light --> |20cm, from socket IN| Cam[Unit CamS3-5MP<br/>camera]
 ```
 
 The light passes the 5V on to the camera. The camera controls the light through the same cable, on GPIO20. If you swap **IN** and **OUT**, the camera works but the light stays dark.
+
+!!! danger "Use the data blocker"
+    A USB-C cable also has data wires. Without the blocker they connect the light's 5V data output to a 3.3V pin of the AtomS3R, which can damage it. To check yours, take the AtomS3R off the socket and put the blocker between it and a computer. The AtomS3R must start, but the computer must not find a serial port.
 
 !!! note "With the Atom Lite, use a phone charger"
     A diode in the Atom Lite blocks power out of its USB-C socket. Plug the USB-C cable into a phone charger (5V, 1A or more) instead. Do the same if the trap restarts when the camera takes a picture: the supply is then [too weak for both](electrical.md#5v-budget). The cord switch does not turn off a camera on a charger.

@@ -13,6 +13,7 @@ static const char *const TAG = "sths34pf80";
 // STHS34PF80 TMOS IR presence sensor, native I2C driver (no Adafruit library).
 // Register map per ST sths34pf80-pid (sths34pf80_reg.h) and AN5867.
 static const uint8_t STHS34PF80_WHO_AM_I = 0x0F;
+static const uint8_t STHS34PF80_AVG_TRIM = 0x10;
 static const uint8_t STHS34PF80_CTRL1 = 0x20;
 static const uint8_t STHS34PF80_FUNC_STATUS = 0x25;
 
@@ -22,6 +23,9 @@ static const uint8_t STHS34PF80_ID = 0xD3;  // Expected WHO_AM_I value.
 // 0x7 = 15 Hz output data rate; BDU keeps presence output coherent.
 static const uint8_t STHS34PF80_ODR_15HZ = 0x07;
 static const uint8_t STHS34PF80_CTRL1_BDU = 0x10;
+
+// 32 averages. The default of 128 limits the sensor to 8 Hz (AN5867, section 3.3).
+static const uint8_t STHS34PF80_AVG_32 = 0x02;
 
 // FUNC_STATUS bit 2 = pres_flag (presence detected by the embedded algorithm).
 static const uint8_t STHS34PF80_FUNC_STATUS_PRES_FLAG = 0x04;
@@ -40,9 +44,10 @@ class STHS34PF80Component : public PollingComponent,
     }
 
     // Enable the device at 15 Hz with block data update.
-    if (!this->write_byte(STHS34PF80_CTRL1,
+    if (!this->write_byte(STHS34PF80_AVG_TRIM, STHS34PF80_AVG_32) ||
+        !this->write_byte(STHS34PF80_CTRL1,
                           STHS34PF80_CTRL1_BDU | STHS34PF80_ODR_15HZ)) {
-      ESP_LOGE(TAG, "Failed to configure CTRL1");
+      ESP_LOGE(TAG, "Failed to configure the sensor");
       this->mark_failed();
       return;
     }

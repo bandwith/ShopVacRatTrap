@@ -29,7 +29,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -44,121 +44,26 @@ jobs:
           sarif_file: trivy-results.sarif
           category: trivy-fs
 
+  # Required by the branch protection of main, so keep the name
   python-security:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      security-events: write
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v8.3.2
+        uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.13'
-
-      - name: Install pip-audit and sarif-tools
-        run: uv pip install --system pip-audit sarif-tools
-
+      # Without the firmware group: ESPHome pins versions with known holes, and only
+      # builders run it. Trivy still lists those.
       - name: Run pip-audit on uv.lock
-        continue-on-error: true
         run: |
-          uv export --locked --all-groups --format requirements-txt \
+          uv export --locked --group docs --format requirements-txt \
             --output-file "$RUNNER_TEMP/requirements-audit.txt"
-          pip-audit --disable-pip \
-            -r "$RUNNER_TEMP/requirements-audit.txt" \
-            --format json \
-            --output pip-audit-results.json
-
-      - name: Convert pip-audit results to SARIF
-        if: always()
-        continue-on-error: true
-        run: |
-          # Convert JSON to SARIF format
-          python3 << 'EOF'
-          import json
-          import os
-
-          # Read pip-audit JSON results
-          if not os.path.exists('pip-audit-results.json'):
-              print("No pip-audit results found, skipping SARIF conversion")
-              exit(0)
-
-          with open('pip-audit-results.json', 'r') as f:
-              audit_data = json.load(f)
-
-          # Create SARIF structure
-          sarif = {
-              "version": "2.1.0",
-              "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
-              "runs": [{
-                  "tool": {
-                      "driver": {
-                          "name": "pip-audit",
-                          "informationUri": "https://github.com/pypa/pip-audit",
-                          "version": "2.9.0",
-                          "rules": []
-                      }
-                  },
-                  "results": []
-              }]
-          }
-
-          # Process vulnerabilities
-          for vuln in audit_data.get('dependencies', []):
-              for issue in vuln.get('vulns', []):
-                  rule_id = issue.get('id', 'UNKNOWN')
-
-                  # Add rule if not exists
-                  if not any(r['id'] == rule_id for r in sarif['runs'][0]['tool']['driver']['rules']):
-                      sarif['runs'][0]['tool']['driver']['rules'].append({
-                          "id": rule_id,
-                          "name": rule_id,
-                          "shortDescription": {"text": issue.get('description', 'Security vulnerability')},
-                          "helpUri": f"https://osv.dev/vulnerability/{rule_id}",
-                          "properties": {
-                              "security-severity": "7.0"
-                          }
-                      })
-
-                  # Add result
-                  sarif['runs'][0]['results'].append({
-                      "ruleId": rule_id,
-                      "level": "warning",
-                      "message": {
-                          "text": f"Vulnerable dependency: {vuln['name']}=={vuln['version']} - {issue.get('description', 'No description')}"
-                      },
-                      "locations": [{
-                          "physicalLocation": {
-                              "artifactLocation": {
-                                  "uri": "uv.lock"
-                              },
-                              "region": {
-                                  "startLine": 1
-                              }
-                          }
-                      }]
-                  })
-
-          # Write SARIF file
-          with open('pip-audit-results.sarif', 'w') as f:
-              json.dump(sarif, f, indent=2)
-
-          print(f"Converted {len(sarif['runs'][0]['results'])} vulnerabilities to SARIF format")
-          EOF
-
-      - name: Upload pip-audit results
-        if: always()
-        uses: github/codeql-action/upload-sarif@v4
-        continue-on-error: true
-        with:
-          sarif_file: pip-audit-results.sarif
-          category: pip-audit
+          uvx pip-audit --disable-pip -r "$RUNNER_TEMP/requirements-audit.txt"
 
   dependency-review:
     runs-on: ubuntu-latest

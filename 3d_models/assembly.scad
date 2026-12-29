@@ -156,7 +156,7 @@ module full_assembly() {
                     atom_socket_placeholder();
         translate([_x_front, 0, _ground_offset])
             rotate([90, 0, 90])
-                for (u = [[0, 20, 32], [0, 75, 32], [180, 20, 24], [180, 75, 32]])
+                for (u = [[0, 20, 32], [0, 75, 32], [180, 75, 32]])
                     rotate([0, 0, u[0]])
                         translate([55, 0, u[1]])
                             unit_placeholder(u[2]);

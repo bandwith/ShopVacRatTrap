@@ -10,7 +10,7 @@ Switch the trap off at the cord before you touch cables or reach into the tube.
 | Green | Armed |
 | Red | Vacuum should be running |
 | Blue | Disarmed. If you did not do this, read **Last Fault** on the web page before you press the button to arm |
-| Yellow | The relay is stuck, the vacuum is overloading the socket, or the TMOS PIR unit does not respond |
+| Yellow | The relay is stuck, the vacuum is overloading the socket, or a sensor does not respond |
 
 ## Vacuum keeps running
 
@@ -30,24 +30,21 @@ Switch off at the cord and look for a stuck rodent or debris in the tube. The tr
 
 ## Sensors missing
 
-Restart the trap, wait a minute and press **Run Diagnostics**. **Last Fault** then names the ones that never responded. The start-up log should list `0x29`, `0x5A` and `0x68`.
+Restart the trap, wait a minute and press **Run Diagnostics**. **Last Fault** then names the ones that never responded. The start-up log should list `0x29` and `0x5A`.
 
 - The cable must be in the Grove port on the Atom Lite, not the one on the socket.
 - Reseat the plugs at the hub. Swap cables to find a bad one.
-- `0x69` instead of `0x68`: flip the small switch on the 6-DoF unit.
-- Errors that come and go: lower `frequency` in `rat-trap.yaml` to `50kHz`.
+- Errors that come and go: lower `frequency` in `esphome/packages/sensors.yaml` to `50kHz`.
 
 ## False positives
 
 - Set the far bound again: see [Sensor Logic](../hardware/sensor-logic.md).
-- Raise the vibration threshold in steps of 0.5.
-- Keep the trap away from heaters, vents, direct sun and machines that shake.
+- Keep the trap away from heaters, vents, and direct sun, and out of reach of pets.
 
 ## No detection (false negatives)
 
-- Wait for the cooldown, 30 seconds by default, also after switching on.
+- Wait for the cooldown, 30 seconds by default, also after switching on or arming.
 - Check each signal by itself: distance inside the bounds, IR Presence on.
-- Lower the vibration threshold, but not below 10.
 - Clean the two sensor windows.
 
 ## WiFi and Home Assistant

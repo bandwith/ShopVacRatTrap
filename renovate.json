@@ -36,6 +36,12 @@
       "pinDigests": false
     },
     {
+      "description": "Actions from outside GitHub stay pinned to a commit: tags can be moved",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["!actions/**", "!github/**"],
+      "pinDigests": true
+    },
+    {
       "description": "Automerge minor and patch updates after a short delay",
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true,

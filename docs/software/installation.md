@@ -41,14 +41,14 @@ Connect the Atom Lite to your computer with a USB-C data cable:
 uv run --group firmware esphome run esphome/rat-trap.yaml
 ```
 
-The light turns yellow, because no sensors are connected yet. Later updates go over WiFi.
+After about 10 seconds the light turns yellow, because no sensors are connected yet. Later updates go over WiFi.
 
 ## 4. Check the sensors
 
 You can do this before assembly. Plug the 100cm cable, hub and sensors into the Atom Lite while it is on USB power, and restart it. The log should show:
 
 - [ ] WiFi is connected
-- [ ] The I2C scan finds `0x29`, `0x5A` and `0x68`
+- [ ] The I2C scan finds `0x29` and `0x5A`
 
 The light is now green.
 

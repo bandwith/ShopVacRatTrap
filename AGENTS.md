@@ -8,7 +8,7 @@
 |------|---------|
 | Test Python file | `uv run pytest path/to/test_file.py` |
 | Test 3D models | `uv run pytest tests/test_3d_models.py` |
-| Test C++ detection logic | `g++ -std=c++17 -I esphome/packages tests/firmware/test_detection_logic.cpp -o /tmp/test_det && /tmp/test_det` |
+| Simulate the trap | `uv run --group firmware esphome compile tests/firmware/trap_sim.yaml && tests/firmware/.esphome/build/trap-sim/.pioenvs/trap-sim/program` |
 | Lint Python file | `uv run ruff check --fix path/to/file.py` |
 | Format Python file | `uv run ruff format path/to/file.py` |
 | Run git hooks on file | `uv run prek run --files path/to/file` |

@@ -1,6 +1,6 @@
 ---
 site_name: ShopVac Rat Trap
-site_description: A printed tube trap that switches on a shop vacuum when three sensors agree a rodent is inside
+site_description: A printed tube trap that switches on a shop vacuum when two sensors agree a rodent is inside
 site_author: bandwith
 site_url: https://bandwith.github.io/ShopVacRatTrap/
 

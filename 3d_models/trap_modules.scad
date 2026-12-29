@@ -64,12 +64,11 @@ gasket_groove_width = 2.5;          // Width of sealing groove (mm)
 gasket_groove_depth = 1.5;          // Depth of sealing groove (mm)
 
 // ============================================================
-// BOM COMPONENT DIMENSIONS - M5Stack Units (ToF U010, TMOS PIR U185, 6-DoF U228, Hub U006)
+// BOM COMPONENT DIMENSIONS - M5Stack Units (ToF U010, TMOS PIR U185, Hub U006)
 // ============================================================
 // All share a 24mm wide, 8mm thick case.
 unit_width = 24;                    // Case width (mm)
 unit_length = 32;                   // Case length (mm)
-imu_length = 24;                    // Case length of the 6-DoF unit (mm)
 unit_thickness = 8;                 // Case thickness (mm)
 unit_eye_z = 8;                     // Sensor eye from the end opposite the cable socket (mm)
 
@@ -451,10 +450,10 @@ module unit_clip(length) {
 }
 
 // Each unit: [side angle, lower end, case length]. Default is the front body:
-// ToF and TMOS on +X; 6-DoF (below) and hub (above) on -X.
+// ToF and TMOS on +X, hub on -X.
 module unit_mounts(body_length, units=[
     [0, unit_low_z[0], unit_length], [0, unit_low_z[1], unit_length],
-    [180, unit_low_z[0], imu_length], [180, unit_low_z[1], unit_length]]) {
+    [180, unit_low_z[1], unit_length]]) {
     socket_id = tube_od + 2*lip_clearance;
     base_x = tube_id/2 + 1;
     pad_width = unit_width + 2*(print_tolerance + unit_clip_wall);

@@ -12,8 +12,6 @@ Checks:
 * ``unclassified-driver``: every driver/top-level key found in the ESPHome
   configs is classified as hardware or software, so new drivers can't slip in
   without a sourcing decision.
-* ``sku-format``: every distributor part number has the shape that
-  distributor's cart upload accepts (e.g. Mouser ``NNN-...``).
 * ``single-distributor``: every row is orderable from the primary distributor,
   so the whole build fits in one cart.
 
@@ -43,7 +41,6 @@ HARDWARE_DRIVERS: dict[str, frozenset[tuple[str, str]]] = {
     "hlw8032": frozenset({("M5Stack", "K055")}),
     "vl53l0x": frozenset({("M5Stack", "U010")}),
     "sths34pf80": frozenset({("M5Stack", "U185")}),
-    "bmi270": frozenset({("M5Stack", "U228")}),
     "esp32_camera": frozenset({("M5Stack", "U174-B")}),
     "psram": frozenset({("M5Stack", "U174-B"), ("M5Stack", "C126-V1B")}),
     "mipi_spi": frozenset({("M5Stack", "C126-V1B")}),  # screen of the AtomS3R
@@ -84,7 +81,6 @@ SOFTWARE_DRIVERS: frozenset[str] = frozenset(
         "http_request",
         "esp32_ble_tracker",
         "bluetooth_proxy",
-        "motion",  # container for the bmi270 hub and its derived entities
         # platforms
         "template",
         "gpio",  # pin binding; physical parts are covered by the pin audit
@@ -101,11 +97,6 @@ SOFTWARE_DRIVERS: frozenset[str] = frozenset(
 # Accepted gaps. Key: (check, subject). Value: reason.
 KNOWN_GAPS: dict[tuple[str, str], str] = {
     ("single-distributor", "SW1"): "switched power cord: M5Stack does not sell one",
-}
-
-SKU_PATTERNS: dict[str, re.Pattern[str]] = {
-    "Mouser": re.compile(r"^\d{2,3}-\S+$"),
-    "DigiKey": re.compile(r"^\S+-ND$"),
 }
 
 _TOP_LEVEL_KEY = re.compile(r"^([a-z0-9_]+):", re.MULTILINE)
@@ -186,9 +177,7 @@ def audit(bom_rows: list[dict[str, str]], esphome_dir: Path) -> list[Finding]:
 
     for row in bom_rows:
         ref = row.get("Reference Designator") or row.get("Manufacturer Part Number", "?")
-        mpn = row.get("Manufacturer Part Number", "")
         dist = row.get("Distributor", "")
-        sku = row.get("Distributor Part Number", "")
         if dist != PRIMARY_DISTRIBUTOR:
             findings.append(
                 _waive(
@@ -198,22 +187,6 @@ def audit(bom_rows: list[dict[str, str]], esphome_dir: Path) -> list[Finding]:
                     f"{PRIMARY_DISTRIBUTOR} cart",
                 )
             )
-        pattern = SKU_PATTERNS.get(dist)
-        if pattern and not pattern.match(sku):
-            findings.append(
-                _waive("sku-format", ref, f"{dist} SKU {sku!r} doesn't match {pattern.pattern}")
-            )
-        elif dist == "Mouser" and sku:
-            norm_mpn = re.sub(r"[^A-Za-z0-9]", "", mpn).lower()
-            norm_suffix = re.sub(r"[^A-Za-z0-9]", "", sku.partition("-")[2]).lower()
-            if not norm_mpn or norm_mpn not in norm_suffix:
-                findings.append(
-                    _waive(
-                        "sku-format",
-                        ref,
-                        f"Mouser SKU {sku!r} does not embed normalized MPN {mpn!r}",
-                    )
-                )
     return findings
 
 

@@ -13,6 +13,12 @@ switch:
     name: System Armed
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
+    # Arming clears the old fault, and the cooldown gives time to take a hand away
+    on_turn_on:
+      - lambda: |-
+          id(last_trigger_time) = millis();
+          id(last_fault) = "none";
+          id(last_fault_sensor).update();
     # Save now, or a power cut within ESPHome's 60s write interval re-arms the trap.
     # The fault text and count reach the save queue up to 1s later, hence the second save.
     on_turn_off:
@@ -47,6 +53,29 @@ binary_sensor:
           id: report_fault
           reason: Relay stuck on - switch off at the power cord
 
+  # The trap cannot fire without both units. They are only set up at start, so a
+  # restart brings back one that was unplugged for a moment.
+  - platform: template
+    name: Sensor Problem
+    id: sensor_problem
+    device_class: problem
+    lambda: |-
+      return id(ir_presence).is_failed() || id(ir_presence).status_has_warning() ||
+             id(distance_sensor).is_failed() || id(distance_sensor).status_has_warning();
+    filters:
+      - delayed_on: 10s
+    on_press:
+      - script.execute:
+          id: record_fault
+          reason: Sensor not responding - check the plugs
+      - delay: 1h
+      - if:
+          condition:
+            - binary_sensor.is_on: sensor_problem
+            - switch.is_off: vacuum_relay
+          then:
+            - lambda: App.safe_reboot();
+
 script:
   - id: safety_disarm
     then:
@@ -58,7 +87,15 @@ script:
           state: false
       - switch.turn_off: system_armed
 
+  # Records and stops the trap
   - id: report_fault
+    parameters:
+      reason: string
+    then:
+      - lambda: id(record_fault).execute(reason);
+      - script.execute: safety_disarm
+
+  - id: record_fault
     parameters:
       reason: string
     then:
@@ -68,7 +105,6 @@ script:
           id(fault_count)++;
           id(last_fault_sensor).update();
           id(fault_count_sensor).update();
-      - script.execute: safety_disarm
 
 globals:
   - id: fault_count

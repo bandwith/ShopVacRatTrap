@@ -1,6 +1,6 @@
 # Project Overview
 
-A rodent walks into the tube toward the bait. When three sensors agree that it is there, the trap switches on a shop vacuum, which pulls it into the canister.
+A rodent walks into the tube toward the bait. When two sensors agree that it is there, the trap switches on a shop vacuum, which pulls it into the canister.
 
 ![The assembled trap](../images/assembly.png)
 
@@ -10,7 +10,7 @@ A rodent walks into the tube toward the bait. When three sensors agree that it i
 |------|-----|
 | Printed tube | Entrance ramp, front body, bait station, rear body, vacuum adapter |
 | Atom Socket | Switched outlet for the vacuum. Its Atom Lite controller runs the firmware, and it also measures power |
-| ToF, TMOS PIR and 6-DoF units | Distance, body heat and vibration sensors, snapped onto the front body |
+| ToF and TMOS PIR units | Distance and body heat sensors, snapped onto the front body |
 | Hub and one Grove cable | Join the sensors to the controller, through the channel on top of the tube |
 | Power cord with switch | The only mains connection, and the emergency stop |
 

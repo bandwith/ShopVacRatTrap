@@ -7,11 +7,10 @@
 | 1 | Atom Socket Kit, JP&US version, with Atom Lite controller | M5Stack K055 | $28.90 |
 | 1 | ToF Unit, VL53L0X distance sensor | M5Stack U010 | $8.50 |
 | 1 | TMOS PIR Unit, STHS34PF80 body heat sensor | M5Stack U185 | $6.50 |
-| 1 | 6-DoF IMU Unit, BMI270 vibration sensor | M5Stack U228 | $5.50 |
 | 1 | Hub Unit, 1 to 3 Grove splitter | M5Stack U006 | $3.50 |
 | 1 | Grove Cable, 100cm | M5Stack A034-D | $1.95 |
 | 1 | Power cord with on/off switch, NEMA 5-15P to C13, 16AWG, 6ft | Infinite Cables PWC-105B-06-SW | $7.81 |
-| | **Total** | | **$62.66** |
+| | **Total** | | **$57.16** |
 
 The sensors and the hub come with their own short cables.
 

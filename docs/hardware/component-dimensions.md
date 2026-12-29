@@ -6,7 +6,6 @@ The printed parts rely on these sizes. They are set in `3d_models/trap_modules.s
 |------|------|-----------------|
 | Atom Socket (K055) | 89.4 × 41.4 × 32 mm, plus outlets, handle and a 1.3mm inlet rim | Cradle on `vacuum_adapter_universal`, 0.4mm clearance on each side and 0.4mm in depth |
 | ToF, TMOS PIR and Hub units | 32 × 24 × 8 mm | Clips on `trap_body_front`, 0.3mm clearance per side |
-| 6-DoF unit | 24 × 24 × 8 mm | Same clips, shorter |
 | Camera (Unit CamS3-5MP), optional | 40 × 24 × 8 mm, plus a 3mm lens bump | Same clips on `bait_station_camera`, longer |
 | Grove (HY2.0-4P) plug | about 10 × 5.5 mm | Cable channel, 11.5 × 7 mm |
 | Tube | 101.6mm outside, 95.2mm inside | 4 inch PVC size |

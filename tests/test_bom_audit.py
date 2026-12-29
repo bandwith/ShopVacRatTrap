@@ -3,8 +3,6 @@
 import sys
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).parent.parent
 sys.path.append(str(ROOT / ".github" / "scripts"))
 
@@ -69,26 +67,10 @@ def test_software_drivers_need_no_part(tmp_path):
     assert audit([], esphome) == []
 
 
-@pytest.mark.parametrize(
-    "sku",
-    ["4N35-X007", "DF11.2078.0010.01", "6600.3100", ""],
-)
-def test_unprefixed_mouser_sku_fails(tmp_path, sku):
-    rows = _bom(tmp_path, f"Vishay,4N35-X007,Opto,1,U7,Mouser,{sku},0.79,0.79")
-    assert ("sku-format", "U7") in _unwaived(audit(rows, _firmware(tmp_path, "")))
-
-
-def test_mouser_sku_mpn_mismatch_fails(tmp_path):
-    rows = _bom(tmp_path, "Vishay,4N35-X007,Opto,1,U7,Mouser,485-3595,0.79,0.79")
-    findings = _unwaived(audit(rows, _firmware(tmp_path, "")))
-    assert ("sku-format", "U7") in findings
-
-
 def test_off_primary_distributor_fails(tmp_path):
     rows = _bom(tmp_path, "Adafruit,5425,ToF,1,U2,DigiKey,1528-4497-ND,14.95,14.95")
     findings = _unwaived(audit(rows, _firmware(tmp_path, "")))
     assert ("single-distributor", "U2") in findings
-    assert ("sku-format", "U2") not in findings  # DigiKey SKU shape is valid
 
 
 def test_secrets_files_are_ignored(tmp_path):

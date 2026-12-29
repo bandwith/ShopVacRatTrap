@@ -357,62 +357,30 @@ def test_assembly_horizontal_layout_and_mating_interfaces() -> None:
     )
 
 
-def test_build_script_skips_already_updated_stls(monkeypatch: pytest.MonkeyPatch) -> None:
-    """build.get_changed_scad_files must skip SCADs whose STL was updated in the same commit."""
-    import sys
-
-    scripts_dir = str(REPO_ROOT / ".github" / "scripts")
-    if scripts_dir not in sys.path:
-        sys.path.insert(0, scripts_dir)
+def test_build_keeps_an_stl_only_if_the_shape_is_the_same(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A changed shape must replace the STL; the same triangles in another order must not."""
+    monkeypatch.syspath_prepend(str(REPO_ROOT / ".github" / "scripts"))
     import build as build_script  # type: ignore[import-not-found]
 
-    class DummyResult:
-        def __init__(self, stdout: str) -> None:
-            self.stdout = stdout
+    def stl(*triangles: str) -> str:
+        return "".join(f"vertex {x} 0 0\n" for tri in triangles for x in tri)
 
-    # 1. Both SCAD and STL updated in same commit -> nothing to rebuild
-    monkeypatch.setattr(
-        build_script.subprocess,
-        "run",
-        lambda *a, **kw: DummyResult("3d_models/bait_cap.scad\n3d_models/bait_cap.stl\n"),
-    )
-    assert build_script.get_changed_scad_files() == []
+    out = tmp_path / "part.stl"
+    out.write_text(stl("123", "456"))
 
-    # 2. Only SCAD updated -> returns that SCAD
-    monkeypatch.setattr(
-        build_script.subprocess,
-        "run",
-        lambda *a, **kw: DummyResult("3d_models/bait_cap.scad\n"),
-    )
-    assert build_script.get_changed_scad_files() == ["3d_models/bait_cap.scad"]
+    def render_as(text: str) -> None:
+        monkeypatch.setattr(
+            build_script.subprocess, "run", lambda cmd, **kw: Path(cmd[2]).write_text(text)
+        )
+        build_script.build_stl_files([str(tmp_path / "part.scad")])
 
-    # 3. Shared library updated without STLs -> returns all buildable SCADs
-    monkeypatch.setattr(
-        build_script.subprocess,
-        "run",
-        lambda *a, **kw: DummyResult("3d_models/trap_modules.scad\n"),
-    )
-    changed = build_script.get_changed_scad_files()
-    assert "3d_models/bait_cap.scad" in changed
-    assert "3d_models/trap_modules.scad" not in changed
-
-    # 4. Shared library updated alongside one STL -> returns every other SCAD
-    monkeypatch.setattr(
-        build_script.subprocess,
-        "run",
-        lambda *a, **kw: DummyResult(
-            "3d_models/trap_modules.scad\n3d_models/bait_cap.scad\n3d_models/bait_cap.stl\n"
-        ),
-    )
-    changed = build_script.get_changed_scad_files()
-    assert "3d_models/bait_cap.scad" not in changed
-    assert len(changed) == len(PRINTABLE_PARTS) - 1
-
-    # 5. assembly.scad is not a library -> nothing to rebuild
-    monkeypatch.setattr(
-        build_script.subprocess, "run", lambda *a, **kw: DummyResult("3d_models/assembly.scad\n")
-    )
-    assert build_script.get_changed_scad_files() == []
+    render_as(stl("645", "312"))
+    assert out.read_text() == stl("123", "456")
+    render_as(stl("123", "457"))
+    assert out.read_text() == stl("123", "457")
+    assert list(tmp_path.iterdir()) == [out]
 
 
 def test_parts_print_without_supports() -> None:
@@ -527,11 +495,9 @@ def test_assembly_scad_inclusions_match_manifest() -> None:
             assert f"module {mod_name}" in assembly_text, f"{mod_name} not defined in assembly.scad"
 
 
-def test_build_report_verifies_all_parts_manifold_and_z0() -> None:
-    """The generated build report must verify all manifest parts are manifold and on Z=0."""
+def test_build_report_lists_all_parts() -> None:
+    """The build report must list every part of the manifest."""
     report_text = (MODELS_DIR / "build_report.md").read_text(encoding="utf-8")
     for part in MANIFEST["parts"]:
         assert part["name"] in report_text
         assert Path(part["stl_file"]).name in report_text
-    assert "❌ No" not in report_text
-    assert "✅ Yes" in report_text

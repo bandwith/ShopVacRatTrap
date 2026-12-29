@@ -60,6 +60,6 @@ python .github/scripts/build.py --build
 uv run pytest tests/test_3d_models.py
 ```
 
-The tests check that each part is one closed solid, stands on the print bed, needs no supports and meets its neighbors. Results per part are in [`build_report.md`](build_report.md).
+The tests check that each part is one closed solid, stands on the print bed, needs no supports and meets its neighbors.
 
 `.kiro/settings/mcp.json` sets up an optional [OpenSCAD server](https://github.com/robertcoop/openscad-mcp) that lets an AI assistant render and measure the models.
