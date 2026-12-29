@@ -54,7 +54,6 @@ bait_port_neck_height = 15;         // How far neck extends beyond tube_od/2 (mm
 bait_cap_od = 46;                   // Cap outer diameter (mm)
 bait_cap_height = 10;               // Total cap height (mm)
 bayonet_tab_count = 3;              // Number of locking tabs
-bayonet_tab_width = 8;              // Nominal tab width (mm)
 bayonet_entry_angle = 26;           // Angular width of vertical entry slot (deg)
 bayonet_tab_angle = 20;             // Angular width of locking tab on cap (deg)
 bayonet_tab_height = 2;             // Axial thickness of locking tab (mm)

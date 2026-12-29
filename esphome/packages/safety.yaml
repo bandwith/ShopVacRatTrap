@@ -23,11 +23,7 @@ switch:
     # Save now, or a power cut within ESPHome's 60s write interval re-arms the trap.
     # The fault text and count reach the save queue up to 1s later, hence the second save.
     on_turn_off:
-      - switch.turn_off: vacuum_relay
-      - script.stop: activate_trap_sequence
-      - binary_sensor.template.publish:
-          id: trap_triggered
-          state: false
+      - script.execute: stop_vacuum
       - lambda: global_preferences->sync();
       - delay: 2s
       - lambda: global_preferences->sync();
@@ -68,7 +64,7 @@ binary_sensor:
 
   # The checks above are blind without the meter. It only counts if it ever worked,
   # because it is missing while a new controller runs on USB power. A restart brings
-  # back a unit that is only set up at start.
+  # back a unit that did not answer at start.
   - platform: template
     name: Sensor Problem
     id: sensor_problem
@@ -86,12 +82,20 @@ binary_sensor:
       - delay: 1h
       - if:
           condition:
-            - binary_sensor.is_on: sensor_problem
+            - binary_sensor.is_on: units_silent # a restart cannot repair the meter
             - switch.is_off: vacuum_relay
           then:
             - lambda: App.safe_reboot();
 
 script:
+  - id: stop_vacuum
+    then:
+      - switch.turn_off: vacuum_relay
+      - script.stop: activate_trap_sequence
+      - binary_sensor.template.publish:
+          id: trap_triggered
+          state: false
+
   - id: safety_disarm
     then:
       - logger.log: Trap stopped and disarmed

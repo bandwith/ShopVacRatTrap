@@ -15,6 +15,9 @@ api:
 ota:
   - platform: esphome
     encryption: {} # uses the API key, so uploads need it
+    # Timers and the button stand still during an upload
+    on_begin:
+      - script.execute: stop_vacuum
 
 wifi:
   id: wifi_component

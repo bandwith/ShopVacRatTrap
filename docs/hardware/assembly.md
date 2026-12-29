@@ -40,7 +40,7 @@ To take the socket out, unplug everything, push the latch toward the tube and sl
 
 ## 4. Vacuum
 
-Push the hose onto the step of the adapter that fits. Leave the vacuum unplugged until the [Testing Guide](../software/testing.md) tells you to connect it.
+Push the hose onto the step of the adapter that fits: 3 or 2.5 inches inside. A rat gets stuck in a smaller hose, so do not reduce it further. Leave the vacuum unplugged until the [Testing Guide](../software/testing.md) tells you to connect it.
 
 ## 5. Bait
 

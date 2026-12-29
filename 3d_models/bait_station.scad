@@ -12,7 +12,6 @@ cradle_width = 70;                  // Cradle base width (clears 45-deg flange b
 cap_od = bait_cap_od;               // 46mm
 port_id = bait_port_id;             // 36mm
 port_od = bait_port_od;             // 40mm
-port_neck_height = bait_port_neck_height; // 15mm
 cap_height = bait_cap_height;       // 18mm
 
 // ========== MODULES ==========

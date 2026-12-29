@@ -16,7 +16,6 @@ rear_cradle_width = 70;             // Rear base width (matches trap_body_front 
 ramp_floor_thickness = 4;           // Floor panel thickness at entrance (mm)
 side_wall_thickness = 4;            // Side wall thickness at entrance (mm)
 side_wall_height_front = 40;        // Side wall vertical height at entrance before arch (mm)
-archway_radius = tube_od / 2;       // Radius of circular archway at rear (50.8mm)
 
 // ========== MODULES ==========
 

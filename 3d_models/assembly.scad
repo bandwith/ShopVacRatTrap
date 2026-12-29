@@ -21,7 +21,6 @@ with_camera = false;                // true = bait_station_camera instead of bai
 
 // Shared dimensions matching trap_modules.scad
 _tube_od = 101.6;
-_tube_id = 95.2;
 _flange_od = 130;
 _flange_thickness = 5;
 _lip_length = 10;

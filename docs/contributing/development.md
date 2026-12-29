@@ -11,7 +11,7 @@ uv sync --group firmware --group docs
 uv run prek install
 ```
 
-Leave out `--group firmware` if you do not build the firmware: it is a large download. `source ./start-dev.sh` does the install, except the docs tools, and activates the environment.
+Leave out `--group firmware` if you do not build the firmware: it is a large download.
 
 ## Where things are
 

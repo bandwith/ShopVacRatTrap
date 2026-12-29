@@ -455,6 +455,14 @@ def test_socket_latch_clears_the_power_inlet() -> None:
     assert hook and 1.0 <= float(hook.group(1)) < 2.8
 
 
+def test_adapter_lets_a_rat_and_the_hose_through() -> None:
+    """The bore must stay wide, and nothing may be in the way of a hose on the steps."""
+    points = {v for tri in _parse_stl(MODELS_DIR / "vacuum_adapter_universal.stl") for v in tri}
+    assert min(math.hypot(x, y) for x, y, _ in points) > 28
+    around_hose = [math.hypot(x, y) for x, y, z in points if z > 80.1]
+    assert not [r for r in around_hose if 38.1 < r < 50]
+
+
 def test_parts_manifest_schema_and_completeness() -> None:
     """The parts manifest must declare all printable parts with valid files and metadata."""
     assert len(MANIFEST["parts"]) == 7

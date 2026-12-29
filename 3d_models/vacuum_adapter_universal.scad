@@ -16,26 +16,19 @@ adapter_wall = 3;                   // Adapter body wall thickness (mm)
 // Hose inner diameters (stepped sizes, largest to smallest)
 hose_id_1 = 76.2;                   // 3.0" hose
 hose_id_2 = 63.5;                   // 2.5" hose
-hose_id_3 = 47.6;                   // 1.875" hose
-hose_id_4 = 31.75;                  // 1.25" hose
 
 // External grip diameters (fit inside each hose with clearance)
 grip_od_1 = hose_id_1 - 2*print_tolerance;  // 75.6mm
 grip_od_2 = hose_id_2 - 2*print_tolerance;  // 62.9mm
-grip_od_3 = hose_id_3 - 2*print_tolerance;  // 47.0mm
-grip_od_4 = hose_id_4 - 2*print_tolerance;  // 31.15mm
 
 // Internal bore diameters (grip OD minus wall on each side)
 bore_id_1 = grip_od_1 - 2*adapter_wall;     // 69.6mm
 bore_id_2 = grip_od_2 - 2*adapter_wall;     // 56.9mm
-bore_id_3 = grip_od_3 - 2*adapter_wall;     // 41.0mm
-bore_id_4 = grip_od_4 - 2*adapter_wall;     // 25.15mm
 
 step_length = 25;                   // Axial pitch of each step section (mm)
 step_taper = 9;                     // Conical transition length between steps (<=42 deg)
-num_steps = 4;
+num_steps = 2;                      // A rat does not fit through smaller hoses
 taper_length = 14;                  // Main conical transition from tube_od to grip_od_1
-adapter_body_length = step_length * num_steps; // 100mm total
 
 // Atom Socket cradle on the -X side. The socket slides in along -Z, outlets facing
 // outward (-Y_world) and power inlet up (+Z), until the latch clicks over its end.
@@ -89,12 +82,12 @@ module socket_latch() {
 
 module vacuum_adapter_universal() {
     joint_height = lip_length + flange_thickness; // 15mm
-    collar_height = 5;                            // 5mm transition collar above joint
-    steps_start_z = joint_height + collar_height + taper_length; // 34mm
+    collar_height = bracket_length_z - joint_height - taper_length; // Hose steps start above the bracket
+    steps_start_z = joint_height + collar_height + taper_length; // 80mm
 
-    step_ods = [grip_od_1, grip_od_2, grip_od_3, grip_od_4];
-    bore_ids = [bore_id_1, bore_id_2, bore_id_3, bore_id_4];
-    hose_ids = [hose_id_1, hose_id_2, hose_id_3, hose_id_4];
+    step_ods = [grip_od_1, grip_od_2];
+    bore_ids = [bore_id_1, bore_id_2];
+    hose_ids = [hose_id_1, hose_id_2];
 
     socket_id = tube_od + 2*lip_clearance;
     inner_taper_h = (socket_id - tube_id) / 2;
@@ -116,7 +109,7 @@ module vacuum_adapter_universal() {
                 // Step 1: full cylindrical length
                 cylinder(d=grip_od_1, h=step_length);
 
-                // Steps 2..4: conical shoulder transition followed by straight grip cylinder
+                // Step 2: conical shoulder transition followed by straight grip cylinder
                 for (i = [1 : num_steps - 1]) {
                     z_step = i * step_length;
                     translate([0, 0, z_step]) {
@@ -185,7 +178,7 @@ module vacuum_adapter_universal() {
             translate([0, 0, -0.05])
                 cylinder(d=bore_id_1, h=step_length + 0.1);
 
-            // Steps 2..4 conical bore transitions + straight bores
+            // Step 2 conical bore transitions + straight bores
             for (i = [1 : num_steps - 1]) {
                 z_step = i * step_length;
                 translate([0, 0, z_step - 0.05])

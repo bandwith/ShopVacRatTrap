@@ -4,8 +4,6 @@ name: ESPHome Compile Test
 on:
   push:
     branches: [main]
-    tags:
-      - v*
     paths:
       - esphome/**
       - uv.lock
