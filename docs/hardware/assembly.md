@@ -58,3 +58,28 @@ Switch off and unplug the trap first.
 - **Monthly:** wipe the ToF and TMOS PIR windows with a soft cloth, clear debris and check that all plugs are firmly in.
 - **Every three months:** test the cord switch and look for chewing, cracks and loose joint clips.
 - **Yearly:** check the socket, cord and plugs for damage or heat marks. Replace them if in doubt.
+
+### Clean the trap
+
+Wear gloves and a mask. Wet droppings with disinfectant before you wipe them up, and never sweep them dry.
+
+- **Bait port:** twist off the cap. The joints stay closed.
+- **Ramp, bait station and hose adapter:** take them off as below and wash them in lukewarm water. Hot water can warp PETG.
+- **Front body:** wipe it with a damp cloth. Take off the sensors, hub and display before you wash it. Never spray into the tube: the two sensor windows are open holes.
+- **Cutouts for the joint clips:** use an old toothbrush.
+
+Let everything dry before you put the electronics back. Printed plastic is hard to disinfect fully, because dirt settles between the layers. If a section keeps smelling, print a new one. A spare `bait_station` lets you swap it and wash the other one later.
+
+### Take off or replace a section
+
+| Section | Joint clips | Also |
+|---------|-------------|------|
+| `trap_ramp_entrance` | 3 | Nothing, no cable runs through it |
+| `trap_body_front` | 6 | Free the cable, then unclip the sensors, hub and display |
+| `bait_station` | 6 | Free the cable |
+| `vacuum_adapter_universal` | 3 | Pull off the hose, take out the [socket](#3-socket) and free the cable |
+
+1. Switch off and unplug the trap.
+2. To free the cable, unplug it from the Atom Lite and pull it back out of the channel.
+3. Pull out the joint clips by their ears and pull the sections straight apart, about 1 cm.
+4. Put it back together as in [Tube](#2-tube), then run the [tests](../software/testing.md) again if you moved a sensor.
