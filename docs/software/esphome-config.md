@@ -5,10 +5,9 @@
 | File | Contents |
 |------|----------|
 | `esphome/rat-trap.yaml` | Entry point: name and packages |
-| `esphome/rat-trap-screen.yaml` | The same for the [optional screen](../hardware/screen.md) |
+| `esphome/rat-trap-atoms3-lite.yaml` | The same for the AtomS3 Lite, only its pins differ |
 | `esphome/rat-trap-camera.yaml` | Firmware of the [optional camera](../hardware/camera.md) |
 | `packages/atom-lite.yaml` | Atom Lite: board, pins, status light |
-| `packages/atoms3r.yaml` | AtomS3R: board, pins, screen |
 | `packages/common.yaml` | WiFi, API, updates, web page |
 | `packages/sensors.yaml` | Everything that is wired: sensors, power meter, relay, button |
 | `packages/safety.yaml` | Arming, and checks for overload, a stuck relay and dead sensors |

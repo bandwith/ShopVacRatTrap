@@ -20,15 +20,15 @@ These are not in the CSV or the total.
 
 | Qty | Item |
 |-----|------|
-| 16 | M4×16 bolts |
-| 16 | M4 washers |
-| 16 | M4 wing nuts |
-| 1 each | Printed parts, in PETG or ASA: `trap_ramp_entrance`, `trap_body_front`, `bait_station`, `bait_cap`, `trap_body_rear`, `vacuum_adapter_universal` |
+| 12 | M4×16 bolts |
+| 12 | M4 washers |
+| 12 | M4 wing nuts |
+| 1 each | Printed parts, in PETG or ASA: `trap_ramp_entrance`, `trap_body_front`, `bait_station`, `bait_cap`, `vacuum_adapter_universal` |
 | 1 | Shop vacuum: 120V, 8A or less, 2.5 inch hose or larger (see [which vacuum you can use](../getting-started/safety.md#vacuum)) |
 | 1 | USB-C data cable, to load the firmware |
 | 1 | Lamp with an ordinary plug, for the first tests |
 | - | Bait, such as peanut butter |
 
-For pictures of what enters the tube, add the [optional camera](camera.md), $18.90. For a display on the trap, add the [optional screen](screen.md), $16.50.
+For pictures of what enters the tube, add the [optional camera](camera.md), $26.58 with the controller that powers it.
 
 Prices are from December 2026. Links are in [Component Sourcing](sourcing.md).

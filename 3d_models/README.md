@@ -15,7 +15,6 @@ Print one of each.
 | `trap_body_front` | Front body with clips for the sensors and hub |
 | `bait_station` | Section with the bait port |
 | `bait_cap` | Twist-on cap for the bait port |
-| `trap_body_rear` | Rear body |
 | `vacuum_adapter_universal` | Hose adapter with the cradle for the Atom Socket |
 | `bait_station_camera` | Only for the [optional camera](../docs/hardware/camera.md), instead of `bait_station` |
 

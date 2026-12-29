@@ -280,14 +280,13 @@ def _transformed_bbox(
 
 
 def test_assembly_horizontal_layout_and_mating_interfaces() -> None:
-    """All 6 printable STL files must assemble into the horizontal rat trap on Z=0."""
+    """All 5 printable STL files must assemble into the horizontal rat trap on Z=0."""
     asm_scad = (MODELS_DIR / "assembly.scad").read_text(encoding="utf-8")
     for mod_name in (
         "placed_ramp_entrance",
         "placed_body_front",
         "placed_bait_station",
         "placed_bait_cap",
-        "placed_body_rear",
         "placed_vacuum_adapter",
     ):
         assert f"module {mod_name}(" in asm_scad, f"Missing {mod_name} in assembly.scad"
@@ -297,7 +296,7 @@ def test_assembly_horizontal_layout_and_mating_interfaces() -> None:
     flange_od_match = re.search(r"flange_od\s*=\s*(\d+(?:\.\d+)?)\s*;", trap_mods)
     assert flange_od_match and float(flange_od_match.group(1)) == 130.0
 
-    # Transform all 6 printable STL files directly from their build-plate orientation (z>=0)
+    # Transform all 5 printable STL files directly from their build-plate orientation (z>=0)
     # into the assembly coordinate frame and verify flush mating & Z=0 ground contact.
     def tube_place(x_off: float):
         return lambda p: _transform_point(p, rx_deg=90, rz_deg=90, tx=x_off, tz=65.0)
@@ -305,8 +304,7 @@ def test_assembly_horizontal_layout_and_mating_interfaces() -> None:
     ramp_min, ramp_max = _transformed_bbox("trap_ramp_entrance", tube_place(0.0))
     front_min, front_max = _transformed_bbox("trap_body_front", tube_place(155.0))
     bait_min, bait_max = _transformed_bbox("bait_station", tube_place(300.0))
-    rear_min, rear_max = _transformed_bbox("trap_body_rear", tube_place(400.0))
-    adap_min, adap_max = _transformed_bbox("vacuum_adapter_universal", tube_place(545.0))
+    adap_min, adap_max = _transformed_bbox("vacuum_adapter_universal", tube_place(400.0))
 
     cap_min, cap_max = _transformed_bbox(
         "bait_cap",
@@ -319,22 +317,20 @@ def test_assembly_horizontal_layout_and_mating_interfaces() -> None:
         ),
     )
 
-    # 1. All 5 tube sections rest flat on the Z=0 ground plane
+    # 1. All 4 tube sections rest flat on the Z=0 ground plane
     for name, bmin in (
         ("trap_ramp_entrance", ramp_min),
         ("trap_body_front", front_min),
         ("bait_station", bait_min),
-        ("trap_body_rear", rear_min),
         ("vacuum_adapter_universal", adap_min),
     ):
         assert abs(bmin[2]) < 1e-2, f"{name} in assembly does not rest on Z=0 (z_min={bmin[2]})"
 
     # 2. Each tube section's male lip (9.5mm = lip_length - 0.5mm clearance) seats inside
-    #    the next section's 10mm female socket while flanges clamp flush at 155/300/400/545mm.
+    #    the next section's 10mm female socket while flanges clamp flush at 155/300/400mm.
     assert abs(ramp_max[0] - (155.0 + 9.5)) < 0.2 and abs(front_min[0] - 155.0) < 0.2
     assert abs(front_max[0] - (300.0 + 9.5)) < 0.2 and abs(bait_min[0] - 300.0) < 0.2
-    assert abs(bait_max[0] - (400.0 + 9.5)) < 0.2 and abs(rear_min[0] - 400.0) < 0.2
-    assert abs(rear_max[0] - (545.0 + 9.5)) < 0.2 and abs(adap_min[0] - 545.0) < 0.2
+    assert abs(bait_max[0] - (400.0 + 9.5)) < 0.2 and abs(adap_min[0] - 400.0) < 0.2
 
     # 3. The Atom Socket cradle reaches outward from the bracket plate at Y = -65mm
     assert abs(adap_min[1] - (-100.4)) < 0.2
@@ -465,7 +461,7 @@ def test_adapter_lets_a_rat_and_the_hose_through() -> None:
 
 def test_parts_manifest_schema_and_completeness() -> None:
     """The parts manifest must declare all printable parts with valid files and metadata."""
-    assert len(MANIFEST["parts"]) == 7
+    assert len(MANIFEST["parts"]) == 6
     names = set()
     for part in MANIFEST["parts"]:
         name = part["name"]

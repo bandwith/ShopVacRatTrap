@@ -1,7 +1,7 @@
 // ShopVac Rat Trap - Trap Body Front Half
 // Front half of the main trap body (125mm tube section).
 // Connects to ramp entrance via flange_joint_female at z=0 end,
-// and to bait_station / trap_body_rear via flange_joint_male at top (+Z) end.
+// and to bait_station via flange_joint_male at top (+Z) end.
 // The two M5Stack sensors and their hub clip in at +X and -X, no tools needed.
 // Includes full-length flat cradle base (-Y) and top cable conduit (+Y).
 

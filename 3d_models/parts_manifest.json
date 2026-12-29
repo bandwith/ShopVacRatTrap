@@ -44,14 +44,6 @@
       "assembly_module": "placed_body_front"
     },
     {
-      "name": "trap_body_rear",
-      "scad_file": "3d_models/trap_body_rear.scad",
-      "stl_file": "3d_models/trap_body_rear.stl",
-      "quantity": 1,
-      "description": "Rear body tube section with vacuum chamber transition",
-      "assembly_module": "placed_body_rear"
-    },
-    {
       "name": "trap_ramp_entrance",
       "scad_file": "3d_models/trap_ramp_entrance.scad",
       "stl_file": "3d_models/trap_ramp_entrance.stl",

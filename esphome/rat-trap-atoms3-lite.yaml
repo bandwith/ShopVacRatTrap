@@ -1,0 +1,19 @@
+---
+# The same trap with an AtomS3 Lite instead of the Atom Lite. Only needed for the
+# camera: this controller can pass the socket's 5V on through its USB-C socket.
+packages:
+  trap: !include rat-trap.yaml
+
+substitutions:
+  # Same places on the socket's connector as the Atom Lite's GPIO23 and GPIO22
+  relay_pin: GPIO7
+  meter_rx_pin: GPIO5
+  sda_pin: GPIO2
+  scl_pin: GPIO1
+  button_pin: GPIO41
+  led_pin: GPIO35
+  led_chipset: WS2812
+
+esp32:
+  board: m5stack-atoms3
+  flash_size: 8MB

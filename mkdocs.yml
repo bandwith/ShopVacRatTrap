@@ -130,7 +130,6 @@ nav:
       - Assembly Guide: hardware/assembly.md
       - Sensor Logic: hardware/sensor-logic.md
       - Camera (optional): hardware/camera.md
-      - Screen (optional): hardware/screen.md
   - Software:
       - software/index.md
       - Installation Guide: software/installation.md

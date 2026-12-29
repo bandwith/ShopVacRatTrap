@@ -8,7 +8,7 @@ A rodent walks into the tube toward the bait. When two sensors agree that it is 
 
 | Part | Job |
 |------|-----|
-| Printed tube | Entrance ramp, front body, bait station, rear body, vacuum adapter |
+| Printed tube | Entrance ramp, front body, bait station, vacuum adapter |
 | Atom Socket | Switched outlet for the vacuum. Its Atom Lite controller runs the firmware, and it also measures power |
 | ToF and TMOS PIR units | Distance and body heat sensors, snapped onto the front body |
 | Hub and one Grove cable | Join the sensors to the controller, through the channel on top of the tube |
@@ -20,8 +20,8 @@ The socket slides into a cradle on the vacuum adapter, so the trap has one cord 
 
 - **Switch on the power cord**: cuts all power. This is the emergency stop.
 - **Button on the Atom Lite**: stops and disarms the trap. Press it again to arm.
-- **Light on the Atom Lite**: green = armed, red = vacuum running, blue = disarmed, yellow = fault. The [optional screen](../hardware/screen.md) shows the same and more.
-- **Web page or Home Assistant**: settings, history and a manual trigger.
+- **Light on the Atom Lite**: green = armed, red = vacuum running, blue = disarmed, yellow = fault.
+- **Web page or Home Assistant**: settings, history and a manual trigger. The [dashboard](../software/home-assistant.md#dashboard) on a phone or tablet is the trap's screen.
 
 See [Sensor Logic](../hardware/sensor-logic.md) for the detection rule and [Electrical Design](../hardware/electrical.md) for the limits.
 

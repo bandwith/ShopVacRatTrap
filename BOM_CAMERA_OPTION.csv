@@ -1,2 +1,3 @@
 Manufacturer,Manufacturer Part Number,Description,Quantity,Reference Designator,Distributor,Distributor Part Number,Unit Price,Extended Price
 DFRobot,DFR1154,ESP32-S3 AI Camera - WiFi camera with infrared lights,1,CAM1,DFRobot,DFR1154,18.90,18.90
+M5Stack,C124,AtomS3 Lite - controller that can power the camera,1,U5,DigiKey,C124,7.68,7.68

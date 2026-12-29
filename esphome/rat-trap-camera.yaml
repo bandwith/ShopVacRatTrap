@@ -1,5 +1,5 @@
 ---
-# Optional camera: DFRobot ESP32-S3 AI Camera (DFR1154), powered by the AtomS3R's USB-C socket.
+# Optional camera: DFRobot ESP32-S3 AI Camera (DFR1154), powered by the AtomS3 Lite's USB-C socket.
 # Pins are from DFRobot's wiki.
 esphome:
   name: rat-trap-camera

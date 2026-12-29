@@ -25,7 +25,7 @@ Plug the 100cm cable into the hub input and feed its other end into the opening 
 
 Join the sections in this order, pulling the cable through each channel as you go:
 
-`trap_ramp_entrance` → `trap_body_front` → `bait_station` → `trap_body_rear` → `vacuum_adapter_universal`
+`trap_ramp_entrance` → `trap_body_front` → `bait_station` → `vacuum_adapter_universal`
 
 At each joint, slide the lip into the socket until the flanges meet. Fit four M4×16 bolts and tighten the wing nuts by hand, in a cross pattern.
 

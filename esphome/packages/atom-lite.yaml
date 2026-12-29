@@ -9,6 +9,8 @@ substitutions:
   scl_pin: GPIO32
   button_pin: GPIO39
   button_pullup: "false" # GPIO39 has none; the board has a resistor
+  led_pin: GPIO27
+  led_chipset: SK6812
 
 esp32:
   board: m5stack-atom
@@ -19,8 +21,8 @@ light:
   - platform: esp32_rmt_led_strip
     id: status_led
     internal: true
-    pin: GPIO27
-    chipset: SK6812
+    pin: ${led_pin}
+    chipset: ${led_chipset}
     channel_colors: GRB
     num_leds: 1
     default_transition_length: 0s

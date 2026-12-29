@@ -13,7 +13,6 @@ PETG or ASA, 0.2mm layers, 40% infill, 4 walls, no supports. Print one each of:
 - `vacuum_adapter_universal.stl` and `trap_body_front.stl`: print these first, to check that the socket and sensors click in
 - `trap_ramp_entrance.stl`
 - `bait_station.stl` and `bait_cap.stl`
-- `trap_body_rear.stl`
 
 The files are in [`3d_models/`](https://github.com/bandwith/ShopVacRatTrap/tree/main/3d_models).
 

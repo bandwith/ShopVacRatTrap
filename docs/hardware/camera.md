@@ -1,6 +1,6 @@
 # Camera (optional)
 
-Takes a picture whenever something enters the tube and saves it in Home Assistant. The trap works the same without it. It gets its power from the trap, through the USB-C socket of the [AtomS3R with a screen](screen.md).
+Takes a picture whenever something enters the tube and saves it in Home Assistant. The trap works the same without it. It gets its power from the trap, through the USB-C socket of an AtomS3 Lite, which replaces the Atom Lite on the socket.
 
 !!! warning "Untested"
     The firmware compiles and the printed part passes the model checks, but nobody has printed it or taken a picture with it yet. DFRobot does not say how close the lens can focus. Take a test picture of something 5 cm away before you print the holder.
@@ -12,8 +12,12 @@ Takes a picture whenever something enters the tube and saves it in Home Assistan
 | Qty | Part | Number | Price |
 |-----|------|--------|-------|
 | 1 | [ESP32-S3 AI Camera](https://www.dfrobot.com/product-2899.html), with 160° lens and infrared lights | DFRobot DFR1154 | $18.90 |
+| 1 | [AtomS3 Lite](https://www.digikey.com/en/products/detail/m5stack-technology-co-ltd/C124/18070571), the controller that powers it | M5Stack C124 | $7.68 |
+| | **Total** | | **$26.58** |
 
-Also needed: the [AtomS3R](screen.md) on the socket, a USB-C to USB-C cable of 50cm or more, and the printed `bait_station_camera` **instead of** `bait_station`. It has the same length and takes the same cap and bolts.
+The Atom Lite from the socket kit is then a spare. The camera is also the reason for the other controller: without a camera, keep the Atom Lite.
+
+Also needed: a USB-C to USB-C cable of 50cm or more, and the printed `bait_station_camera` **instead of** `bait_station`. It has the same length and takes the same cap and bolts.
 
 The speaker and the loose wires from the box are not used.
 
@@ -21,18 +25,31 @@ The speaker and the loose wires from the box are not used.
 
 ```mermaid
 graph LR
-    Atom[AtomS3R on the socket] --> |USB-C cable| Cam[Camera with lights]
+    Atom[AtomS3 Lite on the socket] --> |USB-C cable| Cam[Camera with lights]
 ```
 
-!!! note "With the Atom Lite, use a phone charger"
-    A diode in the Atom Lite blocks power out of its USB-C socket. Plug the USB-C cable into a phone charger (5V, 1A or more) instead. Do the same if the trap restarts when the camera takes a picture: the supply is then [too weak for both](electrical.md#5v-budget). The cord switch does not turn off a camera on a charger.
+!!! note "Or use a phone charger"
+    To keep the Atom Lite, plug the USB-C cable into a phone charger (5V, 1A or more) instead: a diode in the Atom Lite blocks power out of its USB-C socket. Do the same if the trap restarts when the camera takes a picture: the supply is then [too weak for both](electrical.md#5v-budget). The cord switch does not turn off a camera on a charger.
 
 !!! danger "Never plug the camera into the trap's hub"
     The hub's cables carry 5V, but the camera's white socket is a 3.3V output. Use only its USB-C socket. The Grove port on the socket itself is connected to the relay: leave it empty too.
 
 ## Load the firmware
 
-It uses the same `secrets.yaml` as the trap. The first time, load it over USB, before assembly:
+Both use the same `secrets.yaml` as the trap. The first time, load them over USB, before assembly.
+
+**AtomS3 Lite:** follow the [Installation Guide](../software/installation.md), but use this file, also for later updates. If the computer does not find the controller, hold the small button on its side for 2 seconds and try again.
+
+```bash
+uv run --group firmware esphome run esphome/rat-trap-atoms3-lite.yaml
+```
+
+Then push it onto the socket's pins instead of the Atom Lite, and plug the 100cm cable into **its** Grove port. Wherever a guide says Atom Lite, use this one.
+
+!!! note "Changing a trap that already runs"
+    Switch the trap off at the cord first. The new controller starts with zero catches and the default settings. Delete the old **Rat Trap** device in Home Assistant before you add the new one, so that the entity names stay the same.
+
+**Camera:**
 
 1. Plug the camera into your computer with a USB-C data cable.
 2. Run `uv run --group firmware esphome run esphome/rat-trap-camera.yaml`.
@@ -104,7 +121,14 @@ To get the picture with the [capture alert](../software/home-assistant.md#captur
         if has_value('camera.rat_trap_camera') else dict(tag='rat_trap') }}
 ```
 
-To see it on the trap itself, add the [optional screen](screen.md).
+To see it on the [dashboard](../software/home-assistant.md#dashboard), add the integration **Local file** with the file path `/media/rat_trap/last.jpg`. The file must exist, so take a picture first. Change the entity ID of the new camera to `camera.trap_last_picture`. Then add this below the dashboard's other cards, with the same indentation:
+
+```yaml
+  - type: picture-entity
+    entity: camera.trap_last_picture
+    name: Last picture
+    show_state: false
+```
 
 The picture is taken about a second after something enters the tube. A rodent that sets the vacuum off sooner may already be gone. The pictures have odd colors or none, because the light is infrared. Rats and mice hardly see it.
 

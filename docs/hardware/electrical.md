@@ -28,7 +28,7 @@ M5Stack's schematic shows the low-voltage side separated from the mains by the s
 
 | Load | Highest current |
 |------|-----------------|
-| Atom Lite or AtomS3R, WiFi sending | about 0.3A |
+| Atom Lite or AtomS3 Lite, WiFi sending | about 0.3A |
 | Relay coil (56Ω) | 0.09A |
 | Sensors and hub | about 0.05A |
 | **Trap** | **about 0.45A** |
@@ -38,19 +38,17 @@ M5Stack's schematic shows the low-voltage side separated from the mains by the s
 
 The socket's supply module gives about **1A**, so it can also run the [camera](camera.md). The total only occurs if both WiFi radios send while the relay is on. If the supply is overloaded, the controller restarts and the relay turns off.
 
-M5Stack publishes no 5V rating. The 1A is from a shop listing of a module with nearly the same part number as in the socket's schematic. The WiFi figures are from the chips' datasheets (350 to 370mA at 3.3V), converted to 5V at an assumed 85% efficiency. Nothing was measured.
+M5Stack publishes no 5V rating. The 1A is from a shop listing of a module with nearly the same part number as in the socket's schematic. The WiFi figures are from the chips' datasheets (350 to 370mA at 3.3V), converted to 5V at an assumed 85% efficiency. Nothing was measured. A 1A fuse in the AtomS3 Lite, which resets itself, protects its USB-C socket.
 
 ## Pins
 
-| Atom Lite | [AtomS3R](screen.md) | Function |
+| Atom Lite | [AtomS3 Lite](camera.md) | Function |
 |-----------|---------|----------|
 | **GPIO23** | **GPIO7** | Vacuum relay (high = on). A resistor in the socket holds it off |
 | GPIO22 | GPIO5 | Power meter (HLW8032, 4800 baud) |
 | GPIO26 / 32 | GPIO2 / 1 | I2C SDA / SCL, on the Grove port |
 | GPIO39 | GPIO41 | Button |
-| GPIO27 | - | Status light |
-| - | GPIO14, 15, 21, 42, 48 | Screen |
-| - | GPIO45 / 0 | Inner I2C bus, for the screen's backlight |
+| GPIO27 | GPIO35 | Status light |
 
 Use the Grove port **on the controller**. The socket's own Grove port is directly below it, looks the same and is connected to the relay: leave it empty.
 

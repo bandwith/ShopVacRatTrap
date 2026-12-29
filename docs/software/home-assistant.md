@@ -225,7 +225,12 @@ The full schedule is in the [Assembly Guide](../hardware/assembly.md#maintenance
 
 ## Dashboard
 
-Add a **Manual** card to a dashboard and paste this. It only uses cards that come with Home Assistant.
+This is the trap's screen. Open it on a phone, or leave it open on an old tablet where you will see it. It says what the trap is doing and what you should do next.
+
+Add a **Manual** card to a dashboard and paste this. It only uses cards that come with Home Assistant. **Stop** disarms the trap and stops the vacuum. There is no button to arm it, because someone may have a hand in the tube: arm it at the trap.
+
+!!! warning "The dashboard is not an emergency stop"
+    It needs WiFi, and it can take a few minutes to notice that the trap is gone. Use the switch on the power cord.
 
 ```yaml
 type: vertical-stack
@@ -233,22 +238,63 @@ cards:
   - type: heading
     heading: Rat trap
     icon: mdi:rodent
+  - type: markdown
+    content: |
+      {% set armed = states('switch.rat_trap_system_armed') %}
+      {% set fault = states('sensor.rat_trap_last_fault') %}
+      {% set caught = states('number.rat_trap_capture_count') | int(0) %}
+      {% if armed not in ['on', 'off'] %}
+      ## ⚫ No contact
+
+      Check the power and WiFi. The trap may still be armed.
+      {% elif is_state('binary_sensor.rat_trap_relay_stuck', 'on') %}
+      ## 🟡 Relay stuck
+
+      Switch the trap off at the cord **now**.
+      {% elif is_state('binary_sensor.rat_trap_trap_triggered', 'on') %}
+      ## 🔴 Vacuum running
+
+      Keep your hands away.
+      {% elif is_state('binary_sensor.rat_trap_sensor_problem', 'on') %}
+      ## 🟡 Fault
+
+      {{ fault }}. Switch the trap off at the cord and check the plugs.
+      {% elif armed == 'off' and fault != 'none' %}
+      ## 🔵 Stopped by a fault
+
+      {{ fault }}. Switch the trap off at the cord and check the tube. Then arm it at the trap.
+      {% elif armed == 'off' %}
+      ## 🔵 Disarmed
+
+      Press the button on the trap to arm it.
+      {% elif caught > 0 %}
+      ## 🟢 Armed, {{ caught }} caught
+
+      Empty the canister, then set **Caught** to 0.
+      {% else %}
+      ## 🟢 Armed
+
+      Nothing to do.
+      {% endif %}
+  - type: button
+    name: Stop
+    icon: mdi:stop-circle
+    show_state: false
+    tap_action:
+      action: perform-action
+      perform_action: switch.turn_off
+      target:
+        entity_id: switch.rat_trap_system_armed
   - type: grid
     columns: 2
     square: false
     cards:
-      - type: tile
-        entity: switch.rat_trap_system_armed
-        name: Armed
       - type: tile
         entity: number.rat_trap_capture_count
         name: Caught
       - type: tile
         entity: binary_sensor.rat_trap_tube_occupied
         name: Tube
-      - type: tile
-        entity: sensor.rat_trap_last_fault
-        name: Last fault
   - type: history-graph
     hours_to_show: 24
     entities:

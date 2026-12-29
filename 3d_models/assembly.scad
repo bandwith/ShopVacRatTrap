@@ -12,7 +12,6 @@ use <trap_body_front.scad>
 use <bait_station.scad>
 use <bait_station_camera.scad>
 use <bait_cap.scad>
-use <trap_body_rear.scad>
 use <vacuum_adapter_universal.scad>
 
 // ========== ASSEMBLY PARAMETERS ==========
@@ -31,16 +30,15 @@ _ground_offset = _flange_od / 2;                 // 65mm from tube axis to groun
 _ramp_length = 150;
 _ramp_advance = _ramp_length + _flange_thickness;                 // 155mm (Joint 1)
 _body_length = 125;
-_body_advance = _joint_height + _body_length + _flange_thickness; // 145mm (Joints 2 & 4)
+_body_advance = _joint_height + _body_length + _flange_thickness; // 145mm (Joint 2)
 _bait_length = 80;
 _bait_advance = _joint_height + _bait_length + _flange_thickness; // 100mm (Joint 3)
 
-// Axial positions of the 5 inline tube sections along +X
+// Axial positions of the 4 inline tube sections along +X
 _x_ramp = 0;
 _x_front = _ramp_advance;                               // 155mm
 _x_bait = _x_front + _body_advance;                     // 300mm
-_x_rear = _x_bait + _bait_advance;                      // 400mm
-_x_adapter = _x_rear + _body_advance;                   // 545mm
+_x_adapter = _x_bait + _bait_advance;                   // 400mm
 
 // Bait port parameters matching bait_station.scad & trap_modules.scad
 _bait_port_z = 55;                                      // Along the bait station
@@ -74,7 +72,7 @@ module camera_placeholder() {
 }
 
 // ========== PART PLACEMENT MODULES (in assembly frame) ==========
-// All 5 tube sections use the exact same rigid rotation rotate([90, 0, 90]) from their
+// All 4 tube sections use the exact same rigid rotation rotate([90, 0, 90]) from their
 // upright build-plate orientation (z >= 0) into the horizontal +X trap axis (Z >= 0).
 
 module placed_ramp_entrance(e=0) {
@@ -113,14 +111,8 @@ module placed_bait_cap(e=0) {
                 bait_cap();
 }
 
-module placed_body_rear(e=0) {
-    translate([_x_rear + 2 * e, 0, _ground_offset])
-        rotate([90, 0, 90])
-            trap_body_rear();
-}
-
 module placed_vacuum_adapter(e=0) {
-    translate([_x_adapter + 3 * e, 0, _ground_offset])
+    translate([_x_adapter + 2 * e, 0, _ground_offset])
         rotate([90, 0, 90])
             vacuum_adapter_universal();
 }
@@ -134,11 +126,11 @@ module full_assembly() {
     color("tan", 0.85)
         placed_ramp_entrance(e);
 
-    // 2. Trap Body Front Half
+    // 2. Trap Body
     color("mediumseagreen", 0.75)
         placed_body_front(e);
 
-    // 3. Modular Bait Station (in-line between front and rear body halves)
+    // 3. Modular Bait Station (between body and vacuum adapter)
     color("darkorange", 0.8)
         if (with_camera) placed_bait_station_camera(e);
         else placed_bait_station(e);
@@ -147,17 +139,13 @@ module full_assembly() {
     color("goldenrod", 0.9)
         placed_bait_cap(e);
 
-    // 5. Trap Body Rear Half
-    color("seagreen", 0.75)
-        placed_body_rear(e);
-
-    // 6. Universal Vacuum Adapter
+    // 5. Universal Vacuum Adapter
     color("slategray", 0.85)
         placed_vacuum_adapter(e);
 
     // Bought parts
     if (show_components) {
-        translate([_x_adapter + 3 * e, 0, _ground_offset])
+        translate([_x_adapter + 2 * e, 0, _ground_offset])
             rotate([90, 0, 90])
                 translate([-_ground_offset, -30, _flange_thickness])
                     atom_socket_placeholder();
