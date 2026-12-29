@@ -36,6 +36,13 @@
       "assembly_module": "placed_bait_station_camera"
     },
     {
+      "name": "fit_test",
+      "scad_file": "3d_models/fit_test.scad",
+      "stl_file": "3d_models/fit_test.stl",
+      "quantity": 2,
+      "description": "Small test piece for the joint and sensor clips; not part of the trap"
+    },
+    {
       "name": "joint_clip",
       "scad_file": "3d_models/joint_clip.scad",
       "stl_file": "3d_models/joint_clip.stl",

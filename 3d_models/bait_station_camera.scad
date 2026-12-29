@@ -25,7 +25,6 @@ arm_root_x = 50;                    // The clips bend from here
 
 // One block for the board and, outside a thin gap, the roots of both clips
 module board_pad() {
-    socket_id = tube_od + 2*lip_clearance;
     arm_y = board_size/2 + print_tolerance;
     x = tube_id/2 - 4;
     h = board_low_z + board_size + 2;           // Ends just above the clips, so the plug has room
@@ -39,10 +38,7 @@ module board_pad() {
         // Keep the bore and the female socket clear
         translate([0, 0, -1])
             cylinder(d=tube_id, h=h + 2);
-        translate([0, 0, -1])
-            cylinder(d=socket_id, h=lip_length + 1.01);
-        translate([0, 0, lip_length])
-            cylinder(d1=socket_id, d2=tube_id, h=(socket_id - tube_id)/2 + 0.01);
+        female_pocket();
     }
 }
 

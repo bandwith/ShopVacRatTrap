@@ -5,7 +5,7 @@
 Load the [firmware](../software/installation.md) before you start, while the Atom Lite is still off the socket. Leave the power cord unplugged until the end.
 
 !!! note
-    These parts have not been test-printed yet. Print three `joint_clip`, the vacuum adapter and the bait station first and try one joint and the socket fit. `cradle_clearance` in `vacuum_adapter_universal.scad` adjusts the socket fit; `unit_clip_wall` and `unit_clip_reach` in `trap_modules.scad` adjust the sensor clips.
+    These parts have not been test-printed yet. Print the small [fit test](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#fit-test) first, then the vacuum adapter to try the socket. `cradle_clearance` in `vacuum_adapter_universal.scad` adjusts the socket fit; `unit_clip_wall` and `unit_clip_reach` in `trap_modules.scad` adjust the sensor clips.
 
 ## 1. Sensors and display
 

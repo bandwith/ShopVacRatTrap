@@ -16,7 +16,8 @@ tube_id = tube_od - 2*wall_thickness; // 95.2mm inner diameter
 // ============================================================
 // PRINT PARAMETERS
 // ============================================================
-print_tolerance = 0.3;              // FDM clearance for mating parts (mm)
+print_tolerance = 0.4;              // Clearance for mating parts (mm), loose enough for a badly calibrated printer
+first_layer_relief = 0.6;           // Bevel where a squashed first layer would narrow a fit (mm)
 
 // ============================================================
 // CABLE CHANNEL PARAMETERS
@@ -35,7 +36,9 @@ cable_channel_y = tube_od/2 + 1.5 + cable_channel_height/2; // 55.8mm bore centr
 flange_od = 130;                    // Outer diameter of flange ring (mm)
 flange_thickness = 5;               // Thickness of each flange plate (mm)
 lip_length = 10;                    // Length of male lip / female socket depth (mm)
-lip_clearance = print_tolerance;    // Radial clearance on lip (0.3mm)
+lip_clearance = print_tolerance;    // Radial clearance on the lip and, again, on its socket
+socket_id = tube_od + 2*lip_clearance;  // Bore of the female socket (mm)
+inner_taper_h = (socket_id - tube_id) / 2; // 45-deg step from the socket to the bore (mm)
 joint_clip_angles = [45, 165, 315]; // Around the tube axis (deg)
 joint_clip_width = 12;              // (mm)
 joint_clip_arm = 4;                 // Thickness of the stiff arm on the male side (mm)
@@ -47,6 +50,7 @@ joint_tongue_s = 0.1;               // Gap between the tongue and the mating fac
 joint_hook = 0.9;                   // Height of the tongue's hook (mm)
 joint_ledge_r = 61;                 // The hook sits inward of this ledge (mm)
 joint_ledge_depth = 1.9;            // Depth of the female recess at the ledge (mm)
+joint_sag = 0.4;                    // Room for sagging bridges (mm)
 joint_flex_depth = 1.1;             // Male recess: room for the tongue to bend (mm)
 
 // Ground reference distance from tube centerline (matches flange outer radius)
@@ -110,8 +114,7 @@ module cable_channel_bore(h) {
 // ---------- JOINT CLIP CUTS ----------
 // Shared by both flanges: x = distance from the tube axis, z = 0 at the mating face,
 // male section below it and female section above it.
-module joint_clip_cut(from_r, to_r, z0, z1) {
-    w = joint_clip_width + 2*print_tolerance;
+module joint_clip_cut(from_r, to_r, z0, z1, w=joint_clip_width + 2*print_tolerance) {
     translate([from_r, -w/2, z0])
         cube([to_r - from_r, w, z1 - z0]);
 }
@@ -121,6 +124,8 @@ module joint_clip_cuts_male() {
         rotate([0, 0, a]) {
             joint_clip_cut(joint_cut_r, flange_od, -flange_thickness - joint_clip_arm - 0.5, -flange_thickness);
             joint_clip_cut(joint_cut_r, flange_od, -joint_flex_depth, 1);
+            // The ceiling is printed as a bridge: let its middle sag without touching the arm
+            joint_clip_cut(joint_cut_r, flange_od, -flange_thickness - 1, -flange_thickness + joint_sag, 8);
         }
 }
 
@@ -128,8 +133,19 @@ module joint_clip_cuts_female() {
     for (a = joint_clip_angles)
         rotate([0, 0, a]) {
             joint_clip_cut(joint_cut_r, flange_od, -1, joint_ledge_depth);
-            joint_clip_cut(joint_cut_r, joint_ledge_r, -1, joint_ledge_depth + joint_hook + 0.1);
+            joint_clip_cut(joint_cut_r, joint_ledge_r, -1, joint_ledge_depth + joint_hook + joint_sag);
         }
+}
+
+// ---------- FEMALE SOCKET POCKET ----------
+// To subtract. Receives the male lip, then narrows to the bore at 45 degrees.
+module female_pocket() {
+    translate([0, 0, -1])
+        cylinder(d=socket_id, h=lip_length + 1.01);
+    translate([0, 0, lip_length])
+        cylinder(d1=socket_id, d2=tube_id, h=inner_taper_h + 0.01);
+    translate([0, 0, -0.01])
+        cylinder(d1=socket_id + 2*first_layer_relief, d2=socket_id, h=first_layer_relief);
 }
 
 // ---------- FLANGE JOINT MALE ----------
@@ -140,7 +156,7 @@ module joint_clip_cuts_female() {
 //   - Flange plate from z=0..flange_thickness (mating face at z=flange_thickness).
 //   - Male insertion lip from z=flange_thickness..flange_thickness + lip_length - 0.5.
 module flange_joint_male(include_cable_conduit=true) {
-    lip_od = tube_od - 2*lip_clearance;      // 101.0mm (fits inside 102.2mm female socket)
+    lip_od = tube_od - 2*lip_clearance;      // 100.8mm (fits inside the 102.4mm female socket)
     effective_lip_h = lip_length - 0.5;      // 9.5mm (0.5mm axial clearance so flanges clamp)
     chamfer_h = (flange_od - tube_od) / 2;   // 14.2mm 45-deg support taper below flange
 
@@ -185,10 +201,8 @@ module flange_joint_male(include_cable_conduit=true) {
 //   - Internal receiving pocket (d=socket_id) from z=0..lip_length (10mm),
 //     with a 45-deg internal transition to tube_id from z=10..13.5mm.
 module flange_joint_female(include_cable_conduit=true) {
-    socket_id = tube_od + 2*lip_clearance;   // 102.2mm (0.6mm radial clearance around 101.0mm lip)
     socket_od = socket_id + 2*wall_thickness; // 108.6mm outer socket wall
     joint_height = lip_length + flange_thickness; // 15mm total height
-    inner_taper_h = (socket_id - tube_id) / 2;    // 3.5mm 45-deg inner transition
     outer_taper_h = (socket_od - tube_od) / 2;    // 3.5mm 45-deg outer transition
 
     difference() {
@@ -210,12 +224,7 @@ module flange_joint_female(include_cable_conduit=true) {
         }
 
         // Receiving pocket for male lip (z = 0..lip_length)
-        translate([0, 0, -1])
-            cylinder(d=socket_id, h=lip_length + 1.01);
-
-        // 45-degree self-supporting internal taper from socket_id to tube_id
-        translate([0, 0, lip_length])
-            cylinder(d1=socket_id, d2=tube_id, h=inner_taper_h + 0.01);
+        female_pocket();
 
         // Main airflow bore through entire joint
         translate([0, 0, -1])
@@ -238,18 +247,13 @@ module flange_joint_female(include_cable_conduit=true) {
 module tube_cradle_base(body_length, cradle_width=70) {
     body_z_offset = lip_length + flange_thickness;
     total_z = body_z_offset + body_length + flange_thickness;
-    socket_id = tube_od + 2*lip_clearance;
-    inner_taper_h = (socket_id - tube_id) / 2;
 
     difference() {
         translate([-cradle_width/2, -cradle_ground_offset, 0])
             cube([cradle_width, cradle_ground_offset - tube_id/2 + 2, total_z]);
 
         // Carve out female socket pocket at bottom
-        translate([0, 0, -1])
-            cylinder(d=socket_id, h=lip_length + 1.01);
-        translate([0, 0, lip_length])
-            cylinder(d1=socket_id, d2=tube_id, h=inner_taper_h + 0.01);
+        female_pocket();
 
         // Carve out main tube exterior above female socket so cradle wraps outer wall
         translate([0, 0, -1])
@@ -477,7 +481,6 @@ module unit_clip(length) {
 module unit_mounts(body_length, units=[
     [0, unit_low_z[0], unit_length], [0, unit_low_z[1], unit_length],
     [180, unit_low_z[1], unit_length]]) {
-    socket_id = tube_od + 2*lip_clearance;
     base_x = tube_id/2 + 1;
     pad_width = unit_width + 2*(print_tolerance + unit_clip_wall);
     difference() {
@@ -487,10 +490,7 @@ module unit_mounts(body_length, units=[
                     cube([unit_face_x - base_x, pad_width, lip_length + flange_thickness + body_length + 1]);
 
         // Keep the female socket clear
-        translate([0, 0, -1])
-            cylinder(d=socket_id, h=lip_length + 1.01);
-        translate([0, 0, lip_length])
-            cylinder(d1=socket_id, d2=tube_id, h=(socket_id - tube_id)/2 + 0.01);
+        female_pocket();
     }
 
     for (m = units)

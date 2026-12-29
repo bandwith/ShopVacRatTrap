@@ -18,12 +18,12 @@ hose_id_1 = 76.2;                   // 3.0" hose
 hose_id_2 = 63.5;                   // 2.5" hose
 
 // External grip diameters (fit inside each hose with clearance)
-grip_od_1 = hose_id_1 - 2*print_tolerance;  // 75.6mm
-grip_od_2 = hose_id_2 - 2*print_tolerance;  // 62.9mm
+grip_od_1 = hose_id_1 - 2*print_tolerance;  // 75.4mm
+grip_od_2 = hose_id_2 - 2*print_tolerance;  // 62.7mm
 
 // Internal bore diameters (grip OD minus wall on each side)
-bore_id_1 = grip_od_1 - 2*adapter_wall;     // 69.6mm
-bore_id_2 = grip_od_2 - 2*adapter_wall;     // 56.9mm
+bore_id_1 = grip_od_1 - 2*adapter_wall;     // 69.4mm
+bore_id_2 = grip_od_2 - 2*adapter_wall;     // 56.7mm
 
 step_length = 25;                   // Axial pitch of each step section (mm)
 step_taper = 9;                     // Conical transition length between steps (<=42 deg)
@@ -89,8 +89,6 @@ module vacuum_adapter_universal() {
     bore_ids = [bore_id_1, bore_id_2];
     hose_ids = [hose_id_1, hose_id_2];
 
-    socket_id = tube_od + 2*lip_clearance;
-    inner_taper_h = (socket_id - tube_id) / 2;
 
     difference() {
         union() {
@@ -159,10 +157,7 @@ module vacuum_adapter_universal() {
         }
 
         // --- FEMALE SOCKET POCKET & TRANSITION ---
-        translate([0, 0, -1])
-            cylinder(d=socket_id, h=lip_length + 1.01);
-        translate([0, 0, lip_length])
-            cylinder(d1=socket_id, d2=tube_id, h=inner_taper_h + 0.01);
+        female_pocket();
 
         // --- INTERNAL BORE (tube_id through joint and collar) ---
         translate([0, 0, inner_taper_h + lip_length - 0.1])

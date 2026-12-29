@@ -41,8 +41,8 @@ module bait_cap() {
     // Bayonet-twist cap with grip ribs and gasket groove.
     // Printed closed-face down on the build plate (z=0) with 45-deg chamfers
     // under the bayonet locking tabs and grip ribs for 100% supportless printing.
-    cap_id = port_od + 2 + 2*print_tolerance; // 42.6mm (clears 42mm bayonet ring)
-    tab_inner_r = port_od/2 - 1 + print_tolerance; // 19.3mm (clears 19mm slot floor)
+    cap_id = port_od + 2 + 2*print_tolerance; // 42.8mm (clears 42mm bayonet ring)
+    tab_inner_r = port_od/2 - 1 + print_tolerance; // 19.4mm (clears 19mm slot floor)
     tab_outer_r = cap_id/2 + 0.5;             // Fused into inner cap wall
     tab_radial_depth = (cap_id/2) - tab_inner_r; // ~2.0mm inward projection
 
