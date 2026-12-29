@@ -27,21 +27,27 @@ esphome:
       - lambda: id(fake_mm) = 50;
       - delay: 4s
       - lambda: check(!id(vacuum_relay).state, "distance alone must not fire");
-      - lambda: id(fake_mm) = 95; id(fake_heat) = true;
+      - lambda: id(fake_mm) = 95;
+      - delay: 2500ms
+      - lambda: id(fake_heat) = true;
       - delay: 2s
       - lambda: check(!id(vacuum_relay).state, "heat alone must not fire");
       - lambda: id(fake_mm) = 50;
+      - delay: 100ms
+      - lambda: id(fake_mm) = 95;
+      - delay: 1s
+      - lambda: check(!id(vacuum_relay).state, "one wrong reading must not fire");
+      # A mouse walks past: 300 ms in the beam, and the heat sensor needs a moment
+      - lambda: id(fake_heat) = false;
+      - delay: 1s
+      - lambda: id(fake_mm) = 50;
       - delay: 300ms
-      - lambda: id(fake_mm) = NAN;
-      - delay: 2s
-      - lambda: check(!id(vacuum_relay).state, "a short blip must not fire");
-      - lambda: id(fake_mm) = 50;
-      - delay: 600ms
-      - lambda: id(fake_mm) = NAN;
+      - lambda: id(fake_mm) = 95;
       - delay: 200ms
-      - lambda: id(fake_mm) = 50;
-      - delay: 800ms
-      - lambda: check(id(vacuum_relay).state, "both signals must fire, also with a short gap");
+      - lambda: id(fake_heat) = true;
+      - delay: 500ms
+      - lambda: id(fake_heat) = false;
+      - lambda: check(id(vacuum_relay).state, "a walking mouse must fire");
 
       - logger.log: 2. A normal run
       - lambda: id(fake_mm) = 95; id(fake_heat) = false;
@@ -113,6 +119,13 @@ esphome:
           check(id(sensor_problem).state && id(last_fault).find("Sensor") == 0, "a dead sensor must be reported");
           check(id(shown_status) == 1, "a dead sensor must not show as armed");
           check(id(capture_count).state == 1, "no fault may count as a capture");
+          id(distance_sensor).status_clear_warning();
+      - delay: 1s
+      - lambda: check(!id(sensor_problem).state, "the report must clear when the sensor is back");
+      - lambda: id(relay_is_stuck) = true; id(fake_watts) = NAN;
+      - delay: 11s
+      - lambda: |-
+          check(id(sensor_problem).state, "a dead power meter must be reported");
           exit(failures);
   includes:
     - trap_sim.h

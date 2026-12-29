@@ -9,7 +9,7 @@ A printed tube trap that switches on a shop vacuum when two sensors agree a rode
 
 - **One vendor, one plug type**: M5Stack parts with Grove cables, about $57
 - **No soldering, no mains wiring**: the vacuum plugs into a ready-made switched outlet on the trap
-- **Two-signal detection**: distance and body heat must both agree for a second
+- **Two-signal detection**: distance and body heat must both agree
 - **Works offline**: WiFi and [Home Assistant](software/home-assistant.md) are optional
 
 <div class="grid cards" markdown>

@@ -10,7 +10,7 @@ Switch the trap off at the cord before you touch cables or reach into the tube.
 | Green | Armed |
 | Red | Vacuum should be running |
 | Blue | Disarmed. If you did not do this, read **Last Fault** on the web page before you press the button to arm |
-| Yellow | The relay is stuck, the vacuum is overloading the socket, or a sensor does not respond |
+| Yellow | The relay is stuck, the vacuum is overloading the socket, or a sensor or the power meter does not respond |
 
 ## Vacuum keeps running
 
@@ -26,7 +26,7 @@ Switch the trap off at the cord before you touch cables or reach into the tube.
 
 ## Tube not clear after the run
 
-Switch off at the cord and look for a stuck rodent or debris in the tube. The trap can only see the front body, so check the other sections too. If the tube is empty but **Tube Occupied** stays on, set the far bound again: see [Sensor Logic](../hardware/sensor-logic.md). Then press the button to arm the trap.
+Switch off at the cord and look for a stuck rodent or debris in the tube. The trap can only see the front body, so check the other sections too. Turn the power back on. If the tube is empty but **Tube Occupied** stays on, set the far bound again: see [Sensor Logic](../hardware/sensor-logic.md). Then press the button to arm the trap.
 
 ## Sensors missing
 

@@ -32,7 +32,7 @@ Press the button to arm the trap again, press **Manual Trigger** and check that 
 
 ## 4. Detection
 
-Fill a small bottle with warm water. Disarm the trap with the button, put the bottle in the tube in front of the sensors and take your hand out. Arm the trap again. It waits for the cooldown, 30 seconds, before it can fire.
+Turn the cord switch back on. Fill a small bottle with warm water. Disarm the trap with the button, put the bottle in the tube in front of the sensors and take your hand out. Arm the trap again. It waits for the cooldown, 30 seconds, before it can fire.
 
 - [ ] The lamp stays off for the first 30 seconds, then turns on
 - [ ] **Last Fault** says "Tube not clear", because the bottle is still there

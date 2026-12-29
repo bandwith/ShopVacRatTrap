@@ -51,7 +51,7 @@ With the power off, twist off the bait cap, add bait such as peanut butter, and 
 
 Switch off and unplug the trap first.
 
-- **After each catch:** empty the canister within a day, with gloves and a mask, and set **Capture Count** back to 0.
+- **After each catch:** empty the canister within a day, with gloves and a mask. With the power back on, set **Capture Count** to 0.
 - **Monthly:** wipe the ToF and TMOS PIR windows with a soft cloth, clear debris and check that all plugs are firmly in.
 - **Every three months:** test the cord switch and look for chewing or cracks.
 - **Yearly:** check the socket, cord and plugs for damage or heat marks. Replace them if in doubt.

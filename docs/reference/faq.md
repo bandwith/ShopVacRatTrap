@@ -38,7 +38,7 @@ Yes. Detection runs on the trap itself. WiFi adds the web page, updates and [Hom
 
 ### How accurate is it?
 
-Nobody has measured it yet. Distance and body heat must agree for a second. A hand or a pet in the tube sets it off too.
+Nobody has measured it yet. Distance and body heat must agree. A hand or a pet in the tube sets it off too.
 
 ### Can it send me pictures?
 
@@ -64,7 +64,7 @@ Within a day of each catch, before it smells. Then set **Capture Count** back to
 
 ### Why did it stop by itself?
 
-After a fault the trap disarms and the light turns blue. Read **Last Fault**, fix the cause and press the button to arm it. See [Troubleshooting](troubleshooting.md).
+After a fault the trap disarms and the light turns blue. If it is yellow, the fault is still there: with a stuck relay, switch off at the cord. Read **Last Fault**, fix the cause and press the button to arm it. See [Troubleshooting](troubleshooting.md).
 
 ### Can I run several traps?
 

@@ -61,7 +61,8 @@ Use the Grove port **on the controller**. The socket's own Grove port is directl
 | More than 1000W for 2 seconds | Vacuum off, trap disarmed, fault reported |
 | More than 30W for 5 seconds with the relay off | Relay is stuck: trap disarmed, fault reported. **Only the cord switch stops the vacuum** |
 | Less than 30W at the end of a run | Vacuum did not start: trap disarmed, fault reported, no capture counted |
+| The power meter stops answering | Yellow and a fault after 15 seconds, because the three checks above no longer work |
 | Controller restarts | Relay stays off, and detection is blocked for the cooldown time |
-| A sensor is missing or stops answering | The trap does not fire. After 10 seconds it shows yellow and reports a fault, and every hour it restarts to look for the sensor again |
+| A sensor is missing or stops answering | The trap stops firing within 3 seconds. After 10 seconds it shows yellow and reports a fault, and every hour it restarts to look for the sensor again |
 
 The meter's conversion factors follow from the socket's schematic and the [HLW8032 datasheet](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/atombase/atom_socket/DS_HLW8032_CN.pdf) (Chinese). The readings were not checked against another meter, so treat them as approximate.

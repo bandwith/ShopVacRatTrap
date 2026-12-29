@@ -23,7 +23,7 @@ If it does not appear, add the **ESPHome** integration by hand with the trap's I
 | `sensor.rat_trap_fault_count` | Faults since first start | count |
 | `sensor.rat_trap_wifi_signal_strength` | Signal strength | dBm |
 | `sensor.rat_trap_total_vacuum_runtime` | Total runtime | minutes |
-| `binary_sensor.rat_trap_rodent_detected` | Both signals agreed for a second | |
+| `binary_sensor.rat_trap_rodent_detected` | Both signals agree | |
 | `binary_sensor.rat_trap_trap_triggered` | Vacuum active | |
 | `binary_sensor.rat_trap_ir_presence` | Body heat detected | |
 | `binary_sensor.rat_trap_tube_occupied` | Distance or body heat sees something | |

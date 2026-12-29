@@ -17,21 +17,24 @@ binary_sensor:
     filters:
       - delayed_off: 2s
 
-  # NaN (no target, or a dead sensor) is never in range
+  # NaN (no target, or a dead sensor) is never in range. Needs two readings in a
+  # row, then holds for 2 s: a walking mouse blocks the beam for well under a second
+  # and is still in view of the heat sensor, 55 mm further in, after that.
   - platform: template
     id: distance_in_range
     lambda: |-
       return id(distance_sensor).state > id(detection_near_mm).state &&
              id(distance_sensor).state < id(detection_far_mm).state;
+    filters:
+      - delayed_on: 150ms
+      - delayed_off: 2s
 
-  # Both signals for a full second. Gaps of up to 0.5 s don't restart that second.
   - platform: template
     name: Rodent Detected
     id: rodent_detected
     lambda: return id(ir_presence).state && id(distance_in_range).state;
     filters:
-      - delayed_off: 500ms
-      - delayed_on: 1s
+      - delayed_on: 300ms
 
 # Status for show_status, which is in the controller's package:
 # 0 red = vacuum on, 1 yellow = fault, 2 green = armed, 3 blue = disarmed
@@ -152,8 +155,8 @@ button:
     on_press:
       - lambda: |-
           std::string failed;
-          if (!id(distance_sensor).has_state()) failed += "ToF unit, ";
-          if (!id(ir_presence).has_state()) failed += "TMOS PIR unit, ";
+          if (!id(distance_sensor).has_state() || id(distance_sensor).status_has_warning()) failed += "ToF unit, ";
+          if (!id(ir_presence).has_state() || id(ir_presence).status_has_warning()) failed += "TMOS PIR unit, ";
           if (!id(vacuum_power).has_state()) failed += "power meter, ";
           if (failed.empty()) {
             ESP_LOGI("diagnostics", "All sensors respond");

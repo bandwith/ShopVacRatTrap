@@ -53,7 +53,7 @@ Now hold it above the TMOS PIR unit.
 
 - **IR Presence** turns on, because your hand is warm. If it stays off, move your hand a little closer.
 
-Take your hand away. After about two seconds **Tube Occupied** turns off.
+Take your hand away. After a few seconds **Tube Occupied** turns off.
 
 The light stayed blue all the time. A disarmed trap watches, but never fires.
 
@@ -62,7 +62,7 @@ The light stayed blue all the time. A disarmed trap watches, but never fires.
 1. Press the button. The light turns green. For the next 30 seconds the trap ignores all signals, so that you can take your hand away.
 2. Wait those 30 seconds.
 3. Hold one hand about 5cm above **both** units and keep it still.
-4. After a second the light turns **red**. Take your hand away.
+4. After about a second the light turns **red**. Take your hand away.
 
 Red means the trap has switched the vacuum on. There is no vacuum here, so nothing else happens. After 8 seconds the light turns green again, and a moment later **Capture Count** goes up by one.
 
@@ -86,7 +86,7 @@ On the finished trap this button is handy, but it is not the emergency stop. Tha
 
 Set **Capture Count** back to 0 and unplug the USB cable.
 
-You have loaded the firmware, checked every sensor and seen the rule the trap lives by: distance and body heat must agree for a full second.
+You have loaded the firmware, checked every sensor and seen the rule the trap lives by: distance and body heat must agree.
 
 ## Where to go next
 

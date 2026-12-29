@@ -1,15 +1,15 @@
 # Sensor Logic
 
-The trap fires by itself only when **both** signals agree for a full second:
+The trap fires by itself only when **both** signals agree:
 
 | Signal | Sensor | Counts when |
 |--------|--------|-------------|
-| Distance | ToF Unit (VL53L0X) | The reading is between the near and far bounds (default 10-80mm) |
-| Body heat | TMOS PIR Unit (STHS34PF80) | Presence is detected |
+| Distance | ToF Unit (VL53L0X) | Two readings in a row are between the near and far bounds (default 10-80mm). It then counts for 2 more seconds |
+| Body heat | TMOS PIR Unit (STHS34PF80) | Presence is detected for 0.3 seconds |
 
 **Manual Trigger** ignores the sensors and the cooldown: it starts the vacuum whenever the trap is armed.
 
-The rule is **Rodent Detected** in `esphome/packages/rat-trap-base.yaml`. Gaps of up to half a second do not matter, because dark fur makes the distance reading drop out. It has not been tested with real rodents yet.
+The rule is **Rodent Detected** in `esphome/packages/rat-trap-base.yaml`. The distance signal is held because a mouse walks through the narrow beam in a fraction of a second. The heat sensor sits 55mm further in and has a much wider view, so it sees the mouse a little later and longer. The rule has not been tested with real rodents yet.
 
 !!! warning "A hand or a pet sets it off too"
     Anything warm in front of the sensors counts. Disarm the trap before you reach in.
@@ -22,7 +22,7 @@ The ToF sensor looks across the tube, which is 95mm wide inside, so it sees the 
 
 ## What happens when it fires
 
-1. Both signals agree for a second, the trap is armed and the cooldown has passed.
+1. Both signals agree, the trap is armed and the cooldown has passed.
 2. The vacuum runs for the set time (default 8 seconds). If the power meter shows that it did not start, the trap reports a fault and disarms.
 3. The trap checks that the tube is clear. If something is still in front of the sensors after 10 seconds, it reports a fault and disarms, so it does not fire again by itself. Otherwise **Capture Count** goes up by one.
 4. The trap waits before it can fire again (default 30 seconds, counted from the start of the run). The same wait starts when you arm it.

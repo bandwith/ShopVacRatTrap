@@ -53,7 +53,8 @@ binary_sensor:
           id: report_fault
           reason: Relay stuck on - switch off at the power cord
 
-  # The trap cannot fire without both units. They are only set up at start, so a
+  # The trap cannot fire without both units, and the checks above are blind without
+  # the meter (only counted if it ever worked: it is missing on USB power). The units are only set up at start, so a
   # restart brings back one that was unplugged for a moment.
   - platform: template
     name: Sensor Problem
@@ -61,7 +62,8 @@ binary_sensor:
     device_class: problem
     lambda: |-
       return id(ir_presence).is_failed() || id(ir_presence).status_has_warning() ||
-             id(distance_sensor).is_failed() || id(distance_sensor).status_has_warning();
+             id(distance_sensor).is_failed() || id(distance_sensor).status_has_warning() ||
+             (id(vacuum_power).has_state() && std::isnan(id(vacuum_power).state));
     filters:
       - delayed_on: 10s
     on_press:
