@@ -373,6 +373,18 @@ def test_parts_print_without_supports() -> None:
         assert _floating_starts(stl) == [], f"{stl.name} needs supports"
 
 
+def test_joint_clip_cutout_ceiling_is_one_bridge() -> None:
+    """A step in the ceiling would leave shelves held on one side only, which droop."""
+    ceilings = {
+        round(tri[0][2], 2)
+        for tri in _parse_stl(MODELS_DIR / "fit_test.stl")
+        if len({round(v[2], 3) for v in tri}) == 1
+        and 44 < tri[0][2] < 46
+        and all(abs(v[1]) < 6.5 and v[0] > 56 for v in tri)
+    }
+    assert ceilings == {45.2}
+
+
 def test_component_allowances_and_rodent_resistance() -> None:
     """Verify electronic component variation allowances, tool-free access, and rodent resistance."""
     trap_mods = (MODELS_DIR / "trap_modules.scad").read_text(encoding="utf-8")

@@ -50,7 +50,7 @@ joint_tongue_s = 0.1;               // Gap between the tongue and the mating fac
 joint_hook = 0.9;                   // Height of the tongue's hook (mm)
 joint_ledge_r = 61;                 // The hook sits inward of this ledge (mm)
 joint_ledge_depth = 1.9;            // Depth of the female recess at the ledge (mm)
-joint_sag = 0.4;                    // Room for sagging bridges (mm)
+joint_sag = 0.4;                    // Room for a sagging bridge above the hook (mm)
 joint_flex_depth = 1.1;             // Male recess: room for the tongue to bend (mm)
 
 // Ground reference distance from tube centerline (matches flange outer radius)
@@ -114,7 +114,8 @@ module cable_channel_bore(h) {
 // ---------- JOINT CLIP CUTS ----------
 // Shared by both flanges: x = distance from the tube axis, z = 0 at the mating face,
 // male section below it and female section above it.
-module joint_clip_cut(from_r, to_r, z0, z1, w=joint_clip_width + 2*print_tolerance) {
+module joint_clip_cut(from_r, to_r, z0, z1) {
+    w = joint_clip_width + 2*print_tolerance;
     translate([from_r, -w/2, z0])
         cube([to_r - from_r, w, z1 - z0]);
 }
@@ -122,10 +123,9 @@ module joint_clip_cut(from_r, to_r, z0, z1, w=joint_clip_width + 2*print_toleran
 module joint_clip_cuts_male() {
     for (a = joint_clip_angles)
         rotate([0, 0, a]) {
-            joint_clip_cut(joint_cut_r, flange_od, -flange_thickness - joint_clip_arm - 0.5, -flange_thickness);
+            // One flat bridge, held at both ends; 0.2mm higher because it sags
+            joint_clip_cut(joint_cut_r, flange_od, -flange_thickness - joint_clip_arm - 0.5, -flange_thickness + 0.2);
             joint_clip_cut(joint_cut_r, flange_od, -joint_flex_depth, 1);
-            // The ceiling is printed as a bridge: let its middle sag without touching the arm
-            joint_clip_cut(joint_cut_r, flange_od, -flange_thickness - 1, -flange_thickness + joint_sag, 8);
         }
 }
 
