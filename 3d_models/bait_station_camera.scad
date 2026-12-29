@@ -19,6 +19,8 @@ board_low_z = 18;                   // Leaves room for the USB-C plug below the 
 board_face_x = 60;                  // Plane the board rests on: a 12mm high lens stays out of the tube
 pocket_depth = 4;                   // Room for the parts beside the lens (mm)
 pocket_half_width = 18.6;           // Clears the pins of the screw terminal (mm)
+unit_clip_wall = 1.4;               // Side clip thickness; thinner = softer snap (mm)
+unit_clip_reach = 1;                // How far the hooks reach over the board (mm)
 arm_root_x = 50;                    // The clips bend from here
 
 // ========== MODULES ==========

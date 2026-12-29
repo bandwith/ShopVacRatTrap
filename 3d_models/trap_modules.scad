@@ -419,61 +419,59 @@ module trap_module_base(length, male_end=true, female_end=true) {
 }
 
 // ---------- SENSOR MOUNTS ----------
-// Flat pads on the +X and -X sides of a tube. M5Stack units clip in without
-// tools, sensor side toward the tube and cable socket up (+Z): hook the lower end
-// behind the two lips, then press the upper end until both side clips snap over it.
+// Flat pads on the sides of a tube with rigid seats for the M5Stack units, sensor side toward
+// the tube and cable socket up (+Z): hook the lower end behind the two lips, lay the unit flat,
+// then snap a unit_strap over it. Only the strap bends, so only the strap wears out.
 unit_face_x = 55;                   // Plane the units rest on, distance from tube axis
 unit_low_z = [20, 75];              // Lower end of each unit; leaves room for its plug
-unit_clip_wall = 1.4;               // Side clip thickness; thinner = softer snap (mm)
-unit_clip_reach = 1;                // How far the hooks reach over the case (mm)
 unit_lip = 1;                       // Lip height; stays below the hub's outputs (mm)
+unit_rail = 1.4;                    // Thickness of the low rails beside the unit (mm)
+unit_rail_height = 2.5;             // (mm)
+unit_pad_half = unit_width/2 + print_tolerance + unit_rail; // Half the width of a pad (mm)
+strap_width = 6.5;                  // (mm)
+strap_low = 14.4;                   // Strap's lower edge from the cable end of the unit: the only band clear of
+                                    // cable socket, hub outputs and display glass is 7.5 to 15mm (mm)
+strap_arm = 1.8;                    // Thickness of the springy arms (mm)
+strap_hook = 1.1;                   // Reach of the hooks (mm)
+strap_groove_x = -1.2;              // Edge the hooks hold on to, from the pad's face (mm)
 eye_window_diameter = 8.5;          // Opening at the unit, widens 45 deg inward
 
-// Holder for one unit: x=0 is the pad, z=0 the unit's lower end. Every overhang
+// Rigid seat for one unit: x=0 is the pad, z=0 the unit's lower end. Every overhang
 // is 45 degrees or a step of 1mm at most, so it prints upright without support.
-module unit_clip(length) {
-    side = unit_width/2 + print_tolerance;      // Inner face of the side clip
-    outer_y = side + unit_clip_wall;
+// `inset` keeps the sides off the pad's sides and off a line with other seats: both leave
+// zero-area triangles in the STL.
+module unit_seat(length, inset=0.1) {
     front = unit_thickness + 0.1;               // Just in front of the seated unit
     outer_x = unit_thickness + 2;
     plug_half_width = 6.5;                      // Keeps the plug of the unit below clear
-    hook_z = length - 9.5;                      // Above the hub's outputs
-    top_z = length + 1.2;
+    stop_z = length + 0.7;                      // Play to tilt the unit in
+    top_z = stop_z + unit_rail_height + 1.3;
 
     for (m = [0, 1])
-        mirror([0, m, 0]) {
-            // Corner ledge with lip
-            translate([0, outer_y, 0])
-                rotate([90, 0, 0])
-                    linear_extrude(height=outer_y - plug_half_width)
+        mirror([0, m, 0])
+            translate([0, unit_pad_half - inset, 0])
+                rotate([90, 0, 0]) {
+                    // Corner ledge with lip
+                    linear_extrude(height=unit_pad_half - plug_half_width)
                         polygon([[-1, -outer_x - 2], [outer_x, -1], [outer_x, unit_lip],
                                  [front, unit_lip], [front, -0.2], [-1, -0.2]]);
+                    // Low rail
+                    translate([0, 0, 0.1]) linear_extrude(height=unit_rail - 0.1)
+                        polygon([[-1, -1], [unit_rail_height, -1], [unit_rail_height, top_z], [-1, top_z]]);
+                    // End stop, so that a pull on the cable can't slide the unit out
+                    translate([0, 0, 0.1]) linear_extrude(height=unit_pad_half - plug_half_width)
+                        polygon([[-1, stop_z - 1], [unit_rail_height, stop_z + unit_rail_height],
+                                 [unit_rail_height, top_z], [-1, top_z]]);
+                }
+}
 
-            // Side clip
-            translate([0, outer_y, 0])
-                rotate([90, 0, 0])
-                    linear_extrude(height=unit_clip_wall)
-                        polygon([[-1, -1], [outer_x - 5, -1], [outer_x - 5, hook_z - 5],
-                                 [outer_x, hook_z], [outer_x, top_z], [-1, top_z]]);
-
-            // Hook over the front of the case, starting from nothing at 45 degrees
-            hull() {
-                translate([front, side, hook_z])
-                    cube([outer_x - front, 0.5, 0.01]);
-                translate([0, 0, hook_z + unit_clip_reach])
-                    linear_extrude(height=top_z - hook_z - unit_clip_reach)
-                        polygon([[front, side + 0.5], [front, side], [front + 0.2, side - unit_clip_reach],
-                                 [front + 0.5, side - unit_clip_reach], [outer_x, side], [outer_x, side + 0.5]]);
-            }
-
-            // End stop against the rounded corner; leaves the clip's root free to bend
-            translate([3, 0, 0])
-                rotate([90, 0, 90])
-                    linear_extrude(height=front - 3 + 0.2)
-                        polygon([[side + 0.5, length - 1.6], [side, length - 1.6],
-                                 [side - unit_clip_reach, length - 0.6], [side - unit_clip_reach, top_z],
-                                 [side + 0.5, top_z]]);
-        }
+// Notches in both sides of the pad for the strap's hooks, to subtract.
+module strap_notches(length) {
+    depth = strap_hook + 0.2;
+    for (m = [0, 1])
+        mirror([0, m, 0])
+            translate([strap_groove_x - 3.6, unit_pad_half - depth, length - strap_low - print_tolerance])
+                cube([3.6, depth + 5, strap_width + 2*print_tolerance]);
 }
 
 // Each unit: [side angle, lower end, case length]. Default is the front body:
@@ -482,29 +480,33 @@ module unit_mounts(body_length, units=[
     [0, unit_low_z[0], unit_length], [0, unit_low_z[1], unit_length],
     [180, unit_low_z[1], unit_length]]) {
     base_x = tube_id/2 + 1;
-    pad_width = unit_width + 2*(print_tolerance + unit_clip_wall);
     difference() {
         for (m = units)
             rotate([0, 0, m[0]])
-                translate([base_x, -pad_width/2, 0])
-                    cube([unit_face_x - base_x, pad_width, lip_length + flange_thickness + body_length + 1]);
+                translate([base_x, -unit_pad_half, 0])
+                    cube([unit_face_x - base_x, 2*unit_pad_half, lip_length + flange_thickness + body_length + 1]);
 
         // Keep the female socket clear
         female_pocket();
+
+        for (m = units)
+            rotate([0, 0, m[0]])
+                translate([unit_face_x, 0, m[1]])
+                    strap_notches(m[2]);
     }
 
-    for (m = units)
-        rotate([0, 0, m[0]])
-            translate([unit_face_x, 0, m[1]])
-                unit_clip(m[2]);
+    for (i = [0 : len(units) - 1])
+        rotate([0, 0, units[i][0]])
+            translate([unit_face_x, 0, units[i][1]])
+                unit_seat(units[i][2], inset=0.1 + 0.04*i);
 }
 
 // Windows for the ToF and TMOS units. The -X side stays solid: the ToF sensor
 // measures against it.
 module unit_window_cuts() {
-    cone_h = unit_face_x - tube_id/2 + 2;
+    cone_h = unit_face_x - tube_id/2 + 4;       // Starts well inside the bore
     for (z = unit_low_z)
-        translate([tube_id/2 - 2, 0, z + unit_eye_z])
+        translate([tube_id/2 - 4, 0, z + unit_eye_z])
             rotate([0, 90, 0])
                 cylinder(d1=eye_window_diameter + 2*cone_h, d2=eye_window_diameter, h=cone_h + 0.1);
 }

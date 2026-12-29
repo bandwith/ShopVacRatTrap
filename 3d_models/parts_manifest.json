@@ -40,7 +40,7 @@
       "scad_file": "3d_models/fit_test.scad",
       "stl_file": "3d_models/fit_test.stl",
       "quantity": 2,
-      "description": "Small test piece for the joint and sensor clips; not part of the trap"
+      "description": "Small test piece for the joint and a sensor seat; not part of the trap"
     },
     {
       "name": "joint_clip",
@@ -55,7 +55,7 @@
       "scad_file": "3d_models/trap_body_front.scad",
       "stl_file": "3d_models/trap_body_front.stl",
       "quantity": 1,
-      "description": "Body tube section with clip-in mounts for sensors, hub and display",
+      "description": "Body tube section with seats for sensors, hub and display",
       "assembly_module": "placed_body_front"
     },
     {
@@ -65,6 +65,14 @@
       "quantity": 1,
       "description": "4-inch horizontal entry ramp with anti-backout teeth",
       "assembly_module": "placed_ramp_entrance"
+    },
+    {
+      "name": "unit_strap",
+      "scad_file": "3d_models/unit_strap.scad",
+      "stl_file": "3d_models/unit_strap.stl",
+      "quantity": 4,
+      "description": "Snap strap that holds a sensor, the hub or the display",
+      "assembly_module": "placed_unit_straps"
     },
     {
       "name": "vacuum_adapter_universal",

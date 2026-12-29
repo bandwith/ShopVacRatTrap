@@ -14,6 +14,7 @@ use <bait_station_camera.scad>
 use <bait_cap.scad>
 use <vacuum_adapter_universal.scad>
 use <joint_clip.scad>
+use <unit_strap.scad>
 
 // ========== ASSEMBLY PARAMETERS ==========
 
@@ -134,6 +135,16 @@ module placed_joint_clips(e=0) {
                             joint_clip();
 }
 
+module placed_unit_straps() {
+    // [side angle, lower end, case length] of each unit, as in the front body
+    translate([_x_front, 0, _ground_offset])
+        rotate([90, 0, 90])
+            for (u = [[0, 20, 32], [0, 75, 32], [180, 75, 32], [135, 34, 56]])
+                rotate([0, 0, u[0]])
+                    translate([55, 0, u[1] + u[2] - 14.4])
+                        unit_strap();
+}
+
 // ========== FULL ASSEMBLY ==========
 
 module full_assembly() {
@@ -163,6 +174,10 @@ module full_assembly() {
     // 6. Joint clips
     color("firebrick")
         placed_joint_clips(e);
+
+    // 7. Straps over the sensors, hub and display
+    color("firebrick")
+        placed_unit_straps();
 
     // Bought parts
     if (show_components) {

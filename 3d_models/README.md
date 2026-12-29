@@ -7,12 +7,13 @@ OpenSCAD sources and the STL files made from them. Every part fits a 220 × 220 
 
 ## Parts
 
-Print one of each, and nine `joint_clip`. Print a few spare clips too.
+Print one of each, nine `joint_clip` and four `unit_strap`. Print a few spares of both too.
 
 | Part | What it is |
 |------|------------|
 | `trap_ramp_entrance` | Ramp and entrance |
-| `trap_body_front` | Body with clips for the sensors, hub and display |
+| `trap_body_front` | Body with seats for the sensors, hub and display |
+| `unit_strap` | Snap strap that holds one sensor, the hub or the display |
 | `bait_station` | Section with the bait port |
 | `bait_cap` | Twist-on cap for the bait port |
 | `vacuum_adapter_universal` | Hose adapter with the cradle for the Atom Socket |
@@ -29,9 +30,9 @@ The other parts are in the [Bill of Materials](../docs/hardware/bom.md). Continu
 | Setting | Value |
 |---------|-------|
 | Material | PETG, or ASA in the sun. PLA is too brittle and softens in heat |
-| Layer height | 0.28 mm; 0.2 mm for `joint_clip` |
-| Walls | 3; 4 for `joint_clip` |
-| Infill | 15%; 100% for `joint_clip` |
+| Layer height | 0.28 mm; 0.2 mm for `joint_clip` and `unit_strap` |
+| Walls | 3; 4 for `joint_clip` and `unit_strap` |
+| Infill | 15%; 100% for `joint_clip` and `unit_strap` |
 | Speed | 60 mm/s, outer walls 40 mm/s, first layer and bridges 20 mm/s |
 | Supports | None |
 | Brim | 5 to 8 mm for the tube parts |
@@ -40,9 +41,10 @@ The tube walls are 3.2 mm thick, so three walls from each side fill most of them
 
 | Part | Time | PETG |
 |------|------|------|
-| `fit_test`, each | 1.5 h | 29 g |
+| `fit_test`, each | 1.5 h | 30 g |
 | `joint_clip`, each | 0.3 h | 3 g |
-| `trap_body_front` | 14 h | 288 g |
+| `unit_strap`, each | 0.2 h | 1.5 g |
+| `trap_body_front` | 14 h | 286 g |
 | `trap_ramp_entrance` | 13.5 h | 283 g |
 | `bait_station` | 10 h | 208 g |
 | `bait_station_camera`, instead of `bait_station` | 10.5 h | 215 g |
@@ -53,19 +55,20 @@ The trap needs about 50 hours and 1 kg of PETG, plus the fit test and spares, so
 
 ## Fit test
 
-Print two `fit_test` and one `joint_clip` with the settings above. They have the real joint and a real sensor clip, so a bad fit costs you a small print and not a whole section.
+Print two `fit_test`, one `joint_clip` and one `unit_strap` with the settings above. They have the real joint and a real sensor seat, so a bad fit costs you a small print and not a whole section.
 
 Print the clip first, let it cool and measure it with a caliper, above the bottom layer: the back should be **25.4 mm long** and the clip **16 mm** from the back to the tips. If both are too large, set XY compensation to minus half the difference: 0.2 mm too large means -0.1 mm. If only one is off, tighten the belts first.
 
 1. Plug one test piece onto the other. They should slide together by hand until the rims meet.
 2. Push the clip over both rims, thick arm toward the piece on top (the one whose lip is free). It should click and stay on.
-3. Clip a sensor into the inside of a test piece. It should click in and not rattle.
+3. Put a sensor into the seat on the inside of a test piece, cable socket up: lower end first, behind the two lips. It should drop in without force. Snap the strap over it, across the band next to the cable socket.
 
 | Problem | Fix |
 |---------|-----|
 | Tight only at the very bottom edge | The first layer is squashed. Raise the nozzle a little, or set elephant foot compensation (Cura: *Initial Layer Horizontal Expansion*) to about 0.2 mm, as a negative number in Cura |
 | Everything is tight | Set XY compensation (Cura: *Horizontal Expansion*) to -0.1 mm, then try -0.2 mm |
 | Everything is loose | Set the same value to +0.1 mm |
+| A strap is loose or too stiff | Change `strap_hook` by 0.2 mm and print only the straps again |
 | The clip is loose but the lip fits | Raise `joint_hook` by 0.2 mm and print only the clip again |
 | The clip does not go on | Look for sagging strands in the cutouts under the rim and cut them off. Then lower the bridge speed or raise the fan |
 | Parts split between the layers | Print 5 to 10 °C hotter, with less fan, and dry the filament |
@@ -85,7 +88,8 @@ The models allow for this: 0.4 mm gaps, bevels where a squashed first layer woul
 
 - **Tube sections:** a 9.5 mm lip slides into the next section, and three `joint_clip` parts push over both flanges until they click. If a clip breaks or gets loose, print a new one; the tube sections stay as they are.
 - **Bait cap:** push and turn by 30 degrees.
-- **Sensors, display and socket:** click in.
+- **Sensors, hub and display:** lie loose in rigid seats, and a `unit_strap` snaps over each. If a strap breaks, print a new one. They are not press-fit: that needs a gap exact to about 0.1 mm, and PETG lets go over time.
+- **Socket:** slides in and clicks.
 - **Cable:** one 1 m Grove cable runs through the channel on top of the tube.
 
 ## Change a model
@@ -97,7 +101,7 @@ Most sizes are at the top of `trap_modules.scad`. These adjust the fits:
 | Value | File | Changes |
 |-------|------|---------|
 | `print_tolerance` | `trap_modules.scad` | Gap between printed parts. Rebuild and print all parts after a change |
-| `unit_clip_wall`, `unit_clip_reach` | `trap_modules.scad` | Grip of the sensor clips |
+| `strap_hook`, `strap_arm` | `trap_modules.scad` | Grip of the sensor straps |
 | `joint_hook`, `joint_ledge_depth` | `trap_modules.scad` | Grip of the joint clips. Change only `joint_hook` and you only reprint the clips |
 | `cradle_clearance` | `vacuum_adapter_universal.scad` | Gap around the Atom Socket |
 

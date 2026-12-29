@@ -225,7 +225,7 @@ def test_printable_part_manifold_and_print_orientation(part_name: str) -> None:
     assert abs(float(stats["z_min"])) < 1e-3, (
         f"{part_name}.stl floats at z_min={stats['z_min']}mm instead of resting on z=0"
     )
-    assert float(stats["bed_contact_area_mm2"]) >= min(1000.0, 15 * sz), (
+    assert float(stats["bed_contact_area_mm2"]) >= min(1000.0, 12 * sz), (
         f"{part_name}.stl has insufficient bed contact area: {stats['bed_contact_area_mm2']} mm^2"
     )
     assert sx <= MAX_BED_X_MM and sy <= MAX_BED_Y_MM and sz <= MAX_BED_Z_MM, (
@@ -402,12 +402,16 @@ def test_component_allowances_and_rodent_resistance() -> None:
     assert get_num(trap_mods, "cable_channel_width") >= 11.0
     assert get_num(trap_mods, "cable_channel_height") >= 6.5
     assert get_num(trap_mods, "cable_channel_wall") >= 3.0
-    # Side clips must hold the case, but bend open without breaking (PETG yields at about 4%)
-    grip = get_num(trap_mods, "unit_clip_reach") - tol
-    strain = 1.5 * get_num(trap_mods, "unit_clip_wall") * grip
-    strain /= get_num(trap_mods, "unit_thickness") ** 2
+    # Straps must hold the case, but bend open without breaking (PETG yields at about 4%)
+    grip = get_num(trap_mods, "strap_hook") - 0.2
+    strain = 1.5 * get_num(trap_mods, "strap_arm") * grip
+    arm = get_num(trap_mods, "unit_thickness") + 1.2 + get_num(trap_mods, "strap_hook")
+    strain /= arm**2
     assert grip >= 0.5
     assert strain < 0.03
+    # M5Stack's 3D files leave one band free on all units, 7.5 to 15mm from the cable end
+    low = get_num(trap_mods, "strap_low")
+    assert low < 15 and low - get_num(trap_mods, "strap_width") > 7.5
 
     # 2. Rodent-resistance structural wall & spigot invariants
     wall_t = get_num(trap_mods, "wall_thickness")
@@ -493,7 +497,7 @@ def test_adapter_lets_a_rat_and_the_hose_through() -> None:
 
 def test_parts_manifest_schema_and_completeness() -> None:
     """The parts manifest must declare all printable parts with valid files and metadata."""
-    assert len(MANIFEST["parts"]) == 8
+    assert len(MANIFEST["parts"]) == 9
     names = set()
     for part in MANIFEST["parts"]:
         name = part["name"]

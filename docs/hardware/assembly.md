@@ -5,11 +5,11 @@
 Load the [firmware](../software/installation.md) before you start, while the Atom Lite is still off the socket. Leave the power cord unplugged until the end.
 
 !!! note
-    These parts have not been test-printed yet. Print the small [fit test](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#fit-test) first, then the vacuum adapter to try the socket. `cradle_clearance` in `vacuum_adapter_universal.scad` adjusts the socket fit; `unit_clip_wall` and `unit_clip_reach` in `trap_modules.scad` adjust the sensor clips.
+    These parts have not been test-printed yet. Print the small [fit test](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#fit-test) first, then the vacuum adapter to try the socket. `cradle_clearance` in `vacuum_adapter_universal.scad` adjusts the socket fit; `strap_hook` in `trap_modules.scad` adjusts the sensor straps.
 
 ## 1. Sensors and display
 
-Stand `trap_body_front` on its entrance end with the cable channel facing away from you. Hold each unit with its cable socket pointing **up**. Hook its lower end behind the two small lips, then press the upper end toward the tube until both side clips snap over it. To remove it, bend one clip outward.
+Stand `trap_body_front` on its entrance end with the cable channel facing away from you. Hold each unit with its cable socket pointing **up**. Hook its lower end behind the two small lips and lay it flat. Then snap a `unit_strap` over it, across the band just below its cable socket, until both hooks click into the sides of the pad. To remove it, pull the strap off by its two ears.
 
 | Position | Unit | Faces |
 |----------|------|-------|
@@ -56,7 +56,7 @@ Switch off and unplug the trap first.
 
 - **After each catch:** empty the canister within a day, with gloves and a mask. With the power back on, set **Capture Count** to 0.
 - **Monthly:** wipe the ToF and TMOS PIR windows with a soft cloth, clear debris and check that all plugs are firmly in.
-- **Every three months:** test the cord switch and look for chewing, cracks and loose joint clips.
+- **Every three months:** test the cord switch and look for chewing, cracks and loose clips or straps.
 - **Yearly:** check the socket, cord and plugs for damage or heat marks. Replace them if in doubt.
 
 ### Clean the trap
@@ -75,7 +75,7 @@ Let everything dry before you put the electronics back. Printed plastic is hard 
 | Section | Joint clips | Also |
 |---------|-------------|------|
 | `trap_ramp_entrance` | 3 | Nothing, no cable runs through it |
-| `trap_body_front` | 6 | Free the cable, then unclip the sensors, hub and display |
+| `trap_body_front` | 6 | Free the cable, then take off the sensors, hub and display |
 | `bait_station` | 6 | Free the cable |
 | `vacuum_adapter_universal` | 3 | Pull off the hose, take out the [socket](#3-socket) and free the cable |
 

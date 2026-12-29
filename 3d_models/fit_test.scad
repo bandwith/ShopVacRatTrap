@@ -1,13 +1,13 @@
 // ShopVac Rat Trap - Fit Test
-// Print two of these and one joint_clip before the large parts. The pieces have the real
-// joint on both ends, so one plugs onto the other, and a real sensor clip on the inside.
+// Print two of these, one joint_clip and one unit_strap before the large parts. The pieces have the real
+// joint on both ends, so one plugs onto the other, and a real sensor seat on the inside.
 
 include <trap_modules.scad>
 
 module fit_test() {
     body = 30;
     width = 64;
-    pad_x = 41;                         // Plane the sensor rests on
+    pad_x = 38;                         // Plane the sensor rests on
     unit_z = 13;
     lap = lip_length + inner_taper_h;   // The other piece's lip slides in up to here
 
@@ -25,17 +25,22 @@ module fit_test() {
     }
 
     // Sensor pad: free of the wall at the bottom, where the lip goes
-    intersection() {
-        translate([pad_x, -14, 0])
-            cube([10, 28, unit_z + unit_length + 1]);
-        union() {
-            cylinder(d=tube_id - 1.6, h=100);
-            translate([0, 0, lap + 0.5]) cylinder(d=tube_id + wall_thickness, h=100);
+    difference() {
+        intersection() {
+            translate([pad_x, -unit_pad_half, 0])
+                cube([12, 2*unit_pad_half, unit_z + unit_length + 4.5]);
+            union() {
+                cylinder(d=tube_id - 1.6, h=100);
+                translate([0, 0, lap + 0.5]) cylinder(d=tube_id + wall_thickness, h=100);
+            }
         }
+        translate([pad_x, 0, unit_z])
+            rotate([0, 0, 180])
+                strap_notches(unit_length);
     }
     translate([pad_x, 0, unit_z])
         rotate([0, 0, 180])
-            unit_clip(unit_length);
+            unit_seat(unit_length);
 }
 
 // ========== RENDER ==========
