@@ -33,3 +33,10 @@ def test_documented_entities_exist() -> None:
     }
     assert used
     assert used - _entity_ids() == set()
+
+
+def test_alerts_use_names_of_the_firmware() -> None:
+    const = (ROOT / "custom_components/rat_trap/const.py").read_text(encoding="utf-8")
+    names = re.findall(r'^[A-Z]+ = \("\w+", "(.+)"\)$', const, re.M)
+    assert len(names) == 6
+    assert {f"rat_trap_{_slug(name)}" for name in names} <= _entity_ids()

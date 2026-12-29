@@ -1,0 +1,48 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Add the trap to the ESPHome integration first.",
+        "data": {
+          "device_id": "Rat trap",
+          "targets": "Send alerts to",
+          "alerts": "Alerts"
+        }
+      }
+    },
+    "error": {
+      "not_a_trap": "This ESPHome device is not a rat trap, or its firmware is too old."
+    },
+    "abort": {
+      "already_configured": "This trap already has alerts. Change them with the gear icon."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "targets": "Send alerts to",
+          "alerts": "Alerts"
+        }
+      }
+    }
+  },
+  "selector": {
+    "alerts": {
+      "options": {
+        "caught": "Caught a rodent",
+        "fault": "Fault, such as a stuck relay or a full tube",
+        "offline": "Trap offline for 10 minutes",
+        "empty": "Every morning until the canister is emptied",
+        "visited": "Visited but not caught",
+        "bait": "No visitor for 14 days",
+        "maintenance": "Monthly maintenance"
+      }
+    }
+  },
+  "exceptions": {
+    "trap_missing": {
+      "message": "The trap was not found in the ESPHome integration."
+    }
+  }
+}

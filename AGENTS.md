@@ -9,6 +9,7 @@
 | Test Python file | `uv run pytest path/to/test_file.py` |
 | Test 3D models | `uv run pytest tests/test_3d_models.py` |
 | Simulate the trap | `uv run --group firmware esphome compile tests/firmware/trap_sim.yaml && tests/firmware/.esphome/build/trap-sim/.pioenvs/trap-sim/program` |
+| Test HA integration | `uv run --no-project --python 3.14 --with pytest-homeassistant==2026.12.4 pytest -c tests/home_assistant/pytest.ini tests/home_assistant` |
 | Lint Python file | `uv run ruff check --fix path/to/file.py` |
 | Format Python file | `uv run ruff format path/to/file.py` |
 | Run git hooks on file | `uv run prek run --files path/to/file` |
