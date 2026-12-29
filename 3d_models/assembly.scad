@@ -129,7 +129,7 @@ module placed_joint_clips(e=0) {
         translate([x, 0, _ground_offset])
             rotate([90, 0, 90])
                 rotate([0, 0, a])
-                    translate([e, 6, 0])
+                    translate([e, 4.5, 0])
                         rotate([90, 0, 0])
                             joint_clip();
 }

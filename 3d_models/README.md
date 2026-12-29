@@ -29,15 +29,31 @@ The other parts are in the [Bill of Materials](../docs/hardware/bom.md). Continu
 | Setting | Value |
 |---------|-------|
 | Material | PETG, or ASA in the sun. PLA is too brittle and softens in heat |
-| Layer height | 0.2 mm |
-| Walls | 4 |
-| Infill | 40% |
+| Layer height | 0.28 mm; 0.2 mm for `joint_clip` |
+| Walls | 3; 4 for `joint_clip` |
+| Infill | 15%; 100% for `joint_clip` |
+| Speed | 60 mm/s, outer walls 40 mm/s, first layer and bridges 20 mm/s |
 | Supports | None |
 | Brim | 5 to 8 mm for the tube parts |
 
+The tube walls are 3.2 mm thick, so three walls from each side fill most of them. More infill only fills the base.
+
+| Part | Time | PETG |
+|------|------|------|
+| `fit_test`, each | 1.5 h | 29 g |
+| `joint_clip`, each | 0.3 h | 3 g |
+| `trap_body_front` | 14 h | 288 g |
+| `trap_ramp_entrance` | 13.5 h | 283 g |
+| `bait_station` | 10 h | 208 g |
+| `bait_station_camera`, instead of `bait_station` | 10.5 h | 215 g |
+| `vacuum_adapter_universal` | 9 h | 197 g |
+| `bait_cap` | 0.5 h | 8 g |
+
+The trap needs about 50 hours and 1 kg of PETG, plus the fit test and spares, so buy **two 1 kg spools**. The numbers are from PrusaSlicer for a basic 220 mm printer with a 0.4 mm nozzle.
+
 ## Fit test
 
-Print two `fit_test` and one `joint_clip` with the settings you will use for the trap. They have the real joint and a real sensor clip, so a bad fit costs you a small print and not a whole section.
+Print two `fit_test` and one `joint_clip` with the settings above. They have the real joint and a real sensor clip, so a bad fit costs you a small print and not a whole section.
 
 1. Plug one test piece onto the other. They should slide together by hand until the rims meet.
 2. Push the clip over both rims, thick arm toward the piece on top (the one whose lip is free). It should click and stay on.
@@ -60,7 +76,7 @@ The models allow for this: 0.4 mm gaps, bevels where a squashed first layer woul
 
 - Print one large part at a time, so a failure costs one part.
 - Use a brim of 5 to 8 mm, a clean bed and no draft, because the tall parts pull at the bed. Cut the brim out of the clip cutouts and the socket.
-- Slow down to about 40 mm/s, and 20 mm/s for the first layer.
+- If corners curl or walls look rough, print at 40 mm/s. It takes about a quarter longer.
 - Do not scale the parts to make them fit. The bought parts would no longer fit.
 
 ## How the parts join

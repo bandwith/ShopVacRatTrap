@@ -380,7 +380,7 @@ def test_joint_clip_cutout_ceiling_is_one_bridge() -> None:
         for tri in _parse_stl(MODELS_DIR / "fit_test.stl")
         if len({round(v[2], 3) for v in tri}) == 1
         and 44 < tri[0][2] < 46
-        and all(abs(v[1]) < 6.5 and v[0] > 56 for v in tri)
+        and all(abs(v[1]) < 5 and v[0] > 56 for v in tri)
     }
     assert ceilings == {45.2}
 
@@ -430,6 +430,8 @@ def test_component_allowances_and_rodent_resistance() -> None:
     assert catch >= 0.5
     assert gap + get_num(trap_mods, "joint_flex_depth") > catch
     assert 1.5 * tongue * catch / length**2 < 0.03
+    # Cheap printers sag on bridges longer than this
+    assert get_num(trap_mods, "joint_clip_width") + 2 * tol < 10
     # Stiff arms, and enough flange left above the recess that they press on
     assert get_num(trap_mods, "joint_clip_arm") >= 4
     # The male cutout is 0.5mm wider than its arm; the other arm must not fit in it
