@@ -33,7 +33,7 @@ M5Stack's schematic shows the low-voltage side separated from the mains by the s
 | Sensors and hub | about 0.05A |
 | **Trap** | **about 0.45A** |
 | Camera, WiFi sending | about 0.35A |
-| Camera light at half brightness | about 0.05A |
+| Camera's infrared lights | about 0.05A |
 | **Trap and camera** | **about 0.85A** |
 
 The socket's supply module gives about **1A**, so it can also run the [camera](camera.md). The total only occurs if both WiFi radios send while the relay is on. If the supply is overloaded, the controller restarts and the relay turns off.

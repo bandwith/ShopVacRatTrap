@@ -4,7 +4,7 @@
 
 ### How much does it cost?
 
-About $57 in parts, plus shipping, filament, bolts and a shop vacuum. The [optional camera](../hardware/camera.md) adds about $21, the [optional screen](../hardware/screen.md) $16.50.
+About $57 in parts, plus shipping, filament, bolts and a shop vacuum. The [optional camera](../hardware/camera.md) adds about $19, the [optional screen](../hardware/screen.md) $16.50.
 
 ### Do I need to solder, code or wire mains?
 
@@ -48,7 +48,7 @@ Yes, with the [optional camera](../hardware/camera.md).
 
 Only M5Stack's small Atom controllers fit the pins on the socket. Of those, the [AtomS3R with a screen](../hardware/screen.md) adds the most. Larger ones, such as the CoreS3, only fit the socket's Grove port, which has no power readings, so the trap could not notice a stuck relay or an overload.
 
-An Atom with a built-in camera would fit the socket, but there it cannot see into the tube. The separate camera stays.
+An Atom with a built-in camera would fit the socket, but there it cannot see into the tube. M5Stack's separate camera is focused at 0.6 m, too far for this tube, so the trap uses one from DFRobot.
 
 ### Can I add a battery for power cuts?
 

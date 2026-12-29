@@ -1,6 +1,6 @@
 ---
-# Optional camera: M5Stack Unit CamS3-5MP plus RGB Unit, powered by the AtomS3R's USB-C socket.
-# Pins and camera settings are from M5Stack's ESPHome guide for the unit.
+# Optional camera: DFRobot ESP32-S3 AI Camera (DFR1154), powered by the AtomS3R's USB-C socket.
+# Pins are from DFRobot's wiki.
 esphome:
   name: rat-trap-camera
   friendly_name: Rat Trap Camera
@@ -16,7 +16,6 @@ psram:
   speed: 80MHz
 
 logger:
-  hardware_uart: UART0 # frees the USB pins, GPIO20 drives the light
 
 api:
   reboot_timeout: 0s
@@ -38,33 +37,35 @@ captive_portal:
 
 i2c:
   - id: camera_i2c
-    sda: GPIO17
-    scl: GPIO41
+    sda: GPIO8
+    scl: GPIO9
 
 esp32_camera:
   name: None # entity is camera.rat_trap_camera
   i2c_id: camera_i2c
   external_clock:
-    pin: GPIO11
+    pin: GPIO5
     frequency: 20MHz
-  data_pins: [GPIO6, GPIO15, GPIO16, GPIO7, GPIO5, GPIO10, GPIO4, GPIO13]
-  vsync_pin: GPIO42
-  href_pin: GPIO18
-  pixel_clock_pin: GPIO12
-  reset_pin: GPIO21
-  # The lens is focused at 0.6 m, so more pixels would only show more blur
-  resolution: 640x480
+  data_pins: [GPIO16, GPIO18, GPIO21, GPIO17, GPIO14, GPIO7, GPIO6, GPIO4]
+  vsync_pin: GPIO1
+  href_pin: GPIO2
+  pixel_clock_pin: GPIO15
+  # The board comes with an OV3660 or a GC2145 sensor. The GC2145 cannot make JPEGs,
+  # so the controller does it for both.
+  pixel_format: RGB565
   jpeg_quality: 12
+  resolution: 640x480
   idle_framerate: 0 fps # pictures only on request
 
+output:
+  - platform: gpio
+    id: infrared
+    pin: GPIO47
+
 light:
-  - platform: esp32_rmt_led_strip
-    name: Light
-    pin: GPIO20
-    chipset: SK6812
-    channel_colors: GRB
-    num_leds: 3
-    default_transition_length: 0s
+  - platform: binary
+    name: Light # infrared, invisible
+    output: infrared
     restore_mode: ALWAYS_OFF
 
 # Passes nearby Bluetooth signals to Home Assistant, for example for Bermuda

@@ -41,8 +41,8 @@ HARDWARE_DRIVERS: dict[str, frozenset[tuple[str, str]]] = {
     "hlw8032": frozenset({("M5Stack", "K055")}),
     "vl53l0x": frozenset({("M5Stack", "U010")}),
     "sths34pf80": frozenset({("M5Stack", "U185")}),
-    "esp32_camera": frozenset({("M5Stack", "U174-B")}),
-    "psram": frozenset({("M5Stack", "U174-B"), ("M5Stack", "C126-V1B")}),
+    "esp32_camera": frozenset({("DFRobot", "DFR1154")}),
+    "psram": frozenset({("DFRobot", "DFR1154"), ("M5Stack", "C126-V1B")}),
     "mipi_spi": frozenset({("M5Stack", "C126-V1B")}),  # screen of the AtomS3R
 }
 
@@ -84,6 +84,7 @@ SOFTWARE_DRIVERS: frozenset[str] = frozenset(
         # platforms
         "template",
         "gpio",  # pin binding; physical parts are covered by the pin audit
+        "binary",  # on/off light on such a pin
         "restart",
         "uptime",
         "version",
@@ -97,6 +98,7 @@ SOFTWARE_DRIVERS: frozenset[str] = frozenset(
 # Accepted gaps. Key: (check, subject). Value: reason.
 KNOWN_GAPS: dict[tuple[str, str], str] = {
     ("single-distributor", "SW1"): "switched power cord: M5Stack does not sell one",
+    ("single-distributor", "CAM1"): "optional camera: M5Stack's cannot focus this close",
 }
 
 _TOP_LEVEL_KEY = re.compile(r"^([a-z0-9_]+):", re.MULTILINE)

@@ -33,7 +33,7 @@ _ramp_length = 150;
 _ramp_advance = _ramp_length + _flange_thickness;                 // 155mm (Joint 1)
 _body_length = 125;
 _body_advance = _joint_height + _body_length + _flange_thickness; // 145mm (Joints 2 & 4)
-_bait_length = with_camera ? 125 : 80;
+_bait_length = 80;
 _bait_advance = _joint_height + _bait_length + _flange_thickness; // 100mm (Joint 3)
 
 // Axial positions of the 5 inline tube sections along +X
@@ -44,7 +44,7 @@ _x_rear = _x_bait + _bait_advance;                      // 400mm
 _x_adapter = _x_rear + _body_advance;                   // 545mm
 
 // Bait port parameters matching bait_station.scad & trap_modules.scad
-_bait_port_z = with_camera ? 105 : 55;                  // Along the bait station
+_bait_port_z = 55;                                      // Along the bait station
 _bait_port_tip_r = _tube_od / 2 + 15;                   // 65.8mm from tube axis
 _bait_slot_base_r = _bait_port_tip_r - 4.8;             // 61.0mm lock slot base (above gusset)
 _bait_cap_height = 10;
@@ -64,6 +64,14 @@ module atom_socket_placeholder() {
 
 module unit_placeholder(length=32) {
     color("white") translate([0, -12, 0]) cube([8, 24, length]);
+}
+
+module camera_placeholder() {
+    color("black") {
+        translate([0, -21, 0]) cube([1.6, 42, 42]);                                  // Board
+        translate([-10, 0, 14.9]) rotate([0, 90, 0]) cylinder(d=10.5, h=10);         // Lens
+    }
+    color("silver") translate([1.6, -11.2, 35]) cube([3.2, 9, 8]);                   // USB-C socket
 }
 
 // ========== PART PLACEMENT MODULES (in assembly frame) ==========
@@ -163,10 +171,9 @@ module full_assembly() {
         if (with_camera)
             translate([_x_bait + e, 0, _ground_offset])
                 rotate([90, 0, 90])
-                    for (u = [[180, 20, 32], [180, 75, 40]])
-                        rotate([0, 0, u[0]])
-                            translate([55, 0, u[1]])
-                                unit_placeholder(u[2]);
+                    rotate([0, 0, 180])
+                        translate([60, 0, 18])
+                            camera_placeholder();
     }
 }
 

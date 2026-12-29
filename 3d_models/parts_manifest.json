@@ -32,7 +32,7 @@
       "scad_file": "3d_models/bait_station_camera.scad",
       "stl_file": "3d_models/bait_station_camera.stl",
       "quantity": 1,
-      "description": "Optional: replaces bait_station, adds mounts for a camera and its light",
+      "description": "Optional: replaces bait_station, adds a holder for the camera",
       "assembly_module": "placed_bait_station_camera"
     },
     {

@@ -102,10 +102,10 @@ def test_known_gaps_are_still_real():
     assert not stale, f"remove resolved waivers from KNOWN_GAPS: {sorted(stale)}"
 
 
-def test_repository_bom_waives_only_the_power_cord():
+def test_repository_bom_waives_only_the_power_cord_and_camera():
     """Everything except the power cord must be orderable in the M5Stack cart."""
     waived = [(f.check, f.subject) for f in _repo_findings() if f.waived]
-    assert waived == [("single-distributor", "SW1")]
+    assert sorted(waived) == [("single-distributor", "CAM1"), ("single-distributor", "SW1")]
 
 
 def test_cli_exit_code(tmp_path, capsys):

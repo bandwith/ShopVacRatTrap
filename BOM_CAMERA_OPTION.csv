@@ -1,3 +1,2 @@
 Manufacturer,Manufacturer Part Number,Description,Quantity,Reference Designator,Distributor,Distributor Part Number,Unit Price,Extended Price
-M5Stack,U174-B,Unit CamS3-5MP - WiFi camera with USB-C adapter,1,CAM1,M5Stack,U174-B,17.50,17.50
-M5Stack,U003,RGB Unit - 3 LED light,1,LIGHT1,M5Stack,U003,3.95,3.95
+DFRobot,DFR1154,ESP32-S3 AI Camera - WiFi camera with infrared lights,1,CAM1,DFRobot,DFR1154,18.90,18.90
