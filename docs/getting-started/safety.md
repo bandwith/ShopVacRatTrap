@@ -12,7 +12,7 @@ You do not wire any mains. The hazards below remain.
 - **A two-prong, double-insulated plug**, unless you have checked the ground. M5Stack's schematic does not show the outlet's ground hole connected. For a three-prong vacuum, unplug everything and use a multimeter to confirm that the ground hole connects to the middle pin of the power inlet. Never use an adapter or cut off the ground pin.
 - **A hose of 2.5 inches or more inside.** A rat gets stuck in a smaller one.
 
-The socket has a Japanese PSE rating. We found no US (UL) listing and no motor rating for it.
+The socket has a Japanese PSE rating. We found no US (UL) listing and no motor rating for it. Its schematic names the relay: 932-5VDC-SL-AHG, sold as 16A. The [relay's datasheet](https://item.szlcsc.com/378511.html) gives that rating for plain loads such as heaters, not for motors. The schematic also shows no part that absorbs the sparks a motor makes when it switches off. They wear the contacts until the relay may stick on, so stay at 8A or less.
 
 ## Before you start
 
@@ -25,6 +25,8 @@ The socket has a Japanese PSE rating. We found no US (UL) listing and no motor r
 **Use the switch on the power cord.** It cuts the mains to everything, even if the controller has crashed or the relay has stuck. Keep it within reach and test it at setup and every three months.
 
 The button on the Atom Lite also stops the vacuum, but only while the firmware runs and the relay works. It **cannot** stop a stuck relay.
+
+**The socket has a button of its own. It does nothing in this trap**, so never use it to stop the vacuum.
 
 After you switch the power back on, the trap is armed again if it was armed before.
 
