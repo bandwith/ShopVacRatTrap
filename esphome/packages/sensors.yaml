@@ -26,7 +26,6 @@ sensor:
   # M5Stack ToF Unit. No averaging filter: it would hide the NaN the driver
   # publishes when nothing is in range and keep the last distance alive.
   - platform: vl53l0x
-    name: ToF Distance
     id: distance_sensor
     i2c_id: bus_a
     update_interval: 100ms
@@ -35,6 +34,13 @@ sensor:
     filters:
       - multiply: 1000 # driver reports metres
       - timeout: 1s # NaN when the unit stops answering
+
+  # Ten readings a second would fill Home Assistant's database
+  - platform: copy
+    source_id: distance_sensor
+    name: ToF Distance
+    filters:
+      - throttle_with_priority: 1s # lets NaN through at once
 
   - platform: hlw8032
     uart_id: meter_uart

@@ -12,7 +12,7 @@ python .github/scripts/build.py --build 3d_models/bait_cap.scad  # one part
 python .github/scripts/build.py --generate-report                # only the report
 ```
 
-A file whose shape did not change stays as it is. `stl-generation.yml` builds all parts. If someone merges a model without its new STL, it opens a pull request with it.
+A file whose shape did not change stays as it is. `stl-generation.yml` builds all parts on GitHub and fails if a committed file is out of date.
 
 ## `bom_audit.py`: parts list check
 

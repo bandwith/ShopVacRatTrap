@@ -29,13 +29,13 @@ If it does not appear, add the **ESPHome** integration by hand with the trap's I
 | `binary_sensor.rat_trap_tube_occupied` | Distance or body heat sees something | |
 | `binary_sensor.rat_trap_vacuum_overload` | Vacuum draws more than 1000W | |
 | `binary_sensor.rat_trap_relay_stuck` | Power flows with the relay off | |
-| `binary_sensor.rat_trap_sensor_problem` | A sensor does not answer, so the trap cannot fire | |
+| `binary_sensor.rat_trap_sensor_problem` | A sensor or the power meter does not answer | |
 
 ### Controls
 
 | Entity ID | Description | Range |
 |-----------|-------------|-------|
-| `switch.rat_trap_system_armed` | Arm or disarm the trap | |
+| `switch.rat_trap_system_armed` | Arm the trap, or stop and disarm it | |
 | `switch.rat_trap_manual_trigger` | Run the vacuum now, if the trap is armed | |
 | `number.rat_trap_capture_count` | Captures since you last set it to 0. Counts a run when the vacuum ran and the tube was clear afterwards | 0-10000 |
 | `number.rat_trap_detection_near_bound` | Nearest distance that counts | 10-200 mm |

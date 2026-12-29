@@ -19,9 +19,15 @@ switch:
           id(last_trigger_time) = millis();
           id(last_fault) = "none";
           id(last_fault_sensor).update();
+    # Every way to disarm ends here, so also "Disarm" in Home Assistant stops the vacuum.
     # Save now, or a power cut within ESPHome's 60s write interval re-arms the trap.
     # The fault text and count reach the save queue up to 1s later, hence the second save.
     on_turn_off:
+      - switch.turn_off: vacuum_relay
+      - script.stop: activate_trap_sequence
+      - binary_sensor.template.publish:
+          id: trap_triggered
+          state: false
       - lambda: global_preferences->sync();
       - delay: 2s
       - lambda: global_preferences->sync();
@@ -53,17 +59,24 @@ binary_sensor:
           id: report_fault
           reason: Relay stuck on - switch off at the power cord
 
-  # The trap cannot fire without both units, and the checks above are blind without
-  # the meter (only counted if it ever worked: it is missing on USB power). The units are only set up at start, so a
-  # restart brings back one that was unplugged for a moment.
+  # Without these the trap cannot fire, and an empty tube looks the same as a full one
+  - platform: template
+    id: units_silent
+    lambda: |-
+      return id(ir_presence).is_failed() || id(ir_presence).status_has_warning() ||
+             id(distance_sensor).is_failed() || id(distance_sensor).status_has_warning();
+
+  # The checks above are blind without the meter. It only counts if it ever worked,
+  # because it is missing while a new controller runs on USB power. A restart brings
+  # back a unit that is only set up at start.
   - platform: template
     name: Sensor Problem
     id: sensor_problem
     device_class: problem
     lambda: |-
-      return id(ir_presence).is_failed() || id(ir_presence).status_has_warning() ||
-             id(distance_sensor).is_failed() || id(distance_sensor).status_has_warning() ||
-             (id(vacuum_power).has_state() && std::isnan(id(vacuum_power).state));
+      const bool no_meter = std::isnan(id(vacuum_power).state);
+      if (!no_meter) id(meter_seen) = true;
+      return id(units_silent).state || (no_meter && id(meter_seen));
     filters:
       - delayed_on: 10s
     on_press:
@@ -82,12 +95,7 @@ script:
   - id: safety_disarm
     then:
       - logger.log: Trap stopped and disarmed
-      - switch.turn_off: vacuum_relay
-      - script.stop: activate_trap_sequence
-      - binary_sensor.template.publish:
-          id: trap_triggered
-          state: false
-      - switch.turn_off: system_armed
+      - switch.turn_off: system_armed # its on_turn_off stops the vacuum
 
   # Records and stops the trap
   - id: report_fault
@@ -109,6 +117,11 @@ script:
           id(fault_count_sensor).update();
 
 globals:
+  - id: meter_seen
+    type: bool
+    restore_value: true
+    initial_value: "false"
+
   - id: fault_count
     type: int
     restore_value: true

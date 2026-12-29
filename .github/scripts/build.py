@@ -12,20 +12,14 @@ MANIFEST_FILE = os.path.join(MODELS_DIR, "parts_manifest.json")
 
 
 def load_manifest() -> dict:
-    """Load the single source of truth parts manifest if present."""
-    if os.path.exists(MANIFEST_FILE):
-        with open(MANIFEST_FILE, encoding="utf-8") as f:
-            return json.load(f)
-    return {}
+    """Load the single source of truth parts manifest."""
+    with open(MANIFEST_FILE, encoding="utf-8") as f:
+        return json.load(f)
 
 
 # Library files that only define modules/constants and have no top-level
-# geometry, so they must never be rendered to STL. Centralized here (rather
-# than duplicated per function) so every code path agrees on what to skip.
-_manifest_data = load_manifest()
-MODULE_ONLY_FILES = tuple(
-    _manifest_data.get("library_files", ["trap_modules.scad", "helpers.scad"])
-)
+# geometry, so they must never be rendered to STL.
+MODULE_ONLY_FILES = tuple(load_manifest()["library_files"])
 
 
 def _is_module_only(file_path: str) -> bool:
@@ -39,45 +33,28 @@ def _is_module_only(file_path: str) -> bool:
     return False
 
 
-def _iterate_model_files(extension: str):
-    """Iterates through files in MODELS_DIR with a specific extension."""
-    for root, _, files in os.walk(MODELS_DIR):
-        for file in files:
-            if file.endswith(extension):
-                yield os.path.join(root, file)
-
-
 def get_all_scad_files():
     """Get a sorted list of all SCAD files (excluding module-only library files)."""
-    scad_files = []
-    for file_path in _iterate_model_files(SCAD_EXTENSION):
-        if not _is_module_only(file_path):
-            scad_files.append(file_path)
-    return sorted(scad_files)
+    return sorted(
+        os.path.join(MODELS_DIR, file)
+        for file in os.listdir(MODELS_DIR)
+        if file.endswith(SCAD_EXTENSION) and not _is_module_only(file)
+    )
 
 
 def generate_build_report():
     """Generate a build report for the STL files from the manifest."""
-    manifest = load_manifest()
-    parts = manifest.get("parts", [])
     report = []
     report.append("# STL Build Report")
     report.append("")
     report.append("| Part | Qty | SCAD File | STL File | Description |")
     report.append("|------|-----|-----------|----------|-------------|")
-    if parts:
-        for part in parts:
-            name = part["name"]
-            qty = part.get("quantity", 1)
-            scad = os.path.basename(part["scad_file"])
-            stl = os.path.basename(part["stl_file"])
-            desc = part.get("description", "")
-            report.append(f"| {name} | {qty} | {scad} | {stl} | {desc} |")
-    else:
-        for stl_path in sorted(_iterate_model_files(STL_EXTENSION)):
-            file = os.path.basename(stl_path)
-            scad_file = file.replace(STL_EXTENSION, SCAD_EXTENSION)
-            report.append(f"| {file} | 1 | {scad_file} | {file} | - |")
+    for part in load_manifest()["parts"]:
+        scad = os.path.basename(part["scad_file"])
+        stl = os.path.basename(part["stl_file"])
+        report.append(
+            f"| {part['name']} | {part['quantity']} | {scad} | {stl} | {part['description']} |"
+        )
 
     report.append("")
     report.append(
@@ -87,11 +64,10 @@ def generate_build_report():
         f.write("\n".join(report) + "\n")
 
 
-def _triangles(stl_file):
-    """Triangles of an ASCII STL without their order, which differs between OpenSCAD runs."""
+def _corners(stl_file):
+    """Corner points of an ASCII STL. OpenSCAD runs differ in the order and split of flat faces."""
     with open(stl_file, encoding="utf-8") as f:
-        points = [line.strip() for line in f if line.strip().startswith("vertex")]
-    return sorted(tuple(sorted(points[i : i + 3])) for i in range(0, len(points), 3))
+        return {line.strip() for line in f if line.strip().startswith("vertex")}
 
 
 def build_stl_files(scad_files):
@@ -118,7 +94,7 @@ def build_stl_files(scad_files):
             print(f"Stdout: {e.stdout}")
             print(f"Stderr: {e.stderr}")
             exit(1)
-        if os.path.exists(stl_file) and _triangles(stl_file) == _triangles(new_file):
+        if os.path.exists(stl_file) and _corners(stl_file) == _corners(new_file):
             os.remove(new_file)
         else:
             os.replace(new_file, stl_file)

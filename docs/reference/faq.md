@@ -78,7 +78,7 @@ Yes, any Grove I2C unit with an address other than 0x29 or 0x5A. One hub output 
 
 ### Can I leave a sensor out?
 
-Yes, but every use of it has to go. For the distance sensor, for example: remove it from `sensors.yaml`, from **Tube Occupied**, **Rodent Detected** and **Run Diagnostics** in `rat-trap-base.yaml`, and from **Sensor Problem** in `safety.yaml`. `esphome config` names many uses you missed. Fewer signals mean more false triggers.
+Yes, but every use of it has to go. For the distance sensor, for example: remove it from `sensors.yaml`, from **Tube Occupied**, **Rodent Detected** and **Run Diagnostics** in `rat-trap-base.yaml`, and from `units_silent` in `safety.yaml`. `esphome config` names many uses you missed. Fewer signals mean more false triggers.
 
 ### Can I sell it?
 

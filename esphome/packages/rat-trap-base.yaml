@@ -95,7 +95,7 @@ switch:
 
 script:
   # Only counts a capture when the vacuum ran and the tube is clear afterwards.
-  # safety_disarm stops this script, so an aborted run is not counted either.
+  # Disarming stops this script, so an aborted run is not counted either.
   # report_fault must stay the last step of its branch for the same reason.
   - id: activate_trap_sequence
     mode: single
@@ -130,15 +130,15 @@ script:
                       state: false
                   - wait_until:
                       condition:
-                        binary_sensor.is_off: tube_occupied
+                        lambda: return !id(tube_occupied).state && !id(units_silent).state;
                       timeout: 10s
                   - if:
                       condition:
-                        binary_sensor.is_on: tube_occupied
+                        lambda: return id(tube_occupied).state || id(units_silent).state;
                       then:
                         - script.execute:
                             id: report_fault
-                            reason: Tube not clear after the run - check the trap
+                            reason: Tube not clear, or a sensor failed - check the trap
                       else:
                         - number.increment:
                             id: capture_count
@@ -157,7 +157,7 @@ button:
           std::string failed;
           if (!id(distance_sensor).has_state() || id(distance_sensor).status_has_warning()) failed += "ToF unit, ";
           if (!id(ir_presence).has_state() || id(ir_presence).status_has_warning()) failed += "TMOS PIR unit, ";
-          if (!id(vacuum_power).has_state()) failed += "power meter, ";
+          if (std::isnan(id(vacuum_power).state)) failed += "power meter, ";
           if (failed.empty()) {
             ESP_LOGI("diagnostics", "All sensors respond");
             id(last_fault) = "none";

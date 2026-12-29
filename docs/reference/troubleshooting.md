@@ -55,7 +55,7 @@ Restart the trap, wait a minute and press **Run Diagnostics**. **Last Fault** th
 
 ## Loading firmware
 
-- Take the Atom Lite off the socket first.
+- Take the Atom Lite off the socket first. If it has been on the socket before, it then shows yellow, because the power meter is missing.
 - No port shown: use a USB cable that carries data. On Linux, add yourself to the `dialout` group and log in again.
 - Update over WiFi fails: load it over USB.
 

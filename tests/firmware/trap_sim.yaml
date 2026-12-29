@@ -68,7 +68,7 @@ esphome:
       - lambda: check(id(vacuum_relay).state, "must fire when the cooldown ends");
 
       - logger.log: 4. Stopping and arming
-      - script.execute: safety_disarm
+      - switch.turn_off: system_armed # as Home Assistant does
       - delay: 100ms
       - lambda: check(!id(vacuum_relay).state && !id(system_armed).state, "stop must act at once");
       - switch.turn_on: manual_trigger
@@ -111,13 +111,18 @@ esphome:
       - lambda: check_fault("Relay stuck", id(last_fault), id(system_armed).state, id(vacuum_relay).state);
       - lambda: id(relay_is_stuck) = false;
 
-      - logger.log: 9. Dead sensor
+      - logger.log: 9. Sensor dies during a run
+      - lambda: id(vacuum_runtime).publish_state(3); id(fake_watts) = 900;
       - switch.turn_on: system_armed
+      - switch.turn_on: manual_trigger
       - lambda: id(distance_sensor).status_set_warning();
       - delay: 11s
       - lambda: |-
           check(id(sensor_problem).state && id(last_fault).find("Sensor") == 0, "a dead sensor must be reported");
           check(id(shown_status) == 1, "a dead sensor must not show as armed");
+      - delay: 4s
+      - lambda: |-
+          check_fault("sensor failed", id(last_fault), id(system_armed).state, id(vacuum_relay).state);
           check(id(capture_count).state == 1, "no fault may count as a capture");
           id(distance_sensor).status_clear_warning();
       - delay: 1s

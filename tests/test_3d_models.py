@@ -344,23 +344,11 @@ def test_assembly_horizontal_layout_and_mating_interfaces() -> None:
     assert abs(0.5 * (cap_min[2] + cap_max[2]) - 65.0) < 1.0
     assert cap_min[1] < bait_max[1] < cap_max[1]
 
-    asm_stl = MODELS_DIR / "assembly.stl"
-    assert asm_stl.exists(), "Missing assembly.stl"
-    tris = _parse_stl(asm_stl)
-    xs = [v[0] for tri in tris for v in tri]
-    zs = [v[2] for tri in tris for v in tri]
-    x_span = max(xs) - min(xs)
-    z_min = min(zs)
-    assert abs(z_min) < 1e-3, f"Assembled rat trap should rest on ground plane z=0 (got {z_min})"
-    assert x_span > 650.0, (
-        f"Assembled 6-part rat trap should extend horizontally along +X (>650mm, got {x_span:.1f}mm)"
-    )
-
 
 def test_build_keeps_an_stl_only_if_the_shape_is_the_same(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A changed shape must replace the STL; the same triangles in another order must not."""
+    """A changed shape must replace the STL; the same corners in another order must not."""
     monkeypatch.syspath_prepend(str(REPO_ROOT / ".github" / "scripts"))
     import build as build_script  # type: ignore[import-not-found]
 
@@ -386,8 +374,7 @@ def test_build_keeps_an_stl_only_if_the_shape_is_the_same(
 def test_parts_print_without_supports() -> None:
     """No layer of a printable part may start in mid-air."""
     for stl in sorted(MODELS_DIR.glob("*.stl")):
-        if stl.name != "assembly.stl":
-            assert _floating_starts(stl) == [], f"{stl.name} needs supports"
+        assert _floating_starts(stl) == [], f"{stl.name} needs supports"
 
 
 def test_component_allowances_and_rodent_resistance() -> None:

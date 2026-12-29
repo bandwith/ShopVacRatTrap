@@ -96,10 +96,12 @@ actions:
 
 The pictures appear under **Media → My media → rat_trap**. They are turned by 90 degrees, because the camera sits along the tube. Nothing deletes old ones.
 
-To get the picture with the [capture alert](../software/home-assistant.md#capture-alert), add this line under its inner `data:`, next to `tag:`. If the camera was offline, it shows an older picture.
+To get the picture with the [capture alert](../software/home-assistant.md#capture-alert), replace its inner `data:` and `tag:` lines with this. If the camera is offline, the alert comes without a picture instead of with an old one.
 
 ```yaml
-        image: /media/local/rat_trap/last.jpg
+      data: >-
+        {{ dict(tag='rat_trap', image='/media/local/rat_trap/last.jpg')
+        if has_value('camera.rat_trap_camera') else dict(tag='rat_trap') }}
 ```
 
 To see it on the trap itself, add the [optional screen](screen.md).

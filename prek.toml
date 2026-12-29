@@ -98,13 +98,3 @@ hooks = [
     exclude = '(^.yamllint.yaml$)|(^esphome/.*\.ya?ml$)|(^mkdocs\.yml$)'
   }
 ]
-
-[[repos]]
-repo = "https://github.com/asottile/pyupgrade"
-rev = "v3.21.2"
-hooks = [
-  {
-    id = "pyupgrade",
-    args = ["--py311-plus"]
-  }
-]

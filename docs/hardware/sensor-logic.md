@@ -24,7 +24,7 @@ The ToF sensor looks across the tube, which is 95mm wide inside, so it sees the 
 
 1. Both signals agree, the trap is armed and the cooldown has passed.
 2. The vacuum runs for the set time (default 8 seconds). If the power meter shows that it did not start, the trap reports a fault and disarms.
-3. The trap checks that the tube is clear. If something is still in front of the sensors after 10 seconds, it reports a fault and disarms, so it does not fire again by itself. Otherwise **Capture Count** goes up by one.
+3. The trap checks that the tube is clear. If something is still in front of the sensors after 10 seconds, or a sensor does not answer, it reports a fault and disarms, so it does not fire again by itself. Otherwise **Capture Count** goes up by one.
 4. The trap waits before it can fire again (default 30 seconds, counted from the start of the run). The same wait starts when you arm it.
 
 If the trap misses, see [Troubleshooting](../reference/troubleshooting.md).
