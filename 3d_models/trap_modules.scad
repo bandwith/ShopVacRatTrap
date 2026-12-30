@@ -61,6 +61,14 @@ cradle_ground_offset = flange_od / 2;
 cradle_width = sqrt(2)*joint_cut_r - 10; // Flat base, clear of the lower joint clip
 
 // ============================================================
+// OPTIONAL PIPE ENTRANCE (pipe_collar and pipe_foot instead of trap_ramp_entrance)
+// ============================================================
+pipe_od = 73;                       // 2-1/2" Schedule 40 PVC; about as wide inside as a 63mm tube (mm)
+pipe_depth = 30;                    // How far the pipe goes into the collar (mm)
+pipe_socket_d = pipe_od + 2*print_tolerance; // (mm)
+pipe_socket_od = pipe_socket_d + 2*wall_thickness; // Stays inside the joint clips (mm)
+
+// ============================================================
 // BAYONET BAIT PORT PARAMETERS (shared by trap_body_front, bait_station, bait_cap)
 // ============================================================
 bait_port_id = 36;                  // Inner bore of bait port (mm)
@@ -139,6 +147,24 @@ module joint_clip_cuts_female() {
             joint_clip_cut(joint_cut_r, flange_od, -1, joint_ledge_depth);
             joint_clip_cut(joint_cut_r, joint_ledge_r, -1, joint_ledge_depth + joint_hook + joint_sag);
         }
+}
+
+// ---------- PIPE SOCKET ----------
+// To subtract. Six thin ribs stay and are crushed by the pipe, so it holds without glue.
+module pipe_socket(h) {
+    rib = print_tolerance + 0.2;
+    difference() {
+        translate([0, 0, -1])
+            cylinder(d=pipe_socket_d, h=h + 1);
+        for (a = [30 : 60 : 330])
+            rotate([0, 0, a])
+                translate([pipe_socket_d/2, 0, -2])
+                    linear_extrude(height=h + 3)
+                        polygon([[-rib, 0], [1, -rib - 1], [1, rib + 1]]);
+    }
+    // Lead-in, also makes room for a squashed first layer
+    translate([0, 0, -0.01])
+        cylinder(d1=pipe_socket_d + 2*first_layer_relief, d2=pipe_socket_d - 2*rib - 0.2, h=2);
 }
 
 // ---------- FEMALE SOCKET POCKET ----------

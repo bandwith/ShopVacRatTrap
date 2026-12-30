@@ -21,8 +21,9 @@ Print one of each, nine `joint_clip` and four `unit_strap`. Print a few spares o
 | `socket_test` | Small slice of the socket cradle, not part of the trap |
 | `joint_clip` | Snap clip for the tube joints, three per joint |
 | `bait_station_camera` | Only for the [optional camera](../docs/hardware/camera.md), instead of `bait_station` |
+| `pipe_collar`, `pipe_foot` | Only for the [optional pipe entrance](#pipe-entrance), instead of `trap_ramp_entrance` |
 
-`assembly.scad` shows the whole trap and is not printed. Set `with_camera = true` to see the camera version. `trap_modules.scad` and `helpers.scad` hold the shared sizes and shapes.
+`assembly.scad` shows the whole trap and is not printed. Set `with_camera = true` or `with_pipe = true` to see the other versions. `trap_modules.scad` and `helpers.scad` hold the shared sizes and shapes.
 
 The other parts are in the [Bill of Materials](../docs/hardware/bom.md). Continue with the [Assembly Guide](../docs/hardware/assembly.md).
 
@@ -52,6 +53,7 @@ The tube walls are 3.2 mm thick, so three walls from each side fill most of them
 | `bait_station_camera`, instead of `bait_station` | 10 h | 154 g |
 | `vacuum_adapter_universal` | 8 h | 141 g |
 | `bait_cap` | 0.5 h | 8 g |
+| `pipe_collar` and `pipe_foot`, instead of `trap_ramp_entrance` | 4.5 h | 83 g |
 
 The trap needs about 45 hours and 750 g of PETG, plus the fit test and spares, so buy **two 1 kg spools**. The numbers are from PrusaSlicer for a basic 220 mm printer with a 0.4 mm nozzle.
 
@@ -63,6 +65,17 @@ The tube is **63 mm wide inside**, about as narrow as a large Norway rat allows.
 > The width comes from calculations, not from a test. Before you print the large parts, check that your vacuum pulls socks filled with 150, 350 and 500 g of rice through a 63 mm paper tube into its tank.
 
 To try another width, change `tube_id` in `trap_modules.scad` (63 to 78 mm), rebuild and print all tube parts and the fit test again. The joint clips and straps stay the same. Then [set the far bound](../docs/hardware/sensor-logic.md#set-the-far-bound).
+
+## Pipe entrance
+
+A piece of PVC pipe can replace `trap_ramp_entrance`. It saves about 7 hours of printing, and its smooth wall gives a rat less grip. No glue, screws or holes are needed.
+
+1. Get **2-1/2 inch Schedule 40** PVC pipe: 73 mm (2.875 inches) outside, about 63 mm inside. It is less common than 2 and 3 inch pipe, which do not fit.
+2. Cut a piece **9 inches (228 mm)** long, with a straight end. Shorter is not safe: the rat must be inside before the first sensor sees it. Scrape off the burrs inside and outside.
+3. Print `pipe_foot` first and push it over one end, flat side down. Thin ribs inside are crushed a little, so it should need a firm push. If it is loose or does not go on, change `pipe_od` in `trap_modules.scad` by 0.2 mm.
+4. Push the other end into `pipe_collar` until it stops, and join the collar to `trap_body_front` with three clips.
+
+Use it only with the 63 mm tube.
 
 ## Fit test
 

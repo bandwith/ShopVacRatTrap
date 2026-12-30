@@ -7,6 +7,8 @@ $fn = 100;
 
 include <trap_modules.scad>
 use <trap_ramp_entrance.scad>
+use <pipe_collar.scad>
+use <pipe_foot.scad>
 use <trap_body_front.scad>
 use <bait_station.scad>
 use <bait_station_camera.scad>
@@ -18,6 +20,7 @@ use <unit_strap.scad>
 // ========== ASSEMBLY PARAMETERS ==========
 
 with_camera = false;                // true = bait_station_camera instead of bait_station
+with_pipe = false;                  // true = PVC pipe instead of trap_ramp_entrance
 
 _joint_height = lip_length + flange_thickness;
 
@@ -79,6 +82,22 @@ module placed_ramp_entrance(e=0) {
     translate([_x_ramp - e, 0, cradle_ground_offset])
         rotate([90, 0, 90])
             trap_ramp_entrance();
+}
+
+_pipe_length = 228;                 // 9 inches
+_collar_length = pipe_depth + (pipe_socket_d - tube_id)/2 + 0.5 + flange_thickness;
+_x_pipe = _x_front - _collar_length + pipe_depth - _pipe_length;
+
+module placed_pipe_collar(e=0) {
+    translate([_x_front - _collar_length - e, 0, cradle_ground_offset])
+        rotate([90, 0, 90])
+            pipe_collar();
+}
+
+module placed_pipe_foot(e=0) {
+    translate([_x_pipe - e, 0, cradle_ground_offset])
+        rotate([90, 0, 90])
+            pipe_foot();
 }
 
 module placed_body_front(e=0) {
@@ -144,7 +163,10 @@ module full_assembly() {
 
     // 1. Entrance Ramp
     color("tan", 0.85)
-        placed_ramp_entrance(e);
+        if (with_pipe) {
+            placed_pipe_collar(e);
+            placed_pipe_foot(e);
+        } else placed_ramp_entrance(e);
 
     // 2. Trap Body
     color("mediumseagreen", 0.75)
@@ -173,6 +195,11 @@ module full_assembly() {
 
     // Bought parts
     if (show_components) {
+        if (with_pipe)
+            color("white", 0.6)
+                translate([_x_pipe - e, 0, cradle_ground_offset])
+                    rotate([0, 90, 0])
+                        tube(length=_pipe_length, od=pipe_od, wall=5.2);
         translate([_x_adapter + 2 * e, 0, cradle_ground_offset])
             rotate([90, 0, 90])
                 translate([-cradle_ground_offset, 35 - cradle_ground_offset, flange_thickness])

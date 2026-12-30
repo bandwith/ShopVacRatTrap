@@ -259,6 +259,13 @@ def test_a_large_rat_is_inside_before_the_first_sensor() -> None:
     assert low and eye
     assert ramp + int(low.group(1)) + int(eye.group(1)) >= 250
 
+    # The guide says to cut the optional pipe to 9 inches
+    collar = max(v[2] for tri in _parse_stl(MODELS_DIR / "pipe_collar.stl") for v in tri) - 9.5
+    depth = re.search(r"pipe_depth\s*=\s*(\d+)", trap_mods)
+    assert depth
+    pipe = 228 - int(depth.group(1)) + collar
+    assert pipe + int(low.group(1)) + int(eye.group(1)) >= 250
+
 
 def _transform_point(
     pt: tuple[float, float, float],
@@ -510,7 +517,7 @@ def test_adapter_lets_a_rat_and_the_hose_through() -> None:
 
 def test_parts_manifest_schema_and_completeness() -> None:
     """The parts manifest must declare all printable parts with valid files and metadata."""
-    assert len(MANIFEST["parts"]) == 10
+    assert len(MANIFEST["parts"]) == 12
     names = set()
     for part in MANIFEST["parts"]:
         name = part["name"]

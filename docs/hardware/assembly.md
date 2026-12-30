@@ -28,6 +28,8 @@ Join the sections in this order, pulling the cable through each channel as you g
 
 `trap_ramp_entrance` → `trap_body_front` → `bait_station` → `vacuum_adapter_universal`
 
+If you use the [pipe entrance](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#pipe-entrance), the pipe with its collar and foot takes the place of `trap_ramp_entrance`.
+
 At each joint, slide the lip into the socket until the flanges meet. Then push three `joint_clip` parts straight in over both flanges, one at each cutout in the rims, until they click. The thicker arm goes toward the hose; the other way round they do not fit.
 
 To open a joint, pull each clip straight out by its two ears. If a clip breaks or gets loose, print a new one.

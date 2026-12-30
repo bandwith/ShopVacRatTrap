@@ -51,6 +51,22 @@
       "assembly_module": "placed_joint_clips"
     },
     {
+      "name": "pipe_collar",
+      "scad_file": "3d_models/pipe_collar.scad",
+      "stl_file": "3d_models/pipe_collar.stl",
+      "quantity": 1,
+      "description": "Optional: joins a 2.5-inch PVC pipe to the trap, instead of trap_ramp_entrance",
+      "assembly_module": "placed_pipe_collar"
+    },
+    {
+      "name": "pipe_foot",
+      "scad_file": "3d_models/pipe_foot.scad",
+      "stl_file": "3d_models/pipe_foot.stl",
+      "quantity": 1,
+      "description": "Optional: holds up the open end of the PVC pipe",
+      "assembly_module": "placed_pipe_foot"
+    },
+    {
       "name": "socket_test",
       "scad_file": "3d_models/socket_test.scad",
       "stl_file": "3d_models/socket_test.stl",
