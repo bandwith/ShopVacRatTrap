@@ -1,11 +1,11 @@
 // ShopVac Rat Trap - Universal Vacuum Adapter
-// Stepped adapter connecting the trap tube (4" PVC) to various shop vac hoses.
+// Connects the trap tube to a 2.5" shop vac hose and holds the Atom Socket.
 // Oriented in printable perspective: female flange flat on build plate (z=0),
-// stepped hose cones tapering upward (+Z) with 45-deg self-supporting transitions.
+// hose grip at the top (+Z).
 // Uses the same assembly transform (rotate([90, 0, 90])) as all other tube sections:
 //   +z_local -> +X_world (along trap axis)
-//   +x_local -> +Y_world (side of trap; Atom Socket cradle outward from x_local = -65mm)
-//   +y_local -> +Z_world (vertical; bottom cradle/bracket base at y_local = -65mm = Z_world 0)
+//   +x_local -> +Y_world (side of trap; Atom Socket cradle on the -X side)
+//   +y_local -> +Z_world (vertical; the bracket stands on the ground)
 
 include <trap_modules.scad>
 
@@ -13,32 +13,21 @@ include <trap_modules.scad>
 
 adapter_wall = 3;                   // Adapter body wall thickness (mm)
 
-// Hose inner diameters (stepped sizes, largest to smallest)
-hose_id_1 = 76.2;                   // 3.0" hose
-hose_id_2 = 63.5;                   // 2.5" hose
-
-// External grip diameters (fit inside each hose with clearance)
-grip_od_1 = hose_id_1 - 2*print_tolerance;  // 75.4mm
-grip_od_2 = hose_id_2 - 2*print_tolerance;  // 62.7mm
-
-// Internal bore diameters (grip OD minus wall on each side)
-bore_id_1 = grip_od_1 - 2*adapter_wall;     // 69.4mm
-bore_id_2 = grip_od_2 - 2*adapter_wall;     // 56.7mm
-
-step_length = 25;                   // Axial pitch of each step section (mm)
-step_taper = 9;                     // Conical transition length between steps (<=42 deg)
-num_steps = 2;                      // A rat does not fit through smaller hoses
-taper_length = 14;                  // Main conical transition from tube_od to grip_od_1
+hose_id = 63.5;                     // 2.5" hose. A rat does not fit through smaller ones (mm)
+grip_od = hose_id - 2*print_tolerance; // Goes into the hose (mm)
+bore_id = grip_od - 2*adapter_wall;
+grip_length = 30;                   // (mm)
+taper_length = 14;                  // From the tube to the grip (mm)
 
 // Atom Socket cradle on the -X side. The socket slides in along -Z, outlets facing
 // outward (-Y_world) and power inlet up (+Z), until the latch clicks over its end.
-bracket_face_x = -cradle_ground_offset; // -65mm, the socket's back rests here
+bracket_face_x = -cradle_ground_offset; // The socket's back rests here
 bracket_thickness = 4;              // Bracket plate thickness along X (mm)
-bracket_height_y = 69;              // y_local = -65..+4mm (Z_world = 0..69mm)
+bracket_height_y = 69;              // From the ground up (mm)
 bracket_length_z = 80;              // z_local = 0..80mm
 gusset_thickness = 5;               // Gusset rib thickness in Y_local (mm)
 
-cradle_y = -30;                     // Socket centreline (y_local, mm)
+cradle_y = 35 - cradle_ground_offset; // Socket centreline, 35mm above the ground (mm)
 cradle_clearance = 0.4;             // Around the socket (mm)
 cradle_wall = 3;                    // Side wall and front lip thickness (mm)
 cradle_lip = 3;                     // Lip reach over the socket's front edges (mm)
@@ -61,7 +50,7 @@ module socket_cradle() {
             translate([-inner_d - cradle_wall, -outer_w/2, 0])
                 cube([inner_d + cradle_wall + 1, outer_w, cradle_top_z]);
             translate([-inner_d, -inner_w/2, flange_thickness])
-                cube([inner_d, inner_w, cradle_top_z]);
+                cube([inner_d + 0.5, inner_w, cradle_top_z]); // Into the plate, which alone forms the back
             translate([-inner_d - cradle_wall - 1, -inner_w/2 + cradle_lip, flange_thickness])
                 cube([cradle_wall + 2, inner_w - 2*cradle_lip, cradle_top_z]);
         }
@@ -75,65 +64,39 @@ module socket_latch() {
     translate([0, cradle_y + latch_width/2, 0])
         rotate([90, 0, 0])
             linear_extrude(height=latch_width)
-                polygon([[x0, latch_root_z - 1], [x0 + latch_thickness, latch_root_z - 1],
+                // Starts inside the plate: flush faces leave zero-area triangles in the STL
+                polygon([[x0, latch_root_z + 1], [x0 + 0.5, latch_root_z - 1], [x0 + latch_thickness, latch_root_z - 1],
                          [x0 + latch_thickness, hook_z + 5], [x0, hook_z + 5],
                          [x0 - latch_hook, hook_z + 1.5], [x0 - latch_hook, hook_z], [x0, hook_z]]);
 }
 
 module vacuum_adapter_universal() {
     joint_height = lip_length + flange_thickness; // 15mm
-    collar_height = bracket_length_z - joint_height - taper_length; // Hose steps start above the bracket
-    steps_start_z = joint_height + collar_height + taper_length; // 80mm
-
-    step_ods = [grip_od_1, grip_od_2];
-    bore_ids = [bore_id_1, bore_id_2];
-    hose_ids = [hose_id_1, hose_id_2];
-
+    grip_z = bracket_length_z;                    // The hose starts above the bracket
+    taper_z = grip_z - taper_length;
 
     difference() {
         union() {
             // --- FEMALE FLANGE JOINT at z=0 (rests flat on build plate) ---
             flange_joint_female(include_cable_conduit=true);
 
-            // --- COLLAR + CONICAL TRANSITION from tube_od to Step 1 ---
+            // --- COLLAR, TAPER AND HOSE GRIP ---
             translate([0, 0, joint_height])
-                cylinder(d=tube_od, h=collar_height);
+                cylinder(d=tube_od, h=taper_z - joint_height);
+            translate([0, 0, taper_z])
+                cylinder(d1=tube_od, d2=grip_od, h=taper_length);
+            translate([0, 0, grip_z])
+                cylinder(d=grip_od, h=grip_length);
 
-            translate([0, 0, joint_height + collar_height])
-                cylinder(d1=tube_od, d2=grip_od_1, h=taper_length);
-
-            // --- STEPPED ADAPTER BODY (continuous connected frustums + cylinders) ---
-            translate([0, 0, steps_start_z]) {
-                // Step 1: full cylindrical length
-                cylinder(d=grip_od_1, h=step_length);
-
-                // Step 2: conical shoulder transition followed by straight grip cylinder
-                for (i = [1 : num_steps - 1]) {
-                    z_step = i * step_length;
-                    translate([0, 0, z_step]) {
-                        cylinder(d1=step_ods[i - 1], d2=step_ods[i], h=step_taper);
-                        translate([0, 0, step_taper])
-                            cylinder(d=step_ods[i], h=step_length - step_taper);
-                    }
-                }
-
-                // Beveled friction ribs near the top of each step (45-deg slopes, zero overhang)
-                for (i = [0 : num_steps - 1]) {
-                    step_od = step_ods[i];
-                    hose_id = hose_ids[i];
-                    rib_od = (step_od + hose_id) / 2;
-                    z_rib = i * step_length + step_length - 5;
-                    translate([0, 0, z_rib]) {
-                        cylinder(d1=step_od, d2=rib_od, h=1);
-                        translate([0, 0, 1])
-                            cylinder(d=rib_od, h=1.5);
-                        translate([0, 0, 2.5])
-                            cylinder(d1=rib_od, d2=step_od, h=1);
-                    }
-                }
+            // Beveled friction rib near the top (45-deg slopes, zero overhang)
+            translate([0, 0, grip_z + grip_length - 5]) {
+                rib_od = (grip_od + hose_id) / 2;
+                cylinder(d1=grip_od, d2=rib_od, h=1);
+                translate([0, 0, 1]) cylinder(d=rib_od, h=1.5);
+                translate([0, 0, 2.5]) cylinder(d1=rib_od, d2=grip_od, h=1);
             }
 
-            // --- SOCKET BRACKET PLATE (-X side, outer face at x_local = -65mm) ---
+            // --- SOCKET BRACKET PLATE (-X side) ---
             translate([bracket_face_x, -cradle_ground_offset, 0])
                 cube([bracket_thickness, bracket_height_y, bracket_length_z]);
 
@@ -146,7 +109,7 @@ module vacuum_adapter_universal() {
             }
 
             // Dual full-height gussets from the plate to the adapter wall, clear of the latch
-            for (gy = [-22, -1]) {
+            for (gy = [cradle_y + 8, cradle_y + 29]) {
                 hull() {
                     translate([bracket_face_x, gy, 0])
                         cube([bracket_thickness, gusset_thickness, bracket_length_z]);
@@ -159,29 +122,13 @@ module vacuum_adapter_universal() {
         // --- FEMALE SOCKET POCKET & TRANSITION ---
         female_pocket();
 
-        // --- INTERNAL BORE (tube_id through joint and collar) ---
+        // --- BORE: tube, taper, hose grip ---
         translate([0, 0, inner_taper_h + lip_length - 0.1])
-            cylinder(d=tube_id, h=joint_height + collar_height - (inner_taper_h + lip_length) + 0.2);
-
-        // --- CONICAL BORE TRANSITION (tube_id to bore_id_1) ---
-        translate([0, 0, joint_height + collar_height - 0.05])
-            cylinder(d1=tube_id, d2=bore_id_1, h=taper_length + 0.1);
-
-        // --- CONTINUOUS STEPPED INTERNAL BORE ---
-        translate([0, 0, steps_start_z]) {
-            // Step 1 bore
-            translate([0, 0, -0.05])
-                cylinder(d=bore_id_1, h=step_length + 0.1);
-
-            // Step 2 conical bore transitions + straight bores
-            for (i = [1 : num_steps - 1]) {
-                z_step = i * step_length;
-                translate([0, 0, z_step - 0.05])
-                    cylinder(d1=bore_ids[i - 1], d2=bore_ids[i], h=step_taper + 0.1);
-                translate([0, 0, z_step + step_taper - 0.05])
-                    cylinder(d=bore_ids[i], h=step_length - step_taper + (i == num_steps - 1 ? 2 : 0.1));
-            }
-        }
+            cylinder(d=tube_id, h=taper_z - (inner_taper_h + lip_length) + 0.15);
+        translate([0, 0, taper_z])
+            cylinder(d1=tube_id, d2=bore_id, h=taper_length + 0.05);
+        translate([0, 0, grip_z])
+            cylinder(d=bore_id, h=grip_length + 1);
 
         // --- ROOM FOR THE LATCH (slots beside it, flex gap behind it) ---
         translate([bracket_face_x - 1, cradle_y - latch_width/2 - 1.5, latch_root_z])

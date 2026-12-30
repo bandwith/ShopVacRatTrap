@@ -14,7 +14,7 @@ module socket_test() {
                 translate([-cradle_ground_offset, -cradle_ground_offset, 0])
                     cube([4, 69, 40]);
             }
-        translate([-150, -53.9, 0])
+        translate([-150, 11.1 - cradle_ground_offset, 0])
             cube([150, 47.8, 12]);
     }
 }

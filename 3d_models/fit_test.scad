@@ -7,7 +7,7 @@ include <trap_modules.scad>
 module fit_test() {
     body = 30;
     width = 64;
-    pad_x = 38;                         // Plane the sensor rests on
+    pad_x = 22;                         // Plane the sensor rests on
     unit_z = 13;
     lap = lip_length + inner_taper_h;   // The other piece's lip slides in up to here
 
@@ -20,7 +20,7 @@ module fit_test() {
                     translate([0, 0, body]) flange_joint_male(include_cable_conduit=false);
                 }
             }
-        translate([30, -width/2, -1])
+        translate([14, -width/2, -1])
             cube([flange_od, width, 100]);
     }
 

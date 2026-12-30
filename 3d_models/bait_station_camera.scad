@@ -16,19 +16,19 @@ led_y = 15.5;                       // Two lights on each side, from the middle 
 led_z = [11.2, 20.3];               // (mm)
 
 board_low_z = 18;                   // Leaves room for the USB-C plug below the top flange
-board_face_x = 60;                  // Plane the board rests on: a 12mm high lens stays out of the tube
+board_face_x = tube_od/2 + 9.2;     // Plane the board rests on: a 12mm high lens stays out of the tube
 pocket_depth = 4;                   // Room for the parts beside the lens (mm)
 pocket_half_width = 18.6;           // Clears the pins of the screw terminal (mm)
 unit_clip_wall = 1.4;               // Side clip thickness; thinner = softer snap (mm)
 unit_clip_reach = 1;                // How far the hooks reach over the board (mm)
-arm_root_x = 50;                    // The clips bend from here
+arm_root_x = board_face_x - 10;     // The clips bend from here
 
 // ========== MODULES ==========
 
 // One block for the board and, outside a thin gap, the roots of both clips
 module board_pad() {
     arm_y = board_size/2 + print_tolerance;
-    x = tube_id/2 - 4;
+    x = tube_id/2 - 10;                         // Its sides still meet the tube wall
     h = board_low_z + board_size + 2;           // Ends just above the clips, so the plug has room
     difference() {
         rotate([0, 0, 180]) {
@@ -112,19 +112,6 @@ module board_cuts() {
             window(3, led_z[0] - 3, led_z[1] + 3);
 }
 
-// Room for the joint clip at 165 deg. The whole roof slopes at 45 deg, so it needs no
-// support; it takes one corner off the board's lip.
-module joint_clip_notch() {
-    w = joint_clip_width + 2*print_tolerance;
-    roof_z = flange_thickness + joint_clip_arm_hose + 0.5;
-    rotate([0, 0, joint_clip_angles[1]])
-        translate([joint_cut_r, w/2, 0])
-            rotate([90, 0, 0])
-                linear_extrude(height=w)
-                    polygon([[0, flange_thickness], [flange_od, flange_thickness],
-                             [flange_od, roof_z + flange_od], [0, roof_z]]);
-}
-
 module bait_station_camera() {
     difference() {
         union() {
@@ -135,8 +122,6 @@ module bait_station_camera() {
         }
         rotate([0, 0, 180])
             translate([0, 0, board_low_z]) board_cuts();
-        joint_clip_notch();
-        joint_clip_cuts_female();               // Again, the pad covers them
     }
 }
 

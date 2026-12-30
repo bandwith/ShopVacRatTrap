@@ -8,7 +8,6 @@ include <trap_modules.scad>
 // ========== CORE PARAMETERS ==========
 
 bait_length = 80;                   // Tube body length
-cradle_width = 70;                  // Cradle base width (clears the joint clips)
 cap_od = bait_cap_od;               // 46mm
 port_id = bait_port_id;             // 36mm
 port_od = bait_port_od;             // 40mm
@@ -25,8 +24,8 @@ module bait_station_module() {
             // Main tube body with female flange (z=0), male flange (top), and cable conduit
             trap_module_base(bait_length, male_end=true, female_end=true);
 
-            // Flat cradle base flush with ground plane (-Y = -65mm)
-            tube_cradle_base(bait_length, cradle_width=cradle_width);
+            // Flat cradle base flush with ground plane (-Y)
+            tube_cradle_base(bait_length);
 
             // Side-mounted (+X) bayonet bait port boss
             bayonet_bait_port_boss(port_z);

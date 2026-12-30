@@ -26,25 +26,25 @@ esphome:
         - delay: 5s # until the sensors have reported an empty tube
 
         - logger.log: 1. Detection
-        - lambda: id(fake_mm) = 50;
+        - lambda: id(fake_mm) = 25;
         - delay: 4s
         - lambda: check(!id(vacuum_relay).state, "distance alone must not fire");
-        - lambda: id(fake_mm) = 95;
+        - lambda: id(fake_mm) = 70;
         - delay: 2500ms
         - lambda: id(fake_heat) = true;
         - delay: 2s
         - lambda: check(!id(vacuum_relay).state, "heat alone must not fire");
-        - lambda: id(fake_mm) = 50;
+        - lambda: id(fake_mm) = 25;
         - delay: 100ms
-        - lambda: id(fake_mm) = 95;
+        - lambda: id(fake_mm) = 70;
         - delay: 1s
         - lambda: check(!id(vacuum_relay).state, "one wrong reading must not fire");
         # A mouse walks past: 300 ms in the beam, and the heat sensor needs a moment
         - lambda: id(fake_heat) = false;
         - delay: 1s
-        - lambda: id(fake_mm) = 50;
+        - lambda: id(fake_mm) = 25;
         - delay: 300ms
-        - lambda: id(fake_mm) = 95;
+        - lambda: id(fake_mm) = 70;
         - delay: 200ms
         - lambda: id(fake_heat) = true;
         - delay: 500ms
@@ -53,7 +53,7 @@ esphome:
         - lambda: check(id(vacuum_running).state, "a run must be noted in case the power fails");
 
         - logger.log: 2. A normal run
-        - lambda: id(fake_mm) = 95; id(fake_heat) = false;
+        - lambda: id(fake_mm) = 70; id(fake_heat) = false;
         - delay: 6s
         - lambda: |-
             check(!id(vacuum_relay).state, "vacuum must stop by itself");
@@ -67,7 +67,7 @@ esphome:
         - lambda: |-
             id(cooldown_period).publish_state(4);
             id(last_trigger_time) = millis();
-            id(fake_mm) = 50; id(fake_heat) = true;
+            id(fake_mm) = 25; id(fake_heat) = true;
         - delay: 3s
         - lambda: check(!id(vacuum_relay).state, "cooldown must block");
         - delay: 1500ms
@@ -85,17 +85,17 @@ esphome:
         - switch.turn_on: system_armed
         - delay: 2s
         - lambda: check(!id(vacuum_relay).state, "arming must wait for the cooldown");
-        - lambda: id(fake_mm) = 95; id(fake_heat) = false;
+        - lambda: id(fake_mm) = 70; id(fake_heat) = false;
         - delay: 3s
 
         - logger.log: 5. Tube not clear
         - switch.turn_on: manual_trigger
-        - lambda: id(fake_mm) = 50;
+        - lambda: id(fake_mm) = 25;
         - delay: 14s
         - lambda: check_fault("Tube not clear", id(last_fault), id(system_armed).state, id(vacuum_relay).state);
 
         - logger.log: 6. Vacuum does not start
-        - lambda: id(fake_mm) = 95; id(fake_watts) = 0;
+        - lambda: id(fake_mm) = 70; id(fake_watts) = 0;
         - switch.turn_on: system_armed
         - delay: 100ms
         - lambda: check(id(last_fault) == "none", "arming must clear the old fault");
@@ -116,11 +116,11 @@ esphome:
         - delay: 6s
         - lambda: visits = id(total_visits);
         - lambda: check_fault("Relay stuck", id(last_fault), id(system_armed).state, id(vacuum_relay).state);
-        - lambda: id(relay_is_stuck) = false; id(fake_mm) = 50;
+        - lambda: id(relay_is_stuck) = false; id(fake_mm) = 25;
         - delay: 1s
         - lambda: |-
             check(id(tube_occupied).state && id(total_visits) == visits, "a disarmed trap must not count visits");
-            id(fake_mm) = 95;
+            id(fake_mm) = 70;
         - delay: 5s
 
         - logger.log: Restart during a run
@@ -165,7 +165,7 @@ time:
     id: wall_clock
 
 globals:
-  - {id: fake_mm, type: float, initial_value: '95'}
+  - {id: fake_mm, type: float, initial_value: '70'}
   - {id: fake_heat, type: bool, initial_value: 'false'}
   - {id: fake_watts, type: float, initial_value: '900'}
   - {id: relay_is_stuck, type: bool, initial_value: 'false'}

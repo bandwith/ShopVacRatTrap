@@ -7,11 +7,13 @@ $fn = 100;
 include <helpers.scad>
 
 // ============================================================
-// CORE TUBE DIMENSIONS (4" PVC standard per design spec)
+// CORE TUBE DIMENSIONS
+// Change tube_id (63 to 78mm) and rebuild: everything else follows. A wider tube needs a
+// much stronger vacuum, because the air slips past the rat.
 // ============================================================
-tube_od = 101.6;                    // 4" PVC outer diameter (mm)
+tube_id = 63;                       // Inner diameter (mm)
 wall_thickness = 3.2;               // Tube wall thickness (mm)
-tube_id = tube_od - 2*wall_thickness; // 95.2mm inner diameter
+tube_od = tube_id + 2*wall_thickness;
 
 // ============================================================
 // PRINT PARAMETERS
@@ -26,35 +28,37 @@ first_layer_relief = 0.6;           // Bevel where a squashed first layer would 
 cable_channel_width = 11.5;         // Bore width (X, mm)
 cable_channel_height = 7;           // Bore height (Y, mm)
 cable_channel_wall = 3.2;           // Same as the tube wall, for chew resistance
-cable_channel_y = tube_od/2 + 1.5 + cable_channel_height/2; // 55.8mm bore centre
+cable_channel_y = tube_od/2 + 1.5 + cable_channel_height/2; // Bore centre
 
 // ============================================================
 // FLANGE JOINT PARAMETERS
 // Male lip slides into female socket; three joint_clip parts push over both flanges.
 // The angles clear the cable conduit, cradle base, sensor pads and Atom Socket cradle.
 // ============================================================
-flange_od = 130;                    // Outer diameter of flange ring (mm)
+flange_od = tube_od + 28.4;         // Outer diameter of flange ring (mm)
 flange_thickness = 5;               // Thickness of each flange plate (mm)
 lip_length = 10;                    // Length of male lip / female socket depth (mm)
 lip_clearance = print_tolerance;    // Radial clearance on the lip and, again, on its socket
 socket_id = tube_od + 2*lip_clearance;  // Bore of the female socket (mm)
 inner_taper_h = (socket_id - tube_id) / 2; // 45-deg step from the socket to the bore (mm)
-joint_clip_angles = [45, 165, 315]; // Around the tube axis (deg)
+joint_clip_angles = [45, 135, 315]; // Around the tube axis (deg)
 joint_clip_width = 9;               // Keeps the bridges in the cutouts under 10mm (mm)
 joint_clip_arm = 4;                 // Thickness of the stiff arm on the male side (mm)
 joint_clip_arm_hose = 5;            // Other arm: too thick for the male cutout, so the clip can't go in backwards (mm)
-joint_clip_base_r = 69;             // Inner face of the clip's back, from the tube axis (mm)
-joint_cut_r = 56.5;                 // Inner end of the cuts for the clip (mm)
+joint_clip_base_r = flange_od/2 + 4; // Inner face of the clip's back, from the tube axis (mm)
+joint_cut_r = tube_od/2 + 5.7;      // Inner end of the cuts for the clip (mm)
 joint_tongue = 1.7;                 // Thickness of the springy tongue (mm)
 joint_tongue_s = 0.1;               // Gap between the tongue and the mating face (mm)
 joint_hook = 0.9;                   // Height of the tongue's hook (mm)
-joint_ledge_r = 61;                 // The hook sits inward of this ledge (mm)
+joint_tongue_length = 8;            // From the clip's back to the ledge (mm)
+joint_ledge_r = joint_clip_base_r - joint_tongue_length; // The hook sits inward of this ledge (mm)
 joint_ledge_depth = 2;            // Depth of the female recess at the ledge (mm)
 joint_sag = 0.4;                    // Room for a sagging bridge above the hook (mm)
 joint_flex_depth = 1.1;             // Male recess: room for the tongue to bend (mm)
 
 // Ground reference distance from tube centerline (matches flange outer radius)
-cradle_ground_offset = flange_od / 2; // 65mm from tube center to flat floor
+cradle_ground_offset = flange_od / 2;
+cradle_width = sqrt(2)*joint_cut_r - 10; // Flat base, clear of the lower joint clip
 
 // ============================================================
 // BAYONET BAIT PORT PARAMETERS (shared by trap_body_front, bait_station, bait_cap)
@@ -156,7 +160,7 @@ module female_pocket() {
 //   - Flange plate from z=0..flange_thickness (mating face at z=flange_thickness).
 //   - Male insertion lip from z=flange_thickness..flange_thickness + lip_length - 0.5.
 module flange_joint_male(include_cable_conduit=true) {
-    lip_od = tube_od - 2*lip_clearance;      // 100.8mm (fits inside the 102.4mm female socket)
+    lip_od = tube_od - 2*lip_clearance;      // Fits inside the female socket
     effective_lip_h = lip_length - 0.5;      // 9.5mm (0.5mm axial clearance so flanges clamp)
     chamfer_h = (flange_od - tube_od) / 2;   // 14.2mm 45-deg support taper below flange
 
@@ -201,7 +205,7 @@ module flange_joint_male(include_cable_conduit=true) {
 //   - Internal receiving pocket (d=socket_id) from z=0..lip_length (10mm),
 //     with a 45-deg internal transition to tube_id from z=10..13.5mm.
 module flange_joint_female(include_cable_conduit=true) {
-    socket_od = socket_id + 2*wall_thickness; // 108.6mm outer socket wall
+    socket_od = socket_id + 2*wall_thickness; // Outer socket wall
     joint_height = lip_length + flange_thickness; // 15mm total height
     outer_taper_h = (socket_od - tube_od) / 2;    // 3.5mm 45-deg outer transition
 
@@ -242,9 +246,8 @@ module flange_joint_female(include_cable_conduit=true) {
 
 // ---------- FLAT CRADLE BASE ----------
 // Continuous flat cradle base running from z=0 (build plate) to total_z,
-// sitting at Y = -cradle_ground_offset (-65mm, flush with flange bottom).
-// Width 70mm stays clear of the joint clips.
-module tube_cradle_base(body_length, cradle_width=70) {
+// sitting at Y = -cradle_ground_offset, flush with the flange bottom.
+module tube_cradle_base(body_length) {
     body_z_offset = lip_length + flange_thickness;
     total_z = body_z_offset + body_length + flange_thickness;
 
@@ -270,11 +273,13 @@ module tube_cradle_base(body_length, cradle_width=70) {
 bayonet_angle_offset = 42;          // Places 3 slots symmetrically clear of 0-deg bottom bevel
 
 module bayonet_bait_port_boss(z_center) {
-    port_tip_x = tube_od/2 + bait_port_neck_height; // 65.8mm
+    port_tip_x = tube_od/2 + bait_port_neck_height;
     ring_len = bayonet_slot_depth + bayonet_tab_height; // 8mm
-    ring_start_x = port_tip_x - ring_len; // 57.8mm
-    gusset_top_x = port_tip_x - 4.8;      // 61.0mm (meets 45-deg tip bevel)
-    gusset_drop = gusset_top_x - (tube_id/2 + 1); // 12.4mm axial span
+    ring_start_x = port_tip_x - ring_len;
+    gusset_top_x = port_tip_x - 4.8;      // Meets the 45-deg tip bevel
+    // The port is nearly as wide as the tube: start where its sides still meet the wall
+    base_x = sqrt(pow(tube_id/2, 2) - pow(bait_port_od/2 + 1, 2));
+    gusset_drop = gusset_top_x - (base_x + 1);
 
     difference() {
         translate([0, 0, z_center])
@@ -282,9 +287,8 @@ module bayonet_bait_port_boss(z_center) {
                 difference() {
                     union() {
                         // Single-body outer neck + 45-deg ring shoulder + bayonet ring
-                        // (starts inside the tube wall at tube_id/2)
-                        translate([0, 0, tube_id/2])
-                            cylinder(d=bait_port_od, h=ring_start_x - tube_id/2);
+                        translate([0, 0, base_x])
+                            cylinder(d=bait_port_od, h=ring_start_x - base_x);
                         translate([0, 0, ring_start_x - 2])
                             cylinder(d1=bait_port_od - 2, d2=bait_port_od + 2, h=2);
                         translate([0, 0, ring_start_x - 0.5])
@@ -292,24 +296,24 @@ module bayonet_bait_port_boss(z_center) {
 
                         // 45-deg lower support gusset (+X_port is -Z_world down)
                         // Slopes at <45 deg from every point on the lower cylinder at gusset_top_x
-                        // down to the tube wall at tube_id/2 + 1.
+                        // down to the tube wall.
                         hull() {
                             intersection() {
-                                translate([0, 0, tube_id/2 + 1])
+                                translate([0, 0, base_x + 1])
                                     cylinder(d=bait_port_od + 2, h=gusset_drop);
-                                translate([0, -25, tube_id/2 + 1])
+                                translate([0, -25, base_x + 1])
                                     cube([25, 50, gusset_drop]);
                             }
                             intersection() {
-                                translate([gusset_drop + 1, 0, tube_id/2 + 1])
+                                translate([gusset_drop + 1, 0, base_x + 1])
                                     cylinder(d=bait_port_od + 2, h=1);
-                                translate([0, -25, tube_id/2 + 1])
-                                    cube([40, 50, 2]);
+                                translate([0, -25, base_x + 1])
+                                    cube([60, 50, 2]);
                             }
                         }
                     }
 
-                    // 45-deg upward bevel on bottom dead center of tip (z_port = 60.2 .. 65.8)
+                    // 45-deg upward bevel on bottom dead center of tip
                     // Eliminates the <45-deg bottom cylinder overhang while staying inside cap_id.
                     translate([20.6, -25, port_tip_x - 5.6])
                         rotate([0, -45, 0])
@@ -324,8 +328,8 @@ module bayonet_bait_port_boss(z_center) {
 }
 
 module bayonet_bait_port_cuts(z_center) {
-    port_tip_x = tube_od/2 + bait_port_neck_height; // 65.8mm
-    slot_base_x = port_tip_x - 4.8;      // 61.0mm (aligned with top of lower support gusset)
+    port_tip_x = tube_od/2 + bait_port_neck_height;
+    slot_base_x = port_tip_x - 4.8;      // Aligned with the top of the lower support gusset
     slot_len = port_tip_x - slot_base_x; // 4.8mm
     slot_inner_r = bait_port_od/2 - 1;   // 19mm
     bore_r = 12.5;                       // 25mm inner bore with 45-deg teardrop top
@@ -422,7 +426,8 @@ module trap_module_base(length, male_end=true, female_end=true) {
 // Flat pads on the sides of a tube with rigid seats for the M5Stack units, sensor side toward
 // the tube and cable socket up (+Z): hook the lower end behind the two lips, lay the unit flat,
 // then snap a unit_strap over it. Only the strap bends, so only the strap wears out.
-unit_face_x = 55;                   // Plane the units rest on, distance from tube axis
+unit_face_x = tube_od/2 + 6.3;      // Plane the units rest on, from the tube axis; keeps the straps of
+                                    // hub and display apart (mm)
 unit_low_z = [20, 75];              // Lower end of each unit; leaves room for its plug
 unit_lip = 1;                       // Lip height; stays below the hub's outputs (mm)
 unit_rail = 1.4;                    // Thickness of the low rails beside the unit (mm)
@@ -475,11 +480,11 @@ module strap_notches(length) {
 }
 
 // Each unit: [side angle, lower end, case length]. Default is the front body:
-// ToF and TMOS on +X, hub on -X.
+// ToF and TMOS on +X, hub on -X. Reaches into the bore: the caller must cut that free.
 module unit_mounts(body_length, units=[
     [0, unit_low_z[0], unit_length], [0, unit_low_z[1], unit_length],
     [180, unit_low_z[1], unit_length]]) {
-    base_x = tube_id/2 + 1;
+    base_x = tube_id/2 - 2;
     difference() {
         for (m = units)
             rotate([0, 0, m[0]])

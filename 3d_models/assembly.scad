@@ -5,8 +5,7 @@
 
 $fn = 100;
 
-use <trap_modules.scad>
-use <helpers.scad>
+include <trap_modules.scad>
 use <trap_ramp_entrance.scad>
 use <trap_body_front.scad>
 use <bait_station.scad>
@@ -20,32 +19,26 @@ use <unit_strap.scad>
 
 with_camera = false;                // true = bait_station_camera instead of bait_station
 
-// Shared dimensions matching trap_modules.scad
-_tube_od = 101.6;
-_flange_od = 130;
-_flange_thickness = 5;
-_lip_length = 10;
-_joint_height = _lip_length + _flange_thickness; // 15mm female joint offset
-_ground_offset = _flange_od / 2;                 // 65mm from tube axis to ground (Z=0)
+_joint_height = lip_length + flange_thickness;
 
 // Section lengths (axial advance between flange mating faces along +X)
-_ramp_length = 150;
-_ramp_advance = _ramp_length + _flange_thickness;                 // 155mm (Joint 1)
+_ramp_length = 230;
+_ramp_advance = _ramp_length + flange_thickness;                 // Joint 1
 _body_length = 125;
-_body_advance = _joint_height + _body_length + _flange_thickness; // 145mm (Joint 2)
+_body_advance = _joint_height + _body_length + flange_thickness; // Joint 2
 _bait_length = 80;
-_bait_advance = _joint_height + _bait_length + _flange_thickness; // 100mm (Joint 3)
+_bait_advance = _joint_height + _bait_length + flange_thickness; // Joint 3
 
 // Axial positions of the 4 inline tube sections along +X
 _x_ramp = 0;
-_x_front = _ramp_advance;                               // 155mm
-_x_bait = _x_front + _body_advance;                     // 300mm
-_x_adapter = _x_bait + _bait_advance;                   // 400mm
+_x_front = _ramp_advance;
+_x_bait = _x_front + _body_advance;
+_x_adapter = _x_bait + _bait_advance;
 
 // Bait port parameters matching bait_station.scad & trap_modules.scad
 _bait_port_z = 55;                                      // Along the bait station
-_bait_port_tip_r = _tube_od / 2 + 15;                   // 65.8mm from tube axis
-_bait_slot_base_r = _bait_port_tip_r - 4.8;             // 61.0mm lock slot base (above gusset)
+_bait_port_tip_r = tube_od / 2 + 15;                   // From the tube axis
+_bait_slot_base_r = _bait_port_tip_r - 4.8;             // Lock slot base
 _bait_cap_height = 10;
 _bayonet_rotation = 30;
 
@@ -83,25 +76,25 @@ module camera_placeholder() {
 // upright build-plate orientation (z >= 0) into the horizontal +X trap axis (Z >= 0).
 
 module placed_ramp_entrance(e=0) {
-    translate([_x_ramp - e, 0, _ground_offset])
+    translate([_x_ramp - e, 0, cradle_ground_offset])
         rotate([90, 0, 90])
             trap_ramp_entrance();
 }
 
 module placed_body_front(e=0) {
-    translate([_x_front, 0, _ground_offset])
+    translate([_x_front, 0, cradle_ground_offset])
         rotate([90, 0, 90])
             trap_body_front();
 }
 
 module placed_bait_station(e=0) {
-    translate([_x_bait + e, 0, _ground_offset])
+    translate([_x_bait + e, 0, cradle_ground_offset])
         rotate([90, 0, 90])
             bait_station_module();
 }
 
 module placed_bait_station_camera(e=0) {
-    translate([_x_bait + e, 0, _ground_offset])
+    translate([_x_bait + e, 0, cradle_ground_offset])
         rotate([90, 0, 90])
             bait_station_camera();
 }
@@ -112,22 +105,21 @@ module placed_bait_cap(e=0) {
     // rotating cap by 70 deg aligns the 55/175/295 deg tabs with the entry slots,
     // and subtracting _bayonet_rotation (30 deg -> 40 deg) seats them in the lock channels.
     cap_outer_y = _bait_slot_base_r + 0.2 + _bait_cap_height + e;
-    translate([_x_bait + _bait_port_z + e, cap_outer_y, _ground_offset])
+    translate([_x_bait + _bait_port_z + e, cap_outer_y, cradle_ground_offset])
         rotate([90, 0, 0])
             rotate([0, 0, 96 - _bayonet_rotation])
                 bait_cap();
 }
 
 module placed_vacuum_adapter(e=0) {
-    translate([_x_adapter + 2 * e, 0, _ground_offset])
+    translate([_x_adapter + 2 * e, 0, cradle_ground_offset])
         rotate([90, 0, 90])
             vacuum_adapter_universal();
 }
 
 module placed_joint_clips(e=0) {
-    // Same angles as joint_clip_angles in trap_modules.scad
-    for (x = [_x_ramp + _ramp_advance - e/2, _x_bait + e/2, _x_adapter + 1.5*e], a = [45, 165, 315])
-        translate([x, 0, _ground_offset])
+    for (x = [_x_ramp + _ramp_advance - e/2, _x_bait + e/2, _x_adapter + 1.5*e], a = joint_clip_angles)
+        translate([x, 0, cradle_ground_offset])
             rotate([90, 0, 90])
                 rotate([0, 0, a])
                     translate([e, 4.5, 0])
@@ -137,11 +129,11 @@ module placed_joint_clips(e=0) {
 
 module placed_unit_straps() {
     // [side angle, lower end, case length] of each unit, as in the front body
-    translate([_x_front, 0, _ground_offset])
+    translate([_x_front, 0, cradle_ground_offset])
         rotate([90, 0, 90])
-            for (u = [[0, 20, 32], [0, 75, 32], [180, 75, 32], [135, 34, 56]])
+            for (u = [[0, 20, 32], [0, 75, 32], [180, 75, 32], [135, 38, 56]])
                 rotate([0, 0, u[0]])
-                    translate([55, 0, u[1] + u[2] - 14.4])
+                    translate([unit_face_x, 0, u[1] + u[2] - strap_low])
                         unit_strap();
 }
 
@@ -181,26 +173,26 @@ module full_assembly() {
 
     // Bought parts
     if (show_components) {
-        translate([_x_adapter + 2 * e, 0, _ground_offset])
+        translate([_x_adapter + 2 * e, 0, cradle_ground_offset])
             rotate([90, 0, 90])
-                translate([-_ground_offset, -30, _flange_thickness])
+                translate([-cradle_ground_offset, 35 - cradle_ground_offset, flange_thickness])
                     atom_socket_placeholder();
-        translate([_x_front, 0, _ground_offset])
+        translate([_x_front, 0, cradle_ground_offset])
             rotate([90, 0, 90])
                 for (u = [[0, 20, 32], [0, 75, 32], [180, 75, 32]])
                     rotate([0, 0, u[0]])
-                        translate([55, 0, u[1]])
+                        translate([unit_face_x, 0, u[1]])
                             unit_placeholder(u[2]);
-        translate([_x_front, 0, _ground_offset])
+        translate([_x_front, 0, cradle_ground_offset])
             rotate([90, 0, 90])
                 rotate([0, 0, 135])
-                    translate([55, 0, 34])
+                    translate([unit_face_x, 0, 38])
                         display_placeholder();
         if (with_camera)
-            translate([_x_bait + e, 0, _ground_offset])
+            translate([_x_bait + e, 0, cradle_ground_offset])
                 rotate([90, 0, 90])
                     rotate([0, 0, 180])
-                        translate([60, 0, 18])
+                        translate([tube_od/2 + 9.2, 0, 18])
                             camera_placeholder();
     }
 }

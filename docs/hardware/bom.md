@@ -22,10 +22,10 @@ These are not in the CSV or the total.
 | Qty | Item |
 |-----|------|
 | 1 each | Printed parts, in PETG or ASA: `trap_ramp_entrance`, `trap_body_front`, `bait_station`, `bait_cap`, `vacuum_adapter_universal` |
-| 2 | PETG spools, 1 kg each. The trap uses about 1 kg, the rest is for the fit test, spares and failed prints |
+| 2 | PETG spools, 1 kg each. The trap uses about 750 g, the rest is for the fit test, spares and failed prints |
 | 9 | Printed `joint_clip`, plus a few spares. They hold the tube together, so you need no bolts |
 | 4 | Printed `unit_strap`, plus a few spares. They hold the sensors, hub and display |
-| 1 | Shop vacuum: 120V, 8A or less, 2.5 inch hose or larger (see [which vacuum you can use](../getting-started/safety.md#vacuum)) |
+| 1 | Shop vacuum: 120V, 8A or less, 2.5 inch hose (see [which vacuum you can use](../getting-started/safety.md#vacuum)) |
 | 1 | USB-C data cable, to load the firmware |
 | 1 | Lamp with an ordinary plug, for the first tests |
 | - | Bait, such as peanut butter |

@@ -70,7 +70,7 @@
       "scad_file": "3d_models/trap_ramp_entrance.scad",
       "stl_file": "3d_models/trap_ramp_entrance.stl",
       "quantity": 1,
-      "description": "4-inch horizontal entry ramp with anti-backout teeth",
+      "description": "Long entrance tube with a ramp; a rat is inside before the sensors see it",
       "assembly_module": "placed_ramp_entrance"
     },
     {
@@ -86,7 +86,7 @@
       "scad_file": "3d_models/vacuum_adapter_universal.scad",
       "stl_file": "3d_models/vacuum_adapter_universal.stl",
       "quantity": 1,
-      "description": "Universal stepped vacuum hose adapter with Atom Socket cradle",
+      "description": "Adapter for a 2.5-inch vacuum hose with Atom Socket cradle",
       "assembly_module": "placed_vacuum_adapter"
     }
   ]

@@ -8,7 +8,7 @@ Everything is in the [Bill of Materials](../hardware/bom.md), about $68: one ord
 
 ## 2. Print
 
-PETG or ASA, 0.2mm layers, 40% infill, 4 walls, no supports. Print one each of:
+Use PETG or ASA and the [print settings](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#print-settings), and print the fit test first. Then print one each of:
 
 - `vacuum_adapter_universal.stl` and `trap_body_front.stl`: print these first, to check that the socket and sensors click in
 - `trap_ramp_entrance.stl`

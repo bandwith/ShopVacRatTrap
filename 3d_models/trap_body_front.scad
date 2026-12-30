@@ -11,18 +11,17 @@ include <trap_modules.scad>
 // ========== CORE PARAMETERS ==========
 
 body_length = 125;                  // Tube section length (not including joints)
-cradle_width = 70;                  // Cradle base width (clears the joint clips)
 
 display_angle = 135;                // Upper -X side: visible from above, on the socket's side
-display_low_z = 34;                 // Leaves room for the joint clips
+display_low_z = 38;                 // Leaves room for the joint clips
 
 // ========== MODULES ==========
 
 // Unlike the other pads this one stops short of the flanges, clear of the joint clips
 module display_mount() {
-    base_x = tube_id/2 + 1;
+    base_x = tube_id/2 - 2;
     half_width = unit_pad_half;
-    z0 = display_low_z - 18;                    // 45-deg start below the seat's ledges
+    z0 = display_low_z - 11.6 - (unit_face_x - base_x); // 45-deg start below the seat's ledges
     z1 = display_low_z + display_length + 5;
     rotate([0, 0, display_angle]) {
         difference() {
@@ -46,11 +45,15 @@ module trap_body_front() {
             trap_module_base(body_length, male_end=true, female_end=true);
 
             // Continuous flat cradle base from z=0 (build plate) to top flange
-            tube_cradle_base(body_length, cradle_width=cradle_width);
+            tube_cradle_base(body_length);
 
             unit_mounts(body_length);
             display_mount();
         }
+
+        // Keep the bore free of the pads
+        translate([0, 0, -1])
+            cylinder(d=tube_id, h=body_length + 40);
 
         unit_window_cuts();
         conduit_entry_cut(98);

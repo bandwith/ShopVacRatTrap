@@ -9,8 +9,8 @@
 | joint_clip | 9 | joint_clip.scad | joint_clip.stl | Snap clip that holds a tube joint together, three per joint |
 | socket_test | 1 | socket_test.scad | socket_test.stl | Slice of the Atom Socket cradle to test the fit; not part of the trap |
 | trap_body_front | 1 | trap_body_front.scad | trap_body_front.stl | Body tube section with seats for sensors, hub and display |
-| trap_ramp_entrance | 1 | trap_ramp_entrance.scad | trap_ramp_entrance.stl | 4-inch horizontal entry ramp with anti-backout teeth |
+| trap_ramp_entrance | 1 | trap_ramp_entrance.scad | trap_ramp_entrance.stl | Long entrance tube with a ramp; a rat is inside before the sensors see it |
 | unit_strap | 4 | unit_strap.scad | unit_strap.stl | Snap strap that holds a sensor, the hub or the display |
-| vacuum_adapter_universal | 1 | vacuum_adapter_universal.scad | vacuum_adapter_universal.stl | Universal stepped vacuum hose adapter with Atom Socket cradle |
+| vacuum_adapter_universal | 1 | vacuum_adapter_universal.scad | vacuum_adapter_universal.stl | Adapter for a 2.5-inch vacuum hose with Atom Socket cradle |
 
 `tests/test_3d_models.py` checks that each part is one closed solid that stands on the print bed and needs no supports.

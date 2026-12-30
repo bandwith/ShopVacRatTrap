@@ -16,7 +16,7 @@ You never touch mains wiring, and the switch on the power cord cuts everything. 
 
 ### Which vacuum can I use?
 
-A **120V vacuum with 8A or less on the label**, a two-prong plug, a switch that stays on and a hose of 2.5 inches or more. Many large shop vacuums draw 10-12A and must not be used. See [which vacuum you can use](../getting-started/safety.md#vacuum).
+A **120V vacuum with 8A or less on the label**, a two-prong plug, a switch that stays on and a 2.5 inch hose. Many large shop vacuums draw 10-12A and must not be used. See [which vacuum you can use](../getting-started/safety.md#vacuum).
 
 ### Does it work on 230V?
 

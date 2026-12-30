@@ -14,7 +14,7 @@ Plug the lamp into the trap and the cord into a GFCI outlet, then turn on the co
 
 ## 2. Sensors
 
-- [ ] **ToF Distance** shows about 100mm when empty and drops when you put an object inside
+- [ ] **ToF Distance** shows about 70mm when empty and drops when you put an object inside
 - [ ] The far bound is set as described in [Sensor Logic](../hardware/sensor-logic.md)
 - [ ] **IR Presence** turns on for a warm hand
 - [ ] **Tube Occupied** is off when the tube is empty

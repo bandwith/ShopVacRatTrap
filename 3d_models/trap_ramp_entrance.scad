@@ -1,18 +1,18 @@
 // ShopVac Rat Trap - Flat Ramp Entrance
-// Wide, low-threshold entrance ramp that funnels smoothly into the 4" circular trap tube.
+// Wide, low-threshold entrance ramp that narrows into the trap tube, then a long straight tube.
+// The sensors come so late that a large rat is completely inside when the vacuum starts.
 // Connects to trap_body_front via flange_joint_male at the top (+Z end).
 // Oriented in printable perspective: wide entrance face flat on the build plate (z=0),
-// rising vertically along +Z to the male flange joint at z=ramp_length (150mm)
+// rising vertically along +Z to the male flange joint at z=ramp_length
 // so the entire ramp prints with zero supports and zero overhangs.
 
 include <trap_modules.scad>
 
 // ========== CORE PARAMETERS ==========
 
-ramp_length = 150;                  // Total axial length of ramp approach (mm)
-ramp_taper_length = 128;            // Length over which wide entrance transitions to tube
-ramp_width = 130;                   // Wide base at entrance (matches flange_od, fits 220mm bed)
-rear_cradle_width = 70;             // Rear base width (matches trap_body_front cradle, clears the joint clips)
+ramp_length = 230;                  // With flange and lip 244.5mm, just under the printer's 250mm (mm)
+ramp_taper_length = 60;             // Length over which wide entrance transitions to tube
+ramp_width = flange_od;             // Wide base at entrance (mm)
 ramp_floor_thickness = 4;           // Floor panel thickness at entrance (mm)
 side_wall_thickness = 4;            // Side wall thickness at entrance (mm)
 side_wall_height_front = 40;        // Side wall vertical height at entrance before arch (mm)
@@ -20,8 +20,8 @@ side_wall_height_front = 40;        // Side wall vertical height at entrance bef
 // ========== MODULES ==========
 
 module trap_ramp_entrance() {
-    chamfer_h = (flange_od - tube_od) / 2; // 14.2mm male flange support cone height
-    neck_length = ramp_length - ramp_taper_length; // 22mm straight collar below male flange
+    chamfer_h = (flange_od - tube_od) / 2; // Male flange support cone height
+    neck_length = ramp_length - ramp_taper_length; // Straight tube below the male flange
 
     difference() {
         union() {
@@ -36,32 +36,20 @@ module trap_ramp_entrance() {
 
                 // Rear outer profile at end of ramp flare (z = ramp_taper_length - 1 .. ramp_taper_length)
                 translate([0, 0, ramp_taper_length - 1])
-                    union() {
-                        cylinder(d=tube_od, h=1);
-                        translate([-rear_cradle_width/2, -cradle_ground_offset, 0])
-                            cube([rear_cradle_width, cradle_ground_offset - tube_id/2 + 2, 1]);
-                    }
+                    cylinder(d=tube_od, h=1);
             }
 
-            // --- STRAIGHT NECK & CRADLE EXTENSION UP TO MALE FLANGE (z=ramp_taper_length..ramp_length) ---
-            translate([0, 0, ramp_taper_length]) {
+            // --- STRAIGHT NECK UP TO MALE FLANGE; rests on the entrance and the flange ---
+            translate([0, 0, ramp_taper_length])
                 cylinder(d=tube_od, h=neck_length);
-                translate([-rear_cradle_width/2, -cradle_ground_offset, 0])
-                    cube([rear_cradle_width, cradle_ground_offset - tube_id/2 + 2,
-                          neck_length + flange_thickness]);
-            }
-
-            // --- TOP CABLE CONDUIT ---
-            cable_conduit_outer(ramp_length);
 
             // --- MALE FLANGE JOINT AT REAR (+Z end, mates with trap_body_front) ---
             translate([0, 0, ramp_length])
-                flange_joint_male(include_cable_conduit=true);
+                flange_joint_male(include_cable_conduit=false); // Closes the end of the cable channel
         }
 
         // --- TAPERED RAMP INTERIOR PASSAGEWAY ---
-        // Funnels smoothly from a 122mm-wide flat floor (4mm above ground at z=0)
-        // up a gentle slope to the 95.2mm circular tube bore at z=ramp_taper_length.
+        // From a wide flat floor (4mm above ground) up a gentle slope to the round bore.
         hull() {
             // Front entrance inner opening at z = -0.1..1mm
             translate([0, 0, -0.1])
@@ -81,10 +69,6 @@ module trap_ramp_entrance() {
         // --- REAR CYLINDRICAL BORE THROUGH NECK, MALE FLANGE, & LIP ---
         translate([0, 0, ramp_taper_length - 0.1])
             cylinder(d=tube_id, h=neck_length + flange_thickness + lip_length + 2);
-
-        // --- HOLLOW TOP CABLE CONDUIT ---
-        translate([0, 0, -1])
-            cable_channel_bore(ramp_length + flange_thickness + 2);
     }
 }
 

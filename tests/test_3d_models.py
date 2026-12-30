@@ -243,6 +243,23 @@ def test_library_files_have_no_top_level_renders() -> None:
         )
 
 
+def _tube_od() -> float:
+    trap_mods = (MODELS_DIR / "trap_modules.scad").read_text(encoding="utf-8")
+    match = re.search(r"\btube_id\s*=\s*([\d.]+)\s*;", trap_mods)
+    assert match
+    return float(match.group(1)) + 6.4
+
+
+def test_a_large_rat_is_inside_before_the_first_sensor() -> None:
+    """With its hind legs outside, a rat pulls itself out again. Norway rats reach 250mm."""
+    ramp = max(v[2] for tri in _parse_stl(MODELS_DIR / "trap_ramp_entrance.stl") for v in tri) - 9.5
+    trap_mods = (MODELS_DIR / "trap_modules.scad").read_text(encoding="utf-8")
+    low = re.search(r"unit_low_z\s*=\s*\[(\d+)", trap_mods)
+    eye = re.search(r"unit_eye_z\s*=\s*(\d+)", trap_mods)
+    assert low and eye
+    assert ramp + int(low.group(1)) + int(eye.group(1)) >= 250
+
+
 def _transform_point(
     pt: tuple[float, float, float],
     rx_deg: float = 0.0,
@@ -291,29 +308,26 @@ def test_assembly_horizontal_layout_and_mating_interfaces() -> None:
     ):
         assert f"module {mod_name}(" in asm_scad, f"Missing {mod_name} in assembly.scad"
 
-    # Verify shared mating interface parameters between trap_modules.scad and assembly.scad
-    trap_mods = (MODELS_DIR / "trap_modules.scad").read_text(encoding="utf-8")
-    flange_od_match = re.search(r"flange_od\s*=\s*(\d+(?:\.\d+)?)\s*;", trap_mods)
-    assert flange_od_match and float(flange_od_match.group(1)) == 130.0
+    ground = _tube_od() / 2 + 14.2
 
     # Transform all 5 printable STL files directly from their build-plate orientation (z>=0)
     # into the assembly coordinate frame and verify flush mating & Z=0 ground contact.
     def tube_place(x_off: float):
-        return lambda p: _transform_point(p, rx_deg=90, rz_deg=90, tx=x_off, tz=65.0)
+        return lambda p: _transform_point(p, rx_deg=90, rz_deg=90, tx=x_off, tz=ground)
 
     ramp_min, ramp_max = _transformed_bbox("trap_ramp_entrance", tube_place(0.0))
-    front_min, front_max = _transformed_bbox("trap_body_front", tube_place(155.0))
-    bait_min, bait_max = _transformed_bbox("bait_station", tube_place(300.0))
-    adap_min, adap_max = _transformed_bbox("vacuum_adapter_universal", tube_place(400.0))
+    front_min, front_max = _transformed_bbox("trap_body_front", tube_place(235.0))
+    bait_min, bait_max = _transformed_bbox("bait_station", tube_place(380.0))
+    adap_min, adap_max = _transformed_bbox("vacuum_adapter_universal", tube_place(480.0))
 
     cap_min, cap_max = _transformed_bbox(
         "bait_cap",
         lambda p: _transform_point(
             _transform_point(p, rz_deg=66.0),
             rx_deg=90.0,
-            tx=355.0,
-            ty=71.2,
-            tz=65.0,
+            tx=435.0,
+            ty=_tube_od() / 2 + 20.4,
+            tz=ground,
         ),
     )
 
@@ -327,17 +341,17 @@ def test_assembly_horizontal_layout_and_mating_interfaces() -> None:
         assert abs(bmin[2]) < 1e-2, f"{name} in assembly does not rest on Z=0 (z_min={bmin[2]})"
 
     # 2. Each tube section's male lip (9.5mm = lip_length - 0.5mm clearance) seats inside
-    #    the next section's 10mm female socket while flanges clamp flush at 155/300/400mm.
-    assert abs(ramp_max[0] - (155.0 + 9.5)) < 0.2 and abs(front_min[0] - 155.0) < 0.2
-    assert abs(front_max[0] - (300.0 + 9.5)) < 0.2 and abs(bait_min[0] - 300.0) < 0.2
-    assert abs(bait_max[0] - (400.0 + 9.5)) < 0.2 and abs(adap_min[0] - 400.0) < 0.2
+    #    the next section's 10mm female socket while flanges clamp flush at 235/380/480mm.
+    assert abs(ramp_max[0] - (235.0 + 9.5)) < 0.2 and abs(front_min[0] - 235.0) < 0.2
+    assert abs(front_max[0] - (380.0 + 9.5)) < 0.2 and abs(bait_min[0] - 380.0) < 0.2
+    assert abs(bait_max[0] - (480.0 + 9.5)) < 0.2 and abs(adap_min[0] - 480.0) < 0.2
 
-    # 3. The Atom Socket cradle reaches outward from the bracket plate at Y = -65mm
-    assert abs(adap_min[1] - (-100.4)) < 0.2
+    # 3. The Atom Socket cradle reaches outward from the bracket plate
+    assert abs(adap_min[1] + ground + 35.4) < 0.2
 
-    # 4. Bait cap engages bait_station's side bayonet port at X=355mm, Z=65mm
-    assert abs(0.5 * (cap_min[0] + cap_max[0]) - 355.0) < 1.0
-    assert abs(0.5 * (cap_min[2] + cap_max[2]) - 65.0) < 1.0
+    # 4. Bait cap engages bait_station's side bayonet port at X=435mm, on the tube axis
+    assert abs(0.5 * (cap_min[0] + cap_max[0]) - 435.0) < 1.0
+    assert abs(0.5 * (cap_min[2] + cap_max[2]) - ground) < 1.0
     assert cap_min[1] < bait_max[1] < cap_max[1]
 
 
@@ -380,7 +394,7 @@ def test_joint_clip_cutout_ceiling_is_one_bridge() -> None:
         for tri in _parse_stl(MODELS_DIR / "fit_test.stl")
         if len({round(v[2], 3) for v in tri}) == 1
         and 44 < tri[0][2] < 46
-        and all(abs(v[1]) < 5 and v[0] > 56 for v in tri)
+        and all(abs(v[1]) < 5 and v[0] > _tube_od() / 2 + 5 for v in tri)
     }
     assert ceilings == {45.2}
 
@@ -430,7 +444,7 @@ def test_component_allowances_and_rodent_resistance() -> None:
     gap = get_num(trap_mods, "joint_tongue_s")
     hook_top = gap + tongue + get_num(trap_mods, "joint_hook")
     catch = hook_top - get_num(trap_mods, "joint_ledge_depth")
-    length = get_num(trap_mods, "joint_clip_base_r") - get_num(trap_mods, "joint_ledge_r")
+    length = get_num(trap_mods, "joint_tongue_length")
     assert catch >= 0.5
     assert gap + get_num(trap_mods, "joint_flex_depth") > catch
     assert 1.5 * tongue * catch / length**2 < 0.03
@@ -443,12 +457,11 @@ def test_component_allowances_and_rodent_resistance() -> None:
     assert flange_t - hook_top >= 2
 
 
-def test_joint_clip_angles_match_the_assembly() -> None:
-    """assembly.scad repeats the angles and the clip count of the manifest."""
+def test_joint_clip_count_matches_the_manifest() -> None:
+    """Three joints, one clip at each angle."""
     trap_mods = (MODELS_DIR / "trap_modules.scad").read_text(encoding="utf-8")
     match = re.search(r"joint_clip_angles\s*=\s*(\[[^\]]*\])", trap_mods)
     assert match
-    assert f"a = {match.group(1)}" in (MODELS_DIR / "assembly.scad").read_text(encoding="utf-8")
     clip = next(p for p in MANIFEST["parts"] if p["name"] == "joint_clip")
     assert clip["quantity"] == 3 * len(json.loads(match.group(1)))
 
@@ -488,11 +501,11 @@ def test_socket_latch_clears_the_power_inlet() -> None:
 
 
 def test_adapter_lets_a_rat_and_the_hose_through() -> None:
-    """The bore must stay wide, and nothing may be in the way of a hose on the steps."""
+    """The bore must stay wide, and nothing may be in the way of a hose on the grip."""
     points = {v for tri in _parse_stl(MODELS_DIR / "vacuum_adapter_universal.stl") for v in tri}
     assert min(math.hypot(x, y) for x, y, _ in points) > 28
     around_hose = [math.hypot(x, y) for x, y, z in points if z > 80.1]
-    assert not [r for r in around_hose if 38.1 < r < 50]
+    assert not [r for r in around_hose if 38.1 < r < 44]
 
 
 def test_parts_manifest_schema_and_completeness() -> None:

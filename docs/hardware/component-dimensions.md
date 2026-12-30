@@ -9,7 +9,7 @@ The printed parts rely on these sizes. They are set in `3d_models/trap_modules.s
 | OLED unit | 56 × 24 × 8 mm | Seat on `trap_body_front`, tilted up by 45 degrees, held by `unit_strap` |
 | Camera board (DFR1154), optional | 42 × 42 × 1.6 mm, lens about 10mm high | Holder on `bait_station_camera`, 0.4mm clearance per side |
 | Grove (HY2.0-4P) plug | about 10 × 5.5 mm | Cable channel, 11.5 × 7 mm |
-| Tube | 101.6mm outside, 95.2mm inside | 4 inch PVC size |
+| Tube | 63mm inside, 69.4mm outside | All tube parts, see [why](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#tube-width-and-length) |
 
 The socket sizes are from M5Stack's [drawing](https://docs.m5stack.com/en/atom/atom_socket) and the unit sizes from their product pages. The camera board's outline is from DFRobot's [drawing](https://wiki.dfrobot.com/SKU_DFR1154_ESP32_S3_AI_CAM); its lens and lights were measured in DFRobot's pictures, so check them against your board before printing. The M5Stack units, with the positions of their sensors, were compared with M5Stack's [3D files](https://github.com/m5stack/M5_Hardware). The plug size is an estimate, so check it against your parts before printing.
 

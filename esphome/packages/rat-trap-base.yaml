@@ -232,12 +232,12 @@ number:
     name: Detection Far Bound
     id: detection_far_mm
     unit_of_measurement: mm
-    # The tube is 95 mm wide inside. This must stay below the empty-trap reading
+    # An empty tube reads about 70 mm. This must stay below that reading
     # or the ToF signal is always on.
-    min_value: 50
-    max_value: 90
+    min_value: 30
+    max_value: 60
     step: 5
-    initial_value: 80
+    initial_value: 50
     restore_value: true
     optimistic: true
   - platform: template

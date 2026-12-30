@@ -11,7 +11,7 @@ Print one of each, nine `joint_clip` and four `unit_strap`. Print a few spares o
 
 | Part | What it is |
 |------|------------|
-| `trap_ramp_entrance` | Ramp and entrance |
+| `trap_ramp_entrance` | Entrance with a short ramp, then a long straight tube |
 | `trap_body_front` | Body with seats for the sensors, hub and display |
 | `unit_strap` | Snap strap that holds one sensor, the hub or the display |
 | `bait_station` | Section with the bait port |
@@ -42,18 +42,27 @@ The tube walls are 3.2 mm thick, so three walls from each side fill most of them
 
 | Part | Time | PETG |
 |------|------|------|
-| `fit_test`, each | 1.5 h | 30 g |
+| `fit_test`, each | 2 h | 31 g |
 | `socket_test` | 0.3 h | 6 g |
 | `joint_clip`, each | 0.3 h | 3 g |
 | `unit_strap`, each | 0.2 h | 1.5 g |
-| `trap_body_front` | 14 h | 286 g |
-| `trap_ramp_entrance` | 13.5 h | 283 g |
-| `bait_station` | 10 h | 208 g |
-| `bait_station_camera`, instead of `bait_station` | 10.5 h | 215 g |
-| `vacuum_adapter_universal` | 9 h | 197 g |
+| `trap_body_front` | 14 h | 210 g |
+| `trap_ramp_entrance` | 11.5 h | 213 g |
+| `bait_station` | 9 h | 146 g |
+| `bait_station_camera`, instead of `bait_station` | 10 h | 154 g |
+| `vacuum_adapter_universal` | 8 h | 141 g |
 | `bait_cap` | 0.5 h | 8 g |
 
-The trap needs about 50 hours and 1 kg of PETG, plus the fit test and spares, so buy **two 1 kg spools**. The numbers are from PrusaSlicer for a basic 220 mm printer with a 0.4 mm nozzle.
+The trap needs about 45 hours and 750 g of PETG, plus the fit test and spares, so buy **two 1 kg spools**. The numbers are from PrusaSlicer for a basic 220 mm printer with a 0.4 mm nozzle.
+
+## Tube width and length
+
+The tube is **63 mm wide inside**, about as narrow as a large Norway rat allows. Suction only moves a rat that nearly fills the tube; in a wider one the air slips past it. The straight entrance puts the first sensor **263 mm** from the opening. A large rat is then completely inside when the vacuum starts, and cannot hold on with its hind legs outside.
+
+> [!IMPORTANT]
+> The width comes from calculations, not from a test. Before you print the large parts, check that your vacuum pulls socks filled with 150, 350 and 500 g of rice through a 63 mm paper tube into its tank.
+
+To try another width, change `tube_id` in `trap_modules.scad` (63 to 78 mm), rebuild and print all tube parts and the fit test again. The joint clips and straps stay the same. Then [set the far bound](../docs/hardware/sensor-logic.md#set-the-far-bound).
 
 ## Fit test
 
@@ -104,6 +113,7 @@ Most sizes are at the top of `trap_modules.scad`. These adjust the fits:
 
 | Value | File | Changes |
 |-------|------|---------|
+| `tube_id` | `trap_modules.scad` | [Tube width](#tube-width-and-length) |
 | `print_tolerance` | `trap_modules.scad` | Gap between printed parts. Rebuild and print all parts after a change |
 | `strap_hook`, `strap_arm` | `trap_modules.scad` | Grip of the sensor straps |
 | `joint_hook`, `joint_ledge_depth` | `trap_modules.scad` | Grip of the joint clips. Change only `joint_hook` and you only reprint the clips |
