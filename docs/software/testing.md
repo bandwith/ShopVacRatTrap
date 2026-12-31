@@ -42,7 +42,7 @@ The fault has disarmed the trap. Put a cold bottle in instead, take your hand ou
 
 - [ ] The light is green and the lamp stays off
 
-Take the bottle out.
+Switch off at the cord and unplug the trap, then take the bottle out. Turn the power back on.
 
 Now switch the lamp off at its own switch, arm the trap and press **Manual Trigger**.
 

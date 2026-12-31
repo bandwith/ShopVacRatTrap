@@ -41,6 +41,7 @@ interval:
   - interval: 250ms
     then:
       - lambda: |-
+          if (std::isnan(id(vacuum_power).state)) id(run_proven) = false;
           static int shown = -1;
           const bool fault = id(vacuum_overload).state || id(relay_stuck).state || id(sensor_problem).state;
           const int want = id(vacuum_relay).state ? 0 : fault ? 1 : id(system_armed).state ? 2 : 3;
@@ -119,7 +120,6 @@ script:
                 condition:
                   lambda: return id(vacuum_power).state >= ${idle_power_w};
                 timeout: 1s
-            - lambda: if (std::isnan(id(vacuum_power).state)) id(run_proven) = false;
             - if:
                 condition:
                   lambda: return id(vacuum_power).state < ${idle_power_w};

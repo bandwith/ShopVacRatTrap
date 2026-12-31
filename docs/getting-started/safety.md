@@ -10,7 +10,7 @@ You do not wire any mains. The hazards below remain.
 
 - **120V, and 8A or less on the label.** M5Stack recommends at most 1000W for the socket. Many large shop vacuums draw 10-12A: **do not use them**.
 - **A two-prong, double-insulated plug**, unless you have checked the ground. M5Stack's schematic does not show the outlet's ground hole connected. For a three-prong vacuum, unplug everything and use a multimeter to confirm that the ground hole connects to the middle pin of the power inlet. Never use an adapter or cut off the ground pin.
-- **A hose of 2.5 inches or more inside.** A rat gets stuck in a smaller one.
+- **A hose 2.5 or 3 inches wide inside.** The adapter fits these two, and a rat gets stuck in a smaller one. In a 2.5 inch hose the adapter's opening is 57mm wide. Nobody has tested yet whether a large rat fits through.
 
 The socket has a Japanese PSE rating. We found no US (UL) listing and no motor rating for it. Its schematic names the relay: 932-5VDC-SL-AHG, sold as 16A. The [relay's datasheet](https://item.szlcsc.com/378511.html) gives that rating for plain loads such as heaters, not for motors. The schematic also shows no part that absorbs the sparks a motor makes when it switches off. They wear the contacts until the relay may stick on, so stay at 8A or less.
 

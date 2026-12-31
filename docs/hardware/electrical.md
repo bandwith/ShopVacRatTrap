@@ -61,7 +61,7 @@ Use the Grove port **on the controller**. The socket's own Grove port is directl
 | More than 1000W for 2 seconds | Vacuum off, trap disarmed, fault reported |
 | More than 30W for 5 seconds with the relay off | Relay is stuck: trap disarmed, fault reported. **Only the cord switch stops the vacuum** |
 | Less than 30W at the end of a run | Vacuum did not start: trap disarmed, fault reported, no capture counted |
-| The power meter stops answering | Yellow and a fault after 15 seconds, because the three checks above no longer work. The trap still fires, but does not count the catches |
+| The power meter stops answering | Yellow and a fault after 15 seconds, because the three checks above no longer work. The trap still fires, but does not count the catches once the meter has been silent for 5 seconds |
 | Controller restarts | Relay stays off, and detection is blocked for the cooldown time |
 | A sensor is missing or stops answering | The trap stops firing within 3 seconds. After 10 seconds it shows yellow and reports a fault, and every hour it restarts to look for the sensor again |
 

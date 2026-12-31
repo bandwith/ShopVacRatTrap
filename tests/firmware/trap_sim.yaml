@@ -161,11 +161,21 @@ esphome:
         - switch.turn_on: manual_trigger
         - delay: 500ms
         - lambda: id(distance_sensor).status_set_warning();
-        - delay: 300ms
+        - delay: 200ms
+        - lambda: id(distance_sensor).status_clear_warning();
+        - delay: 600ms
+        - lambda: id(distance_sensor).status_set_warning();
+        - delay: 400ms
         - lambda: id(distance_sensor).status_clear_warning();
         - delay: 4s
+        - lambda: check(id(capture_count).state == 2, "short bad readings must not cost a capture");
+        - switch.turn_on: manual_trigger
+        - lambda: id(fake_watts) = NAN;
+        - delay: 1s
+        - lambda: id(fake_watts) = 900;
+        - delay: 4s
         - lambda: |-
-            check(id(capture_count).state == 2, "one bad reading must not cost a capture");
+            check(!id(vacuum_relay).state && id(capture_count).state == 2, "a meter that drops out must not count");
             exit(failures);
   includes:
     - trap_sim.h

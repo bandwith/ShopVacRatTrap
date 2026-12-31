@@ -202,14 +202,24 @@ def _is_solid(tris: list, x: float, y: float, z: float) -> bool:
     """Whether a point is inside the mesh: a line straight down crosses the surface an odd number of times."""
     below = 0
     for a, b, c in tris:
-        det = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
-        if det == 0:
-            continue
-        u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / det
-        v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / det
-        if u >= 0 and v >= 0 and u + v <= 1:
+        # Sorted corners and half-open edges, so an edge belongs to only one of its two triangles
+        crossed = sum(
+            (p[1] > y) != (q[1] > y) and x < p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1])
+            for p, q in (sorted(edge) for edge in ((a, b), (b, c), (c, a)))
+        )
+        if crossed % 2:
+            det = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+            u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / det
+            v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / det
             below += u * a[2] + v * b[2] + (1 - u - v) * c[2] < z
     return below % 2 == 1
+
+
+def test_solid_check_counts_a_shared_edge_once() -> None:
+    a, b, c, d = (-26, -14, 0), (26, -14, 0), (26, 14, 0), (-26, 14, 0)
+    for floor in ([(a, c, b), (a, d, c)], [(a, d, b), (b, d, c)]):
+        for x, y in ((0, 0), (13, 7), (-13, 7), (1.3e-4, 0.7e-4)):
+            assert _is_solid(floor, x, y, 5)
 
 
 def _write_tetrahedra(path: Path, *solids: list[tuple[float, float, float]]) -> Path:

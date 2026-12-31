@@ -16,7 +16,7 @@ You never touch mains wiring, and the switch on the power cord cuts everything. 
 
 ### Which vacuum can I use?
 
-A **120V vacuum with 8A or less on the label**, a two-prong plug, a switch that stays on and a hose of 2.5 inches or more. Many large shop vacuums draw 10-12A and must not be used. See [which vacuum you can use](../getting-started/safety.md#vacuum).
+A **120V vacuum with 8A or less on the label**, a two-prong plug, a switch that stays on and a 2.5 or 3 inch hose. Many large shop vacuums draw 10-12A and must not be used. See [which vacuum you can use](../getting-started/safety.md#vacuum).
 
 ### Does it work on 230V?
 
@@ -66,7 +66,7 @@ Within a day of each catch, before it smells. Then set **Capture Count** back to
 
 Look at the light and read **Last Fault**. Switch off at the cord before you check the tube, the plugs or the vacuum.
 
-- **Blue:** the fault disarmed the trap. Fix the cause and press the button to arm it.
+- **Blue:** the fault disarmed the trap. Fix the cause, close the trap, turn the power back on and press the button to arm it.
 - **Yellow:** the fault is still there. If only a sensor or the power meter does not answer, the trap may still be armed, and the button would then disarm it.
 - **Green:** the trap is armed again, so there is nothing to press.
 

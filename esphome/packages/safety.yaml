@@ -78,14 +78,15 @@ binary_sensor:
     lambda: |-
       return id(ir_presence).is_failed() || id(ir_presence).status_has_warning() ||
              id(distance_sensor).is_failed() || id(distance_sensor).status_has_warning();
-    # One bad reading is normal next to a motor and must not cost a capture
+
+  # One bad reading is normal next to a motor and must not cost a capture
+  - platform: template
+    id: units_silent_long
+    lambda: return id(units_silent).state;
+    filters:
+      - delayed_on: 1s
     on_press:
-      - delay: 1s
-      - if:
-          condition:
-            - binary_sensor.is_on: units_silent
-          then:
-            - lambda: id(run_proven) = false;
+      - lambda: id(run_proven) = false;
 
   # The checks above are blind without the meter. It only counts if it ever worked,
   # because it is missing while a new controller runs on USB power. A restart brings
