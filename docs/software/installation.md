@@ -1,7 +1,10 @@
-# Installation Guide
+---
+title: Installation Guide
+---
 
-!!! danger "Take the Atom Lite off the socket first"
-    Never connect the Atom Lite to a computer while it is on a socket that has power.
+:::danger[Take the Atom Lite off the socket first]
+Never connect the Atom Lite to a computer while it is on a socket that has power.
+:::
 
 ## 1. Install the tools
 
@@ -16,8 +19,9 @@ uv sync --group firmware
 
 You can also use the ESPHome Device Builder app in Home Assistant. In that case, copy the whole `esphome/` folder into the app.
 
-!!! note "Intel Mac"
-    `uv sync` does not work on a Mac with an Intel processor. On an Intel Mac, use the ESPHome Device Builder app.
+:::note[Intel Mac]
+`uv sync` does not work on a Mac with an Intel processor. On an Intel Mac, use the ESPHome Device Builder app.
+:::
 
 ## 2. Add your secrets
 

@@ -1,6 +1,12 @@
-graph LR
+---
+config:
+  htmlLabels: false
+  flowchart:
+    htmlLabels: false
+---
+graph TB
     subgraph Mains [120V mains: plugs only]
-        Wall[Wall outlet, GFCI] --> Switch[Power cord with switch<br/>= emergency stop]
+        Wall[Wall outlet, GFCI] --> Switch[Power cord with switch<br/>emergency stop]
         Vac[Shop vacuum<br/>8A or less]
     end
 

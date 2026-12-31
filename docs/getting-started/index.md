@@ -1,4 +1,6 @@
-# Getting Started
+---
+title: Getting Started
+---
 
 Read these pages in this order:
 

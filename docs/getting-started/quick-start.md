@@ -1,4 +1,6 @@
-# Quick Start Guide
+---
+title: Quick Start Guide
+---
 
 Read the [Safety Guidelines](safety.md) first. They tell you which vacuum you can use.
 

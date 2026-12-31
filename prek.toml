@@ -10,7 +10,7 @@ hooks = [
   { id = "end-of-file-fixer" },
   {
     id = "check-yaml",
-    exclude = '(^esphome/.*\.ya?ml$)|(^mkdocs\.yml$)'
+    exclude = '(^esphome/.*\.ya?ml$)'
   },
   { id = "check-json" },
   {
@@ -95,6 +95,6 @@ hooks = [
       "--width",
       "120"
     ],
-    exclude = '(^.yamllint.yaml$)|(^esphome/.*\.ya?ml$)|(^mkdocs\.yml$)'
+    exclude = '(^.yamllint.yaml$)|(^esphome/.*\.ya?ml$)'
   }
 ]

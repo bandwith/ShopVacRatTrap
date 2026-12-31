@@ -1,8 +1,9 @@
-# Wiring Diagram
+---
+title: Wiring Diagram
+slug: WIRING_DIAGRAM
+---
 
-```mermaid
---8<-- "docs/diagrams/system_wiring.mmd"
-```
+![Wiring diagram. The cable list below contains the same connections.](images/wiring.svg)
 
 ## Cable list
 

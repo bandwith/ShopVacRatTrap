@@ -1,4 +1,6 @@
-# FAQ
+---
+title: FAQ
+---
 
 ## Before you build
 
@@ -108,7 +110,7 @@ The [license](https://github.com/bandwith/ShopVacRatTrap/blob/main/LICENSE) allo
 
 You can, but it is a different design, and it does not catch better. The table shows what changes:
 
-| | Atom Socket (this design) | Raspberry Pi |
+| Topic | Atom Socket (this design) | Raspberry Pi |
 |---|---|---|
 | Vacuum control | The controller, relay, 5V supply, and power meter are one unit | The Pi does not fit the socket. It needs a separate switched outlet, such as a relay box, and its own 5V supply |
 | Fault checks | The meter detects a stuck relay and a vacuum that does not start | You lose these checks, unless you add a power meter |

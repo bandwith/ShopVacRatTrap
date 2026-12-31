@@ -1,4 +1,6 @@
-# Bill of Materials
+---
+title: Bill of Materials
+---
 
 This table comes from [`BOM_CONSOLIDATED.csv`](https://github.com/bandwith/ShopVacRatTrap/blob/main/BOM_CONSOLIDATED.csv). If the two are different, the CSV file is correct.
 

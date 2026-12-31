@@ -1,4 +1,6 @@
-# Electrical Design
+---
+title: Electrical Design
+---
 
 You build **no mains wiring**. The [Atom Socket](https://docs.m5stack.com/en/atom/atom_socket) contains the relay, the 5V supply, a fuse, and a power meter in one closed case.
 

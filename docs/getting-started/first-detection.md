@@ -1,12 +1,16 @@
-# Your First Detection
+---
+title: Your First Detection
+---
 
 In this tutorial, the trap detects your hand at your desk. You use only USB power. You need no mains power, no vacuum, and no printed parts. You learn what each sensor does before you build the trap.
 
-!!! danger "Keep the Atom Lite off the socket"
-    Leave the Atom Socket and the power cord in their boxes. Never connect the Atom Lite to a computer while it is on a socket that has power.
+:::danger[Keep the Atom Lite off the socket]
+Leave the Atom Socket and the power cord in their boxes. Never connect the Atom Lite to a computer while it is on a socket that has power.
+:::
 
-!!! note "Nobody tried these steps on hardware yet"
-    We wrote these steps from the firmware code. If your trap behaves differently, please [open an issue](https://github.com/bandwith/ShopVacRatTrap/issues/new).
+:::note[Nobody tried these steps on hardware yet]
+We wrote these steps from the firmware code. If your trap behaves differently, please [open an issue](https://github.com/bandwith/ShopVacRatTrap/issues/new).
+:::
 
 You need these [parts](../hardware/bom.md):
 
@@ -68,8 +72,9 @@ Red means that the trap turned the vacuum on. There is no vacuum here, so nothin
 
 The trap just caught you.
 
-!!! tip "If the light turns blue instead"
-    Your hand was probably still above the sensors after the run. The trap then shows "Tube not clear" in **Last Fault** and disarms itself. Press the button on the Atom Lite, wait 30 seconds, and try again.
+:::tip[If the light turns blue instead]
+Your hand was probably still above the sensors after the run. The trap then shows "Tube not clear" in **Last Fault** and disarms itself. Press the button on the Atom Lite, wait 30 seconds, and try again.
+:::
 
 ## 6. Stop the trap yourself
 

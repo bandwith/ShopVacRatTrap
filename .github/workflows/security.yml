@@ -61,7 +61,7 @@ jobs:
       # builders run it. Trivy still lists those.
       - name: Run pip-audit on uv.lock
         run: |
-          uv export --locked --group docs --format requirements-txt \
+          uv export --locked --format requirements-txt \
             --output-file "$RUNNER_TEMP/requirements-audit.txt"
           uvx pip-audit --disable-pip -r "$RUNNER_TEMP/requirements-audit.txt"
 

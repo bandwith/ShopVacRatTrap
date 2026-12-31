@@ -6,7 +6,7 @@
 
 This trap is a printed tube with two sensors and a shop vacuum. When both sensors detect a rodent, the trap starts the vacuum. The trap is one unit with one power cord. All parts plug in or click in.
 
-![The assembled trap](docs/images/assembly.png)
+![The assembled trap lies on the floor. From left to right: the entrance tube, the front body with the display and a sensor, the bait station, and the hose adapter with the Atom Socket in its cradle. Red clips hold the sections together.](docs/images/assembly.png)
 
 - **One vendor, one plug type**: M5Stack parts with Grove cables, about $68
 - **No soldering, no mains wiring**: the vacuum plugs into a finished, switched outlet on the trap

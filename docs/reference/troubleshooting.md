@@ -1,7 +1,10 @@
-# Troubleshooting
+---
+title: Troubleshooting
+---
 
-!!! danger "Turn off the cord switch and unplug the trap before you touch it"
-    Do this before you touch the cables or reach into the tube.
+:::danger[Turn off the cord switch and unplug the trap before you touch it]
+Do this before you touch the cables or reach into the tube.
+:::
 
 ## The light on the Atom Lite
 

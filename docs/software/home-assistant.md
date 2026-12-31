@@ -1,4 +1,6 @@
-# Home Assistant
+---
+title: Home Assistant
+---
 
 Home Assistant is optional. It adds alerts, a dashboard, and history.
 
@@ -84,11 +86,13 @@ To install the integration without the Marketplace:
 
 If the trap or Home Assistant is offline during a capture or a fault, you get the message when both are online again.
 
-!!! danger "Turn off the cord switch immediately if the relay is stuck"
-    No other control can stop the vacuum in this case.
+:::danger[Turn off the cord switch immediately if the relay is stuck]
+No other control can stop the vacuum in this case.
+:::
 
-!!! danger "Never arm the trap from an automation"
-    The trap disarms itself after a fault. Read **Last Fault** and look into the tube before you arm the trap again.
+:::danger[Never arm the trap from an automation]
+The trap disarms itself after a fault. Read **Last Fault** and look into the tube before you arm the trap again.
+:::
 
 ## Dashboard
 
@@ -99,8 +103,9 @@ The dashboard shows the same information as the display on the trap: the status 
 
 **Stop** stops the vacuum and disarms the trap. The dashboard has no button to arm the trap, because someone may have a hand in the tube. Arm the trap with the button on the Atom Lite.
 
-!!! warning "The dashboard is not an emergency stop"
-    The dashboard needs WiFi. It can take a few minutes to show that the trap is offline. In an emergency, turn off the cord switch.
+:::caution[The dashboard is not an emergency stop]
+The dashboard needs WiFi. It can take a few minutes to show that the trap is offline. In an emergency, turn off the cord switch.
+:::
 
 ```yaml
 type: vertical-stack
