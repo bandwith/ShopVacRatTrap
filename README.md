@@ -4,35 +4,37 @@
 [![Firmware](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/esphome-compile.yml/badge.svg)](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/esphome-compile.yml)
 [![Docs](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/deploy-docs.yml/badge.svg)](https://bandwith.github.io/ShopVacRatTrap/)
 
-A printed tube trap that switches on a shop vacuum when two sensors agree a rodent is inside. It is one unit with one power cord. Every part plugs in or clicks in.
+This trap is a printed tube with two sensors and a shop vacuum. When both sensors detect a rodent, the trap starts the vacuum. The trap is one unit with one power cord. All parts plug in or click in.
 
 ![The assembled trap](docs/images/assembly.png)
 
 - **One vendor, one plug type**: M5Stack parts with Grove cables, about $68
-- **No soldering, no mains wiring**: the vacuum plugs into a ready-made switched outlet on the trap
-- **Two-signal detection**: distance and body heat must both agree
-- **Display on the trap**: status, what to do next and how many it caught, without a phone
-- **ESPHome firmware**: works offline, with optional Home Assistant integration
-- **One build with [options](docs/getting-started/options.md)**: pipe entrance, camera, phone alerts and dashboard, in any combination
+- **No soldering, no mains wiring**: the vacuum plugs into a finished, switched outlet on the trap
+- **Two signals**: distance and body heat must agree
+- **Display on the trap**: shows the status, your next step, and the number of captures, without a phone
+- **ESPHome firmware**: works offline, and can connect to Home Assistant
+- **One build with [options](docs/getting-started/options.md)**: pipe entrance, camera, phone alerts, and dashboard, in any combination
 
 > [!NOTE]
-> The firmware compiles and the 3D models pass their checks, but this design has not been printed or run on hardware yet.
+> The firmware compiles, and the 3D models pass their checks. Nobody printed or ran this design on hardware yet.
 
 > [!WARNING]
-> Only use a 120V vacuum rated 8A or less, and never open the Atom Socket. The switch on the power cord is the emergency stop. Read the [Safety Guidelines](docs/getting-started/safety.md) before you buy anything.
+> Use only a 120V vacuum with 8A or less on the label. Never open the Atom Socket. The switch on the power cord is the emergency stop. Read the [Safety Guidelines](docs/getting-started/safety.md) before you buy anything.
 
 ## Build one
 
-1. [Choose your options](docs/getting-started/options.md), [order the parts](docs/hardware/bom.md) and print the files in [`3d_models/`](3d_models/README.md)
-2. [Load the firmware](docs/software/installation.md)
-3. [Put it together](docs/hardware/assembly.md) with the [wiring diagram](docs/WIRING_DIAGRAM.md)
-4. [Test it](docs/software/testing.md), first with a lamp
+1. [Choose your options](docs/getting-started/options.md).
+2. [Order the parts](docs/hardware/bom.md).
+3. Print the files in [`3d_models/`](3d_models/README.md).
+4. [Load the firmware](docs/software/installation.md).
+5. [Assemble the trap](docs/hardware/assembly.md). Use the [wiring diagram](docs/WIRING_DIAGRAM.md).
+6. [Test the trap](docs/software/testing.md), first with a lamp.
 
-All documentation is on the [project site](https://bandwith.github.io/ShopVacRatTrap/).
+The [project site](https://bandwith.github.io/ShopVacRatTrap/) has all the guides.
 
 ## Contribute
 
-See [Contributing](docs/contributing/index.md). Questions and bugs go to [Issues](https://github.com/bandwith/ShopVacRatTrap/issues).
+Read [Contributing](docs/contributing/index.md). Put questions and bugs in [Issues](https://github.com/bandwith/ShopVacRatTrap/issues).
 
 ## License and legal
 

@@ -1,31 +1,36 @@
 # Quick Start Guide
 
-Read the [Safety Guidelines](safety.md) first. They tell you which vacuums fit. These steps are for the standard build; [Choose Your Options](options.md) shows what changes for the others.
+Read the [Safety Guidelines](safety.md) first. They tell you which vacuum you can use.
+
+These steps are for the standard build. [Choose Your Options](options.md) shows what changes for the other builds.
 
 ## 1. Order the parts
 
-Everything is in the [Bill of Materials](../hardware/bom.md), about $68: one order of M5Stack parts plus the power cord. [Component Sourcing](../hardware/sourcing.md) links to the shops.
+Order the parts in the [Bill of Materials](../hardware/bom.md). They cost about $68. You need one order of M5Stack parts, plus the power cord. [Component Sourcing](../hardware/sourcing.md) has links to the shops.
 
 ## 2. Print
 
-Use PETG or ASA and the [print settings](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#print-settings), and print the fit test first. Then print one each of:
+Use PETG or ASA and the [print settings](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#print-settings).
 
-- `vacuum_adapter_universal.stl` and `trap_body_front.stl`: print these first, to check that the socket and sensors click in
-- `trap_ramp_entrance.stl`
-- `bait_station.stl` and `bait_cap.stl`
+1. Print the [fit test](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#fit-test).
+2. Print one `vacuum_adapter_universal.stl` and one `trap_body_front.stl`. Make sure that the socket and the sensors fit.
+3. Print one `trap_ramp_entrance.stl`, one `bait_station.stl`, and one `bait_cap.stl`.
+4. Print nine `joint_clip.stl` and four `unit_strap.stl`, plus a few spares.
 
 The files are in [`3d_models/`](https://github.com/bandwith/ShopVacRatTrap/tree/main/3d_models).
 
 ## 3. Load the firmware
 
-Do this with the Atom Lite off the socket. Follow the [Installation Guide](../software/installation.md).
+Take the Atom Lite off the socket. Then follow the [Installation Guide](../software/installation.md).
 
-New to this? Do [Your First Detection](first-detection.md) instead. It includes this step and shows you how the sensors work.
+If this is new to you, do [Your First Detection](first-detection.md) instead. That tutorial includes this step and shows you how the sensors work.
 
-## 4. Put it together
+## 4. Assemble the trap
 
 Follow the [Assembly Guide](../hardware/assembly.md).
 
 ## 5. Test
 
-Work through the [Testing Guide](../software/testing.md), first with a lamp and then with the vacuum. Then add the trap to [Home Assistant](../software/home-assistant.md) if you use it.
+Follow the [Testing Guide](../software/testing.md). Test with a lamp first, and then with the vacuum.
+
+If you use Home Assistant, [connect the trap](../software/home-assistant.md) after the tests.

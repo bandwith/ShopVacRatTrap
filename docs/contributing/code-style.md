@@ -1,23 +1,27 @@
 # Code Style
 
-[prek](https://prek.j178.dev) formats and checks files when you commit. This page covers what it cannot check. When in doubt, copy the style of the code around your change.
+[prek](https://prek.j178.dev) formats and checks files when you commit. This page describes what prek cannot check. If you are not sure, copy the style of the code around your change.
 
 ## Everywhere
 
 - Delete code that nothing uses.
-- Comments say **why**, not what.
+- Write comments that say **why**, not what.
 - Keep one source for each fact, and link to it.
 
 ## Python
 
-`ruff` formats and lints, with lines up to 100 characters. Use type hints, and a docstring wherever the name does not say it all. Prefer the standard library to a new package.
+- `ruff` formats and lints the code. A line has a maximum of 100 characters.
+- Use type hints.
+- Write a docstring if the name does not explain the function.
+- Use the standard library instead of a new package, if you can.
 
 ## ESPHome
 
-- Two spaces of indentation. The entry points are in `esphome/`, shared parts in `esphome/packages/`.
-- `name` is what people see and becomes the entity ID. `id` is in `snake_case`.
+- Indent with two spaces.
+- The main files are in `esphome/`. The shared parts are in `esphome/packages/`.
+- `name` is the text that people see, and it becomes the entity ID. Write `id` in `snake_case`.
 - Give the unit in a comment or in `unit_of_measurement`.
-- Only the trap sequence may switch the relay, and the relay stays off at boot.
+- Only the trap sequence can switch the relay. The relay stays off at boot.
 
 ```yaml
 switch:
@@ -31,10 +35,10 @@ switch:
 
 ## OpenSCAD
 
-- Names are in `snake_case` and sizes in millimeters.
-- Shared sizes go in `trap_modules.scad`. That file and `helpers.scad` only define things and draw nothing.
-- Each part is one closed solid that rests on `z = 0` and prints without supports.
-- Write down where a size comes from: a drawing, a measurement or a guess.
+- Write names in `snake_case` and sizes in millimeters.
+- Put shared sizes in `trap_modules.scad`. That file and `helpers.scad` contain only definitions and draw nothing.
+- Make each part one closed solid that rests on `z = 0` and prints without supports.
+- Write down where a size comes from: a drawing, a measurement, or a guess.
 
 ```openscad
 // ShopVac Rat Trap - Part Name
@@ -53,10 +57,20 @@ part_name();
 
 ## Documentation
 
-- Short sentences and everyday words. Explain a technical term the first time.
+The guides follow the main rules of [Simplified Technical English](https://www.asd-ste100.org/):
+
+- Use one word for one action or thing, every time. The [Glossary](../reference/glossary.md) lists the terms.
+- Use the active voice and simple tenses.
+- Put one idea or one instruction in each sentence. Use 20 words or fewer for an instruction, and 25 or fewer for a description.
+- Use a numbered list for three or more steps.
+- Start a safety instruction with the command.
+- Explain a technical term the first time you use it.
 - Say what is untested or estimated.
+
+Also follow these project rules:
+
 - Use relative links between pages: `[Parts](../hardware/bom.md)`.
-- Home Assistant examples use the current syntax: `triggers`, `conditions`, `actions`.
+- Use the current syntax in Home Assistant examples: `triggers`, `conditions`, `actions`.
 
 ## Commits
 
@@ -68,4 +82,4 @@ Say what changed and why. Wrap at 72 characters.
 Fixes #123
 ```
 
-Types: `feat`, `fix`, `docs`, `refactor`, `test`, `ci`, `chore`. Add `!` for a change that breaks existing traps, such as `feat!:`.
+Use one of these types: `feat`, `fix`, `docs`, `refactor`, `test`, `ci`, `chore`. Add `!` for a change that breaks existing traps, such as `feat!:`.

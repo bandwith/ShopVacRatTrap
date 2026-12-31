@@ -1,6 +1,6 @@
 # Bill of Materials
 
-[`BOM_CONSOLIDATED.csv`](https://github.com/bandwith/ShopVacRatTrap/blob/main/BOM_CONSOLIDATED.csv) is the source for this table. If they disagree, the CSV wins.
+This table comes from [`BOM_CONSOLIDATED.csv`](https://github.com/bandwith/ShopVacRatTrap/blob/main/BOM_CONSOLIDATED.csv). If the two are different, the CSV file is correct.
 
 | Qty | Part | Number | Price |
 |-----|------|--------|-------|
@@ -13,23 +13,23 @@
 | 1 | Power cord with on/off switch, NEMA 5-15P to C13, 16AWG, 6ft | Infinite Cables PWC-105B-06-SW | $7.81 |
 | | **Total** | | **$68.11** |
 
-The sensors, the display and the hub come with their own short cables.
+The sensors, the display, and the hub include their own short cables.
 
-## Also needed
+## Other items you need
 
-These are not in the CSV or the total.
+These items are not in the CSV file or in the total.
 
 | Qty | Item |
 |-----|------|
 | 1 each | Printed parts, in PETG or ASA: `trap_ramp_entrance`, `trap_body_front`, `bait_station`, `bait_cap`, `vacuum_adapter_universal` |
-| 2 | PETG spools, 1 kg each. The trap uses about 750 g, the rest is for the fit test, spares and failed prints |
+| 2 | PETG spools, 1 kg each. The trap uses about 750 g. The rest is for the fit test, spares, and failed prints |
 | 9 | Printed `joint_clip`, plus a few spares. They hold the tube together, so you need no bolts |
-| 4 | Printed `unit_strap`, plus a few spares. They hold the sensors, hub and display |
+| 4 | Printed `unit_strap`, plus a few spares. They hold the sensors, the hub, and the display |
 | 1 | Shop vacuum: 120V, 8A or less, 2.5 inch hose (see [which vacuum you can use](../getting-started/safety.md#vacuum)) |
 | 1 | USB-C data cable, to load the firmware |
 | 1 | Lamp with an ordinary plug, for the first tests |
 | - | Bait, such as peanut butter |
 
-This is the standard build. [Choose Your Options](../getting-started/options.md) shows what to add or leave out for a camera, a pipe entrance or a trap without a display.
+This list is for the standard build. [Choose Your Options](../getting-started/options.md) shows what to add or leave out for a camera, a pipe entrance, or a trap without a display.
 
-Prices are from December 2026. Links are in [Component Sourcing](sourcing.md).
+The prices are from December 2026. The shop links are in [Component Sourcing](sourcing.md).

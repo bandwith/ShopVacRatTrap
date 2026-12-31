@@ -4,7 +4,7 @@
 - [FAQ](faq.md)
 - [Glossary](glossary.md)
 
-Looked up often:
+Readers often need these pages:
 
 - [Pins and power limits](../hardware/electrical.md)
 - [Settings and I2C addresses](../software/esphome-config.md)
