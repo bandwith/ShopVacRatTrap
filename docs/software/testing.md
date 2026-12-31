@@ -33,11 +33,16 @@ Press the button to arm the trap again, press **Manual Trigger** and check that 
 
 ## 4. Detection
 
-The trap is still disarmed. Fill a small bottle with warm water, put the bottle in the tube in front of the sensors and take your hand out. Arm the trap again. It waits for the cooldown, 30 seconds, before it can fire.
+The trap is still disarmed. Fill a small bottle with warm water, put the bottle in the tube in front of the sensors and take your hand out. Arm the trap again. It waits for the **Cooldown Period** before it can fire, 30 seconds if you did not change it.
 
-- [ ] The lamp stays off for the first 30 seconds, then turns on
+- [ ] The lamp stays off during the cooldown, then turns on
 - [ ] **Last Fault** says "Tube not clear", because the bottle is still there
-- [ ] Without the bottle, or with a cold one, the lamp stays off
+
+The fault has disarmed the trap. Put a cold bottle in instead, take your hand out, arm the trap and wait for the cooldown again.
+
+- [ ] The light is green and the lamp stays off
+
+Take the bottle out.
 
 Now switch the lamp off at its own switch, arm the trap and press **Manual Trigger**.
 

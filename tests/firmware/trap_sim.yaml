@@ -142,6 +142,30 @@ esphome:
         - delay: 11s
         - lambda: |-
             check(id(sensor_problem).state, "a dead power meter must be reported");
+            id(relay_is_stuck) = false;
+        - switch.turn_on: system_armed
+        - switch.turn_on: manual_trigger
+        - delay: 6s
+        - lambda: |-
+            check(!id(vacuum_relay).state && id(system_armed).state, "a dead meter must not disarm the trap");
+            check(id(capture_count).state == 1, "a run without a meter reading must not count");
+
+        - logger.log: 10. Sensor answers again during a run
+        - lambda: id(fake_watts) = 900;
+        - switch.turn_on: manual_trigger
+        - lambda: id(distance_sensor).status_set_warning();
+        - delay: 1500ms
+        - lambda: id(distance_sensor).status_clear_warning();
+        - delay: 4s
+        - lambda: check(!id(vacuum_relay).state && id(capture_count).state == 1, "a silent sensor must not count");
+        - switch.turn_on: manual_trigger
+        - delay: 500ms
+        - lambda: id(distance_sensor).status_set_warning();
+        - delay: 300ms
+        - lambda: id(distance_sensor).status_clear_warning();
+        - delay: 4s
+        - lambda: |-
+            check(id(capture_count).state == 2, "one bad reading must not cost a capture");
             exit(failures);
   includes:
     - trap_sim.h

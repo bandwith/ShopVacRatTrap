@@ -64,7 +64,13 @@ Within a day of each catch, before it smells. Then set **Capture Count** back to
 
 ### Why did it stop by itself?
 
-After a fault the trap disarms and the light turns blue. If it is yellow, the fault is still there: with a stuck relay, switch off at the cord. Read **Last Fault**, fix the cause and press the button to arm it. See [Troubleshooting](troubleshooting.md).
+Look at the light and read **Last Fault**. Switch off at the cord before you check the tube, the plugs or the vacuum.
+
+- **Blue:** the fault disarmed the trap. Fix the cause and press the button to arm it.
+- **Yellow:** the fault is still there. If only a sensor or the power meter does not answer, the trap may still be armed, and the button would then disarm it.
+- **Green:** the trap is armed again, so there is nothing to press.
+
+ See [Troubleshooting](troubleshooting.md).
 
 ### Can I run several traps?
 
