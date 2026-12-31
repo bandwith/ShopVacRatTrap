@@ -79,7 +79,7 @@ Keep the vacuum unplugged until the [Testing Guide](../software/testing.md) tell
 !!! danger "Turn off the cord switch and unplug the trap first"
     An armed trap can start the vacuum at any time.
 
-- **After each capture:** Empty the canister within one day. Wear gloves and a mask. Then turn the power on and set **Capture Count** to 0.
+- **After each capture:** Empty the canister within one day. Wear gloves and a mask. Plug in the trap and turn on the cord switch. Then set **Capture Count** to 0.
 - **Every month:** Wipe the ToF and TMOS PIR windows with a soft cloth. Remove debris. Make sure that all plugs are fully in.
 - **Every three months:** Test the cord switch. Look for tooth marks, cracks, and loose clips or straps.
 - **Every year:** Look for damage or heat marks on the socket, the cord, and the plugs. If you are not sure about a part, replace it.

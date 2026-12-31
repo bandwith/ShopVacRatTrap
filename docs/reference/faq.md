@@ -72,7 +72,7 @@ Empty the canister within one day after each capture, before it smells. Then set
 
 Look at the light and read **Last Fault**. Turn off the cord switch and unplug the trap before you touch the tube, the plugs, or the vacuum.
 
-- **Blue:** The fault disarmed the trap. Correct the cause, close the trap, and turn the power on. Then press the button on the Atom Lite to arm the trap.
+- **Blue:** The fault disarmed the trap. Correct the cause and close the trap. Plug in the trap and turn on the cord switch. Then press the button on the Atom Lite to arm the trap.
 - **Yellow:** The fault is still there. If only a sensor or the power meter does not answer, the trap may still be armed. In that case, the button disarms the trap.
 - **Green:** The trap is armed again. You do not need to press the button.
 

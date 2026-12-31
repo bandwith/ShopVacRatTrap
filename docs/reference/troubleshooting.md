@@ -49,7 +49,7 @@ The socket has its own small green light. That light means that the controller t
 
 1. Turn off the cord switch and unplug the trap.
 2. Look for a rodent or debris in the tube. Look into all sections, because the sensors see only the front body.
-3. Turn the power on again.
+3. Plug in the trap and turn on the cord switch.
 4. If the tube is empty but **Tube Occupied** stays on, [set the far bound](../hardware/sensor-logic.md#set-the-far-bound) again.
 5. Press the button on the Atom Lite to arm the trap.
 
@@ -57,7 +57,7 @@ The socket has its own small green light. That light means that the controller t
 
 1. Restart the trap and wait one minute.
 2. Press **Run Diagnostics**. **Last Fault** names the units that do not answer.
-3. Read the start-up log. It lists `0x29` and `0x5A` for the sensors, and `0x3C` for the display.
+3. Read the start-up log. The [Installation Guide](../software/installation.md#4-check-the-sensors) shows how. It lists `0x29` and `0x5A` for the sensors, and `0x3C` for the display.
 4. Turn off the cord switch and unplug the trap. Make sure that the cable is in the Grove port on the Atom Lite, not in the port on the socket.
 5. Unplug the cables at the hub and plug them in again. To find a bad cable, swap the cables.
 

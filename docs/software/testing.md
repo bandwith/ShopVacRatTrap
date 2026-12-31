@@ -23,13 +23,20 @@ Then check these results:
 
 ## 2. Sensors
 
-- [ ] **ToF Distance** shows about 70mm when the tube is empty. The value is lower when you put an object inside
-- [ ] The far bound is set as described in [Sensor Logic](../hardware/sensor-logic.md#set-the-far-bound)
-- [ ] **IR Presence** turns on for a warm hand
-- [ ] **Tube Occupied** is off when the tube is empty
+!!! danger "Turn off the cord switch and unplug the trap before you reach into the tube"
+    Do this each time you put an object into the tube or take it out. Do not connect the vacuum before section 5, "Vacuum".
 
-!!! danger "Disarm the trap before you put a hand in the tube"
-    Press the button on the Atom Lite. The light turns blue. Keep the vacuum unplugged until step 5.
+1. Press the button on the Atom Lite to disarm the trap. The light turns blue.
+2. Make sure that the tube is empty. [Set the far bound](../hardware/sensor-logic.md#set-the-far-bound).
+    - [ ] **ToF Distance** shows about 70mm
+    - [ ] **Tube Occupied** is off
+3. Turn off the cord switch and unplug the trap.
+4. Fill a small bottle with warm water. Put the bottle in the tube, in front of the sensors.
+5. Plug in the trap and turn on the cord switch. The light turns blue again.
+    - [ ] **ToF Distance** shows a lower value
+    - [ ] **IR Presence** and **Tube Occupied** are on
+6. Turn off the cord switch and unplug the trap. Then take the bottle out.
+7. Plug in the trap and turn on the cord switch.
 
 ## 3. Stop tests
 
@@ -52,37 +59,42 @@ The trap is still disarmed.
 
 **Test with a warm object:**
 
-1. Fill a small bottle with warm water. Put the bottle in the tube, in front of the sensors.
-2. Take your hand out of the tube.
-3. Arm the trap. The trap waits for the **Cooldown Period** first (default 30 seconds).
+1. Turn off the cord switch and unplug the trap.
+2. Put the bottle with warm water in the tube, in front of the sensors.
+3. Plug in the trap and turn on the cord switch.
+4. Arm the trap. The trap waits for the **Cooldown Period** first (default 30 seconds).
     - [ ] The lamp stays off during the cooldown, and then turns on
     - [ ] **Last Fault** shows "Tube not clear", because the bottle is still there
 
 **Test with a cold object:**
 
-1. The fault disarmed the trap. Make sure that the light is blue.
-2. Replace the warm bottle with a cold bottle. Take your hand out of the tube.
-3. Arm the trap and wait for the cooldown.
+1. Turn off the cord switch and unplug the trap.
+2. Replace the warm bottle with a cold bottle.
+3. Plug in the trap and turn on the cord switch. The light is blue, because the fault disarmed the trap.
+4. Arm the trap and wait for the cooldown.
     - [ ] The light is green, and the lamp stays off
-4. Turn off the cord switch and unplug the trap. Then take the bottle out.
-5. Plug in the trap and turn on the cord switch.
+5. Turn off the cord switch and unplug the trap. Then take the bottle out.
+6. Plug in the trap and turn on the cord switch.
 
 **Test without a load:**
 
 1. Turn off the lamp at its own switch.
-2. Make sure that the light on the Atom Lite is green. Press **Manual Trigger**.
+2. Look at the light on the Atom Lite. If it is blue, press the button to arm the trap. If it is green, do not press the button.
+3. Press **Manual Trigger**.
     - [ ] **Last Fault** shows "Vacuum did not start", and the light turns blue
     - [ ] **Capture Count** does not change
-3. Wait 5 seconds. Turn the cord switch off and on.
+4. Wait 5 seconds. Turn the cord switch off and on.
     - [ ] The light is blue again, and **Last Fault** shows the same text
 
 **Test with a blocked tube:**
 
 1. Turn on the lamp at its own switch.
-2. Put an object in front of the sensors. Take your hand out of the tube.
-3. Arm the trap and press **Manual Trigger**.
+2. Turn off the cord switch and unplug the trap.
+3. Put an object in the tube, in front of the sensors.
+4. Plug in the trap and turn on the cord switch.
+5. Arm the trap and press **Manual Trigger**.
     - [ ] About 10 seconds after the run, **Last Fault** shows "Tube not clear"
-4. Turn off the cord switch and unplug the trap. Then take the object out.
+6. Turn off the cord switch and unplug the trap. Then take the object out.
 
 ## 5. Vacuum
 

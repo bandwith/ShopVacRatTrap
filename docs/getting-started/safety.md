@@ -11,7 +11,7 @@ You do not connect any mains wires. The hazards on this page remain.
 Use only a vacuum that meets all of these conditions:
 
 - **The label shows 120V, and 8A or less.** M5Stack recommends a maximum of 1000W for the socket. Many large shop vacuums draw 10-12A. **Do not use them.**
-- **The plug has two prongs, and the vacuum is double-insulated.** You can use a three-prong vacuum only after the ground test below.
+- **The plug is safe for this socket.** Use a double-insulated vacuum with a two-prong plug. You can also use a three-prong vacuum, but only if the socket passes the ground test below.
 - **The hose is 2.5 inches wide inside.** This size fits the adapter, and a rat gets stuck in a smaller hose. The opening of the adapter is 57mm wide. Nobody tested yet whether a large rat fits through it.
 
 ### Ground test for a three-prong plug
@@ -48,7 +48,7 @@ The button on the Atom Lite also stops the vacuum, but only while the firmware r
 
 **The socket has its own button. That button does nothing in this trap.** Never use it to stop the vacuum.
 
-When you turn the power on again, the trap goes back to its last state, armed or disarmed. If you cut the power during a run, the trap is disarmed when it starts again.
+When you turn the power on again, the trap goes back to its last saved state, armed or disarmed. The trap needs up to one minute to save the armed state. If you cut the power during a run, the trap is disarmed when it starts again.
 
 !!! danger "Turn off the cord switch and unplug the trap before you touch it"
     Do this before you reach into the tube, clear a jam, change the bait, or touch the cables. An armed trap can start the vacuum at any time. A warm hand in front of the sensors is enough.

@@ -65,8 +65,9 @@ Use the Grove port **on the controller**. The Grove port on the socket is direct
 | The vacuum draws more than 1000W for 2 seconds | The trap stops the vacuum, disarms itself, and reports a fault |
 | The vacuum draws more than 30W for 5 seconds while the relay is off | The relay is stuck. The trap disarms itself and reports a fault. **Only the cord switch stops the vacuum** |
 | The vacuum draws less than 30W at the end of a run | The vacuum did not start. The trap disarms itself, reports a fault, and counts no capture |
-| The power meter does not answer | After 5 seconds, the trap stops counting captures. After 15 seconds, the light turns yellow and the trap reports a fault, because the three checks above do not work. The trap still starts the vacuum |
+| The power meter worked before, but does not answer now | After 5 seconds, the trap stops counting captures. After 15 seconds, the trap reports a fault, because the three checks above do not work. The light turns yellow when the vacuum is off. The trap still starts the vacuum |
+| The power meter never answered on this controller | The trap reports **no fault**, and the light stays green. The three checks above do not work, and the trap counts no captures. The trap still starts the vacuum. To find this problem, press **Run Diagnostics** |
 | The controller restarts | The relay stays off. The trap ignores the sensors for the cooldown period |
-| A sensor is missing or does not answer | Within 3 seconds, the trap stops reacting to the sensors. After 10 seconds, the light turns yellow and the trap reports a fault. The trap restarts every hour to look for the sensor again |
+| A sensor is missing or does not answer | Within 3 seconds, the trap stops reacting to the sensors. After 10 seconds, the trap reports a fault. The light turns yellow when the vacuum is off. The trap restarts every hour to look for the sensor again |
 
 The conversion factors of the meter come from the socket's schematic and the [HLW8032 datasheet](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/atombase/atom_socket/DS_HLW8032_CN.pdf) (Chinese). Nobody compared the readings with another meter, so treat them as approximate.

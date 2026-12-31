@@ -26,7 +26,7 @@ To add the display later:
 
 1. Turn off the cord switch and unplug the trap.
 2. Snap the display into its seat and plug it into the hub.
-3. Turn the power on again. The trap looks for the display only when it starts.
+3. Plug in the trap and turn on the cord switch. The trap looks for the display only when it starts.
 
 ## Not an option
 

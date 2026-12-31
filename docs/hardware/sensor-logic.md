@@ -5,7 +5,9 @@ The trap starts the vacuum by itself only when **both** signals agree:
 | Signal | Sensor | When the signal is on |
 |--------|--------|-----------------------|
 | Distance | ToF Unit (VL53L0X) | Two readings in a row are below the far bound (default 50mm). The signal then stays on for 2 more seconds |
-| Body heat | TMOS PIR Unit (STHS34PF80) | The sensor detects a warm body for 0.3 seconds |
+| Body heat | TMOS PIR Unit (STHS34PF80) | The sensor detects a warm body |
+
+Both signals must be on together for 0.3 seconds.
 
 **Manual Trigger** ignores the sensors and the cooldown. It starts the vacuum whenever the trap is armed.
 

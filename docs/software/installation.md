@@ -54,6 +54,11 @@ You can do this step before you assemble the trap.
 1. Unplug the USB cable.
 2. Connect the 100cm cable, the hub, and the sensors to the Atom Lite.
 3. Plug in the USB cable.
+4. Run this command. It restarts the controller and shows the start-up log. With an AtomS3 Lite, use its file name instead:
+
+```bash
+uv run --group firmware esphome logs --reset esphome/rat-trap.yaml
+```
 
 Then check these results in the log and on the Atom Lite:
 
