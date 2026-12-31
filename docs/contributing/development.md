@@ -2,7 +2,9 @@
 
 ## Install
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/), and [OpenSCAD](https://openscad.org/downloads.html) if you change the 3D models. uv installs the right Python version by itself.
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the correct Python version by itself.
+2. If you want to change the 3D models, install [OpenSCAD](https://openscad.org/downloads.html).
+3. Run these commands:
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/ShopVacRatTrap.git
@@ -11,7 +13,7 @@ uv sync --group firmware --group docs
 uv run prek install
 ```
 
-Leave out `--group firmware` if you do not build the firmware: it is a large download.
+If you do not build the firmware, leave out `--group firmware`, because it is a large download.
 
 ## Where things are
 
@@ -20,14 +22,14 @@ Leave out `--group firmware` if you do not build the firmware: it is a large dow
 | `3d_models/` | OpenSCAD sources and the STL files made from them |
 | `esphome/` | [Firmware](../software/esphome-config.md) |
 | `custom_components/` | [Alerts](../software/home-assistant.md#alerts) for Home Assistant |
-| `docs/` | This site |
-| `.github/scripts/` | STL build |
-| `tests/` | Tests for models, parts list, docs and the simulated trap |
+| `docs/` | The guides on this site |
+| `.github/scripts/` | The script that builds the STL files |
+| `tests/` | Tests for the models, the parts list, the guides, and the simulated trap |
 | `BOM_*.csv` | Parts lists |
 
 ## Checks
 
-GitHub runs these on a pull request when it changes related files. Run the ones that match your change:
+GitHub runs these checks on a pull request that changes related files. Run the checks that match your change:
 
 ```bash
 uv run pytest
@@ -36,34 +38,34 @@ uv run --group docs mkdocs build --strict
 uv run --group firmware esphome config esphome/rat-trap.yaml
 ```
 
-After a change to `rat-trap-base.yaml` or `safety.yaml`, simulate the trap. The program runs for about a minute and prints each check:
+The firmware checks need the file `esphome/secrets.yaml`. The [Installation Guide](../software/installation.md#2-add-your-secrets) shows how to create it.
+
+**After a change to `rat-trap-base.yaml` or `safety.yaml`**, simulate the trap. The program runs for about one minute and prints each check:
 
 ```bash
 uv run --group firmware esphome compile tests/firmware/trap_sim.yaml
 tests/firmware/.esphome/build/trap-sim/.pioenvs/trap-sim/program
 ```
 
-After a change to `custom_components/`, test it with Home Assistant. This needs a recent uv (`uv self update`):
+**After a change to `custom_components/`**, test it with Home Assistant. This test needs a recent version of uv (`uv self update`):
 
 ```bash
 uv run --no-project --python 3.14 --with pytest-homeassistant==2026.12.4 \
   pytest -c tests/home_assistant/pytest.ini tests/home_assistant
 ```
 
-The firmware checks need an `esphome/secrets.yaml`, see [Installation](../software/installation.md#2-add-your-secrets).
-
 ## Common changes
 
-**A 3D model:** build the STL again and commit it with the source. After a change to `trap_modules.scad` or `helpers.scad`, build all of them by leaving out the file name.
+**A 3D model:** Build the STL file again and commit it with the source. After a change to `trap_modules.scad` or `helpers.scad`, build all parts. To do this, leave out the file name.
 
 ```bash
 uv run python .github/scripts/build.py --build 3d_models/bait_cap.scad
 ```
 
-**A sensor:** add the part to a `BOM_*.csv`.
+**A sensor:** Add the part to a `BOM_*.csv` file.
 
-**An entity name:** Home Assistant builds the entity ID from it, so update the docs too. The tests find IDs that no longer exist.
+**An entity name:** Update the guides too, because Home Assistant makes the entity ID from the name. The tests find entity IDs that do not exist.
 
-**A Python package:** use `uv add --group dev <package>` and commit `pyproject.toml` and `uv.lock` together.
+**A Python package:** Run `uv add --group dev <package>`. Commit `pyproject.toml` and `uv.lock` together.
 
-**These docs:** `uv run --group docs mkdocs serve` shows a live preview.
+**The guides:** Run `uv run --group docs mkdocs serve` to see a live preview.

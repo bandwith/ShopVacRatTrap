@@ -1,27 +1,34 @@
 # Glossary
 
+These guides use each term with one meaning only.
+
 | Term | Meaning |
 |------|---------|
-| **Armed** | The trap may run the vacuum. Disarmed means it will not |
-| **ASA** | Filament that stands up to sun and weather |
-| **Atom Lite** | Small M5Stack controller with an ESP32, a button and a light. It runs the firmware |
-| **Atom Socket** | M5Stack's switched outlet with a relay, 5V supply and power meter |
+| **Armed** | The trap can start the vacuum. A disarmed trap never starts the vacuum |
+| **ASA** | A filament that resists sun and weather |
+| **Atom Lite** | A small M5Stack controller with an ESP32, a button, and a light. It runs the firmware |
+| **Atom Socket** | M5Stack's switched outlet with a relay, a 5V supply, and a power meter. The guides also call it the socket |
 | **BOM** | Bill of Materials: the list of parts to buy |
-| **Cooldown** | Shortest time between two runs |
-| **ESP32** | The chip in the Atom Lite, with WiFi |
-| **ESPHome** | Turns YAML files into firmware for the ESP32 |
-| **Far bound** | Distances beyond this do not count as a rodent |
-| **GFCI** | Outlet or breaker that cuts the power when current leaks to ground |
+| **Capture** | A run that the trap counts, because the vacuum ran, the sensors answered, and the tube was clear after the run |
+| **Cooldown** | The shortest time between the starts of two runs |
+| **Cord switch** | The switch on the power cord. It is the emergency stop |
+| **ESP32** | The chip in the Atom Lite. It has WiFi |
+| **ESPHome** | Software that turns YAML files into firmware for the ESP32 |
+| **Far bound** | The longest distance that counts as a rodent |
+| **Fault** | A problem that the trap reports in **Last Fault** |
+| **GFCI** | An outlet or breaker that cuts the power when current leaks to ground |
 | **GPIO** | A numbered pin of the controller |
 | **Grove (HY2.0-4P)** | The 4-pin plug on all M5Stack units |
-| **Home Assistant** | Home automation software. Optional here |
-| **I2C** | The two-wire bus (SDA, SCL) that connects the sensors |
+| **Home Assistant** | Software for home automation. It is optional here |
+| **I2C** | The two-wire bus (SDA, SCL) that connects the units to the controller |
 | **OTA** | Over-the-air: a firmware update over WiFi |
-| **PETG** | Tough filament, recommended for all parts |
-| **Relay** | Electrically operated switch. It turns the vacuum on |
-| **STL** | File format for 3D printing |
-| **TMOS PIR unit** | Body heat sensor (STHS34PF80 chip) |
-| **ToF unit** | Time-of-flight sensor (VL53L0X chip): measures distance with light |
-| **UL** | US product safety certification |
-| **uv** | Tool that installs Python and the project's packages |
-| **YAML** | Text format for the ESPHome and Home Assistant settings |
+| **PETG** | A tough filament that we recommend for all parts |
+| **Relay** | An electrical switch. It turns the vacuum on and off |
+| **Run** | One period with the vacuum on, from start to stop |
+| **STL** | A file format for 3D printing |
+| **TMOS PIR unit** | The body heat sensor (STHS34PF80 chip) |
+| **ToF unit** | The time-of-flight sensor (VL53L0X chip). It measures distance with light |
+| **UL** | A US product safety certification |
+| **uv** | A tool that installs Python and the packages of this project |
+| **Visit** | Something entered the armed trap |
+| **YAML** | The text format of the ESPHome and Home Assistant settings |

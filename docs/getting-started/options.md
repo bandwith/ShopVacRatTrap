@@ -1,8 +1,12 @@
 # Choose Your Options
 
-There is one trap. The standard build is complete, and each option below changes only one thing. You can combine them all, and add them later.
+There is one trap with one standard build. The standard build is complete. Each option on this page makes one change to it. You can combine all the options, and you can add them later.
 
-**Standard build:** the parts in the [Bill of Materials](../hardware/bom.md), the printed parts listed there, and the firmware `esphome/rat-trap.yaml`.
+The standard build has three parts:
+
+- The items in the [Bill of Materials](../hardware/bom.md)
+- The printed parts in the same list
+- The firmware `esphome/rat-trap.yaml`
 
 | Option | What you gain | Extra parts | Print | Firmware |
 |--------|---------------|-------------|-------|----------|
@@ -16,9 +20,15 @@ If you are not sure, build the standard trap first.
 
 ## No display
 
-Leave the display's seat empty. The light on the Atom Lite still shows the status, and the statistics are on the web page and in Home Assistant. If you add the display later, snap it in, plug it into the hub and restart the trap.
+Leave the seat of the display empty. The light on the Atom Lite still shows the status. The web page and Home Assistant show the statistics.
+
+To add the display later:
+
+1. Turn off the cord switch and unplug the trap.
+2. Snap the display into its seat and plug it into the hub.
+3. Turn the power on again. The trap looks for the display only when it starts.
 
 ## Not an option
 
-- **The vacuum's limits.** 120V, 8A or less and a 2.5 inch hose, for every build. See [which vacuum you can use](safety.md#vacuum).
-- **The tube width**, unless you want to experiment. The standard is 63 mm. Another [width](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#tube-width-and-length) means new prints of all tube parts, and the pipe entrance no longer fits.
+- **The limits of the vacuum.** Every build needs a 120V vacuum with 8A or less and a 2.5 inch hose. Read [which vacuum you can use](safety.md#vacuum).
+- **The width of the tube**, unless you want to experiment. The standard width is 63 mm. For another [width](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#tube-width-and-length), you must print all tube parts again. The pipe entrance does not fit another width.

@@ -1,44 +1,44 @@
 # ShopVac Rat Trap
 
-A printed tube trap that switches on a shop vacuum when two sensors agree a rodent is inside. It is one unit with one power cord: every part plugs in or clicks in.
+This trap is a printed tube with two sensors and a shop vacuum. When both sensors detect a rodent, the trap starts the vacuum. The trap is one unit with one power cord. All parts plug in or click in.
 
 ![The assembled trap with the Atom Socket in its cradle](images/assembly.png)
 
-!!! warning "Not tried on hardware yet"
-    The firmware compiles and the 3D models pass their checks, but nobody has printed or run this design.
+!!! warning "Nobody tried this design on hardware yet"
+    The firmware compiles, and the 3D models pass their checks. Nobody printed or ran the trap.
 
 - **One vendor, one plug type**: M5Stack parts with Grove cables, about $68
-- **No soldering, no mains wiring**: the vacuum plugs into a ready-made switched outlet on the trap
-- **Two-signal detection**: distance and body heat must both agree
-- **Display on the trap**: status, what to do next and how many it caught, without a phone
+- **No soldering, no mains wiring**: the vacuum plugs into a finished, switched outlet on the trap
+- **Two signals**: distance and body heat must agree
+- **Display on the trap**: shows the status, your next step, and the number of captures, without a phone
 - **Works offline**: WiFi and [Home Assistant](software/home-assistant.md) are optional
 
 <div class="grid cards" markdown>
 
 -   :material-shield-alert:{ .lg .middle } **[Safety](getting-started/safety.md)**
 
-    Read this first. It decides which vacuum you can use.
+    Read this page first. It tells you which vacuum you can use.
 
 -   :material-rocket-launch:{ .lg .middle } **[Quick Start](getting-started/quick-start.md)**
 
-    From parts to a working trap in five steps.
+    Go from the parts to a working trap in five steps.
 
 -   :material-cart:{ .lg .middle } **[Parts](hardware/bom.md)**
 
-    One order of M5Stack parts plus the power cord.
+    Order the M5Stack parts and the power cord.
 
 -   :material-screwdriver:{ .lg .middle } **[Assembly](hardware/assembly.md)**
 
-    No tools needed.
+    Build the trap without tools.
 
 -   :material-home-assistant:{ .lg .middle } **[Home Assistant](software/home-assistant.md)**
 
-    Alerts, dashboard and settings.
+    Add alerts, a dashboard, and settings.
 
 -   :material-lifebuoy:{ .lg .middle } **[Troubleshooting](reference/troubleshooting.md)**
 
-    What the light means and what to do.
+    Learn what the light means and what to do.
 
 </div>
 
-Questions, or something missing? [Open an issue](https://github.com/bandwith/ShopVacRatTrap/issues/new).
+If you have a question or something is missing, [open an issue](https://github.com/bandwith/ShopVacRatTrap/issues/new).

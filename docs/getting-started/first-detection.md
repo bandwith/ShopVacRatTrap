@@ -1,95 +1,93 @@
 # Your First Detection
 
-In this tutorial you make the trap detect your hand and "fire", at your desk. It runs on USB power only: no mains, no vacuum and no printed parts. You will see what each sensor does before you build anything around it.
+In this tutorial, the trap detects your hand at your desk. You use only USB power. You need no mains power, no vacuum, and no printed parts. You learn what each sensor does before you build the trap.
 
 !!! danger "Keep the Atom Lite off the socket"
-    Leave the Atom Socket and the power cord in their boxes. Never connect the Atom Lite to a computer while it sits on a socket that is plugged in.
+    Leave the Atom Socket and the power cord in their boxes. Never connect the Atom Lite to a computer while it is on a socket that has power.
 
-!!! note "Not tried on hardware yet"
-    These steps follow from the firmware's code, but nobody has done them with real parts. If something behaves differently, please [open an issue](https://github.com/bandwith/ShopVacRatTrap/issues/new).
+!!! note "Nobody tried these steps on hardware yet"
+    We wrote these steps from the firmware code. If your trap behaves differently, please [open an issue](https://github.com/bandwith/ShopVacRatTrap/issues/new).
 
 You need these [parts](../hardware/bom.md):
 
-- Atom Lite, from the Atom Socket kit
-- Hub, ToF and TMOS PIR units with their short cables
+- The Atom Lite, from the Atom Socket kit
+- The hub, the ToF unit, and the TMOS PIR unit, with their short cables
 - The 100cm Grove cable
-- A computer with a USB-C data cable, and a 2.4GHz WiFi network
+- A computer with a USB-C data cable
+- A 2.4GHz WiFi network
 
 ## 1. Load the firmware
 
-Follow steps 1 to 3 of the [Installation Guide](../software/installation.md), then come back here.
+Do steps 1 to 3 of the [Installation Guide](../software/installation.md). Then come back to this page.
 
-After about 10 seconds the light on the Atom Lite turns **yellow**. That is right: the firmware runs, but it cannot find its sensors.
+After about 10 seconds, the light on the Atom Lite turns **yellow**. This is correct. The firmware runs, but it cannot find its sensors.
 
 ## 2. Connect the sensors
 
 1. Unplug the USB cable. The trap looks for its sensors only when it starts.
-2. Plug the 100cm cable into the Atom Lite and into the hub's single input.
-3. Plug the two sensor units into the hub's outputs, in any order.
-4. Lay the ToF and TMOS PIR units side by side on the desk, with their sensors facing up and nothing above them.
-5. Plug the USB cable back in.
-
-After a few seconds the light turns **green** and stays green: the trap is armed. Press the button on the Atom Lite. The light turns **blue**: it is disarmed, so you can try the sensors in peace.
+2. Plug the 100cm cable into the Atom Lite and into the single input of the hub.
+3. Plug the two sensor units into the outputs of the hub, in any order.
+4. Put the ToF and TMOS PIR units side by side on the desk. Point the sensors up, and keep the space above them clear.
+5. Plug in the USB cable.
+6. Wait until the light turns **green** and stays green. The trap is now armed.
+7. Press the button on the Atom Lite. The light turns **blue**. The trap is now disarmed, so you can test the sensors safely.
 
 ## 3. Open the web page
 
-On the same WiFi network, open <http://rat-trap.local>. The user name is `admin` and the password is the `web_password` you chose. If the page does not open, use the IP address from the log on your computer.
-
-Press **Run Diagnostics** and look at **Last Fault**. It should say:
+1. Connect your computer or phone to the same WiFi network as the trap.
+2. Open <http://rat-trap.local>. If the page does not open, use the IP address from the log on your computer.
+3. Enter the user name `admin` and the `web_password` from your `secrets.yaml`.
+4. Press **Run Diagnostics** and read **Last Fault**. It shows this text:
 
 ```
 Not responding: power meter
 ```
 
-The power meter is in the socket, so it is meant to be missing here. If a sensor unit is named too, unplug the USB cable, push its plugs in firmly and plug it in again.
+The power meter is in the socket, so this message is correct here.
 
-## 4. Watch two sensors
+If the message also names a sensor unit, unplug the USB cable. Push the plugs of that unit in firmly. Then plug in the USB cable again.
 
-Hold your hand flat, about 5cm above the ToF unit, and move it up and down.
+## 4. Watch the two sensors
 
-- **ToF Distance** follows your hand, in millimeters.
+1. Hold your hand flat, about 5cm above the ToF unit. Move your hand up and down. **ToF Distance** shows the distance to your hand in millimeters.
+2. Hold your hand above the TMOS PIR unit. **IR Presence** turns on, because your hand is warm. If it stays off, move your hand closer.
+3. Take your hand away. After a few seconds, **Tube Occupied** turns off.
 
-Now hold it above the TMOS PIR unit.
+The light stays blue during this step. A disarmed trap reads its sensors, but it never starts the vacuum.
 
-- **IR Presence** turns on, because your hand is warm. If it stays off, move your hand a little closer.
+## 5. Make both sensors agree
 
-Take your hand away. After a few seconds **Tube Occupied** turns off.
+1. Press the button on the Atom Lite. The light turns green.
+2. Take your hand away and wait 30 seconds. The trap ignores all sensors during this time.
+3. Hold one hand about 5cm above **both** units. Keep your hand still.
+4. After about one second, the light turns **red**. Take your hand away.
 
-The light stayed blue all the time. A disarmed trap watches, but never fires.
+Red means that the trap turned the vacuum on. There is no vacuum here, so nothing else happens. About 9 seconds later, the light turns green again.
 
-## 5. Make both agree
+**Capture Count** stays the same. The power meter is in the socket. Without the meter, the trap cannot tell that a vacuum ran.
 
-1. Press the button. The light turns green. For the next 30 seconds the trap ignores all signals, so that you can take your hand away.
-2. Wait those 30 seconds.
-3. Hold one hand about 5cm above **both** units and keep it still.
-4. After about a second the light turns **red**. Take your hand away.
+The trap just caught you.
 
-Red means the trap has switched the vacuum on. There is no vacuum here, so nothing else happens. About 9 seconds later the light turns green again. **Capture Count** stays the same: the power meter is in the socket, and without it the trap cannot tell that a vacuum ran.
+!!! tip "If the light turns blue instead"
+    Your hand was probably still above the sensors after the run. The trap then shows "Tube not clear" in **Last Fault** and disarms itself. Press the button on the Atom Lite, wait 30 seconds, and try again.
 
-You have just been caught.
+## 6. Stop the trap yourself
 
-!!! tip "The light turned blue instead?"
-    Your hand was probably still there after the run. The trap then reports "Tube not clear" in **Last Fault** and disarms. Press the button on the Atom Lite, wait 30 seconds and try again.
+1. Press **Manual Trigger** on the web page. The light turns red immediately. This control does not use the sensors.
+2. Press the button on the Atom Lite before the run ends. The light turns **blue**. The run stops and the trap is disarmed. **Capture Count** does not change.
+3. Press **Manual Trigger** again. Nothing happens, because the trap is disarmed.
+4. Press the button on the Atom Lite again. The light turns green and the trap is armed.
 
-## 6. Stop it yourself
+On the finished trap, this button is not the emergency stop. The emergency stop is the switch on the power cord. That switch works even if the firmware crashed.
 
-1. Press **Manual Trigger** on the web page. The light turns red at once, without any sensor.
-2. Press the button on the Atom Lite before it turns off by itself.
-
-The light turns **blue**: the run has stopped and the trap is disarmed. **Capture Count** did not change. Press **Manual Trigger** again, and nothing happens.
-
-Press the button once more. The light is green and the trap is armed.
-
-On the finished trap this button is handy, but it is not the emergency stop. That is the switch on the power cord, which works even if the firmware has crashed.
-
-## 7. Clean up
+## 7. Finish
 
 Unplug the USB cable.
 
-You have loaded the firmware, checked every sensor and seen the rule the trap lives by: distance and body heat must agree.
+You loaded the firmware and tested both sensors. You also saw the main rule of the trap: distance and body heat must agree.
 
-## Where to go next
+## Next steps
 
 - Build the trap: [Assembly Guide](../hardware/assembly.md)
-- Then test it, first with a lamp: [Testing Guide](../software/testing.md)
-- Why two signals, and how to set them for the tube: [Sensor Logic](../hardware/sensor-logic.md)
+- Test the trap, first with a lamp: [Testing Guide](../software/testing.md)
+- Learn why the trap uses two signals, and how to set them: [Sensor Logic](../hardware/sensor-logic.md)

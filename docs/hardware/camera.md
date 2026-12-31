@@ -1,13 +1,15 @@
 # Camera (optional)
 
-Takes a picture whenever something enters the tube and saves it in Home Assistant. The trap works the same without it. It gets its power from the trap, through the USB-C socket of an AtomS3 Lite, which replaces the Atom Lite on the socket.
+The camera takes a picture when something enters the tube. Home Assistant saves the picture. The trap works the same without the camera.
 
-!!! warning "Untested"
-    The firmware compiles and the printed part passes the model checks, but nobody has printed it or taken a picture with it yet. DFRobot does not say how close the lens can focus. Take a test picture of something 5 cm away before you print the holder.
+The camera gets its power from the trap, through the USB-C socket of an AtomS3 Lite. This controller replaces the Atom Lite on the socket.
+
+!!! warning "Nobody tested the camera yet"
+    The firmware compiles, and the printed part passes the model checks. Nobody printed the part or took a picture with it. DFRobot does not say how close the lens can focus. Before you print the holder, take a test picture of an object 5 cm away.
 
 ## Parts
 
-[`BOM_CAMERA_OPTION.csv`](https://github.com/bandwith/ShopVacRatTrap/blob/main/BOM_CAMERA_OPTION.csv) is the source for this table.
+This table comes from [`BOM_CAMERA_OPTION.csv`](https://github.com/bandwith/ShopVacRatTrap/blob/main/BOM_CAMERA_OPTION.csv).
 
 | Qty | Part | Number | Price |
 |-----|------|--------|-------|
@@ -15,11 +17,14 @@ Takes a picture whenever something enters the tube and saves it in Home Assistan
 | 1 | [AtomS3 Lite](https://www.digikey.com/en/products/detail/m5stack-technology-co-ltd/C124/18070571), the controller that powers it | M5Stack C124 | $7.68 |
 | | **Total** | | **$26.58** |
 
-The Atom Lite from the socket kit is then a spare. The camera is also the reason for the other controller: without a camera, keep the Atom Lite.
+You also need these items:
 
-Also needed: a USB-C to USB-C cable of 50cm or more, and the printed `bait_station_camera` **instead of** `bait_station`. It has the same length and takes the same cap and joint clips.
+- A USB-C to USB-C cable of 50cm or more
+- The printed part `bait_station_camera` **instead of** `bait_station`. It has the same length and uses the same cap and joint clips
 
-The speaker and the loose wires from the box are not used.
+Only the camera needs the AtomS3 Lite. Without a camera, keep the Atom Lite. With a camera, the Atom Lite from the socket kit is a spare.
+
+You do not need the speaker and the loose wires from the camera box.
 
 ## Wiring
 
@@ -28,52 +33,69 @@ graph LR
     Atom[AtomS3 Lite on the socket] --> |USB-C cable| Cam[Camera with lights]
 ```
 
-!!! note "Or use a phone charger"
-    To keep the Atom Lite, plug the USB-C cable into a phone charger (5V, 1A or more) instead: a diode in the Atom Lite blocks power out of its USB-C socket. Do the same if the trap restarts when the camera takes a picture: the supply is then [too weak for both](electrical.md#5v-budget). The cord switch does not turn off a camera on a charger.
+!!! danger "Never plug the camera into the hub of the trap"
+    The cables of the hub carry 5V, but the white socket of the camera is a 3.3V output. Use only the USB-C socket of the camera. Leave the Grove port on the Atom Socket empty too, because it connects to the relay.
 
-!!! danger "Never plug the camera into the trap's hub"
-    The hub's cables carry 5V, but the camera's white socket is a 3.3V output. Use only its USB-C socket. The Grove port on the socket itself is connected to the relay: leave it empty too.
+!!! note "You can use a phone charger instead"
+    To keep the Atom Lite, plug the USB-C cable of the camera into a phone charger (5V, 1A or more). You need the charger because a diode in the Atom Lite blocks power out of its USB-C socket.
+
+    Also use a charger if the trap restarts when the camera takes a picture. In that case, the supply of the socket is [too weak for both](electrical.md#5v-budget).
+
+    The cord switch does not turn off a camera on a charger.
 
 ## Load the firmware
 
-Both use the same `secrets.yaml` as the trap. The first time, load them over USB, before assembly.
+Both devices use the same `secrets.yaml` as the trap. Load the firmware over USB the first time, before you assemble the parts.
 
-**AtomS3 Lite:** follow the [Installation Guide](../software/installation.md), but use this file, also for later updates. If the computer does not find the controller, hold the small button on its side for 2 seconds and try again.
+### AtomS3 Lite
+
+1. Follow the [Installation Guide](../software/installation.md), but use the command below. Use this file for later updates too.
+2. If the computer does not find the controller, hold the small button on its side for 2 seconds. Then try again.
+3. Push the AtomS3 Lite onto the pins of the socket, in place of the Atom Lite.
+4. Plug the 100cm cable into the Grove port **on the AtomS3 Lite**.
 
 ```bash
 uv run --group firmware esphome run esphome/rat-trap-atoms3-lite.yaml
 ```
 
-Then push it onto the socket's pins instead of the Atom Lite, and plug the 100cm cable into **its** Grove port. Wherever a guide says Atom Lite, use this one.
+When a guide says Atom Lite, use the AtomS3 Lite.
 
-!!! note "Changing a trap that already runs"
-    Switch the trap off at the cord first. The new controller starts with zero catches and the default settings. Delete the old **Rat Trap** device in Home Assistant before you add the new one, so that the entity names stay the same.
+!!! note "If your trap already works with an Atom Lite"
+    Turn off the cord switch and unplug the trap first. The new controller starts with zero captures and the default settings. In Home Assistant, delete the old **Rat Trap** device before you add the new one. Then the entity names stay the same.
 
-**Camera:**
+### Camera
 
 1. Plug the camera into your computer with a USB-C data cable.
 2. Run `uv run --group firmware esphome run esphome/rat-trap-camera.yaml`.
-3. If no port shows up, hold **BOOT** on the camera, press **RST** once and let go of **BOOT**. Then run it again.
+3. If the command shows no port, hold **BOOT** on the camera, press **RST** once, and release **BOOT**. Then run the command again.
 
-Later updates go over WiFi. Home Assistant finds it as **Rat Trap Camera**.
+Later updates use WiFi. Home Assistant finds the camera as **Rat Trap Camera**.
 
 ## Assembly
 
-1. Pull the black cap off the lens.
-2. Stand `bait_station_camera` on the end with the wide socket.
-3. Hold the camera with its lens toward the tube and its USB-C socket up. Put the lower edge behind the lip.
-4. Press the upper corners in until both clips snap over the edge.
-5. With the power cord unplugged, connect the USB-C cable.
+1. Turn off the cord switch and unplug the trap.
+2. Pull the black cap off the lens.
+3. Put `bait_station_camera` on the end with the wide socket.
+4. Hold the camera with its lens toward the tube and its USB-C socket up.
+5. Put the lower edge of the camera behind the lip.
+6. Push the upper corners in until both clips snap over the edge.
+7. Connect the USB-C cable.
 
-The back of the board stays open. Keep it dry, and clean the tube with a cloth instead of a spray.
+The back of the board has no cover. Keep it dry. Clean the tube with a cloth, not with a spray.
 
 ## Check the distance sensor
 
-The distance sensor also uses infrared light. With an empty tube, turn on **Light** of the Rat Trap Camera and watch **ToF Distance**. If the value moves by more than a few millimeters, do not use the light while the trap is armed.
+The distance sensor also uses infrared light, so the light of the camera can disturb it.
+
+1. Make sure that the tube is empty.
+2. Turn on **Light** of the Rat Trap Camera.
+3. Watch **ToF Distance**. If the value changes by more than a few millimeters, do not use the light while the trap is armed.
 
 ## Take pictures
 
-In Home Assistant, create an automation, open the three-dot menu, select **Edit in YAML** and paste this. The first snapshot is thrown away because the camera keeps one old picture waiting.
+1. In Home Assistant, create an automation.
+2. Open the three-dot menu and select **Edit in YAML**.
+3. Paste this text:
 
 ```yaml
 alias: Rat Trap - Take picture
@@ -111,9 +133,17 @@ actions:
       entity_id: light.rat_trap_camera_light
 ```
 
-The pictures appear under **Media → My media → rat_trap**. They are turned by 90 degrees, because the camera sits along the tube. Nothing deletes old ones.
+The camera always keeps one old picture. For this reason, the automation takes a first picture and then overwrites it.
 
-To get the picture on your phone, add this automation too and turn off **Caught a rodent** in the [alerts](../software/home-assistant.md#alerts). Replace `notify.mobile_app_your_phone` with your phone. If the camera is offline, the alert comes without a picture instead of with an old one.
+The pictures are in **Media → My media → rat_trap**. They are turned by 90 degrees, because of the position of the camera on the tube. Home Assistant does not delete old pictures.
+
+### Send the picture to your phone
+
+1. Add the automation below.
+2. Replace `notify.mobile_app_your_phone` with the notify action of your phone.
+3. Turn off **Caught a rodent** in the [alerts](../software/home-assistant.md#alerts), so that you do not get two messages.
+
+If the camera is offline, the message has no picture.
 
 ```yaml
 alias: Rat Trap - Capture alert with picture
@@ -135,7 +165,12 @@ actions:
         if has_value('camera.rat_trap_camera') else dict(tag='rat_trap') }}
 ```
 
-To see it on the [dashboard](../software/home-assistant.md#dashboard), add the integration **Local file** with the file path `/media/rat_trap/last.jpg`. The file must exist, so take a picture first. Change the entity ID of the new camera to `camera.trap_last_picture`. Then add this below the dashboard's other cards, with the same indentation:
+### Show the picture on the dashboard
+
+1. Take a picture first, because the file must exist.
+2. Add the integration **Local file** with the file path `/media/rat_trap/last.jpg`.
+3. Change the entity ID of the new camera to `camera.trap_last_picture`.
+4. Add this text below the other cards of the [dashboard](../software/home-assistant.md#dashboard), with the same indentation:
 
 ```yaml
   - type: picture-entity
@@ -144,17 +179,20 @@ To see it on the [dashboard](../software/home-assistant.md#dashboard), add the i
     show_state: false
 ```
 
-The picture is taken about a second after something enters the tube. A rodent that sets the vacuum off sooner may already be gone. The pictures have odd colors or none, because the light is infrared. Rats and mice hardly see it.
+### What to expect
 
-## Use it as a Bluetooth sensor
+- The camera takes the picture about one second after something enters the tube. If the vacuum starts sooner, the rodent may already be gone.
+- The pictures have strange colors or no colors, because the light is infrared. Rats and mice can hardly see this light.
 
-The camera also passes nearby Bluetooth signals to Home Assistant. Home Assistant finds this Bluetooth proxy by itself once the camera is added. It only listens; it cannot connect to Bluetooth devices.
+## Use the camera as a Bluetooth sensor
 
-With [Bermuda](https://github.com/agittins/bermuda), a separate integration, it helps to find which room a phone or tag is in:
+The camera also sends nearby Bluetooth signals to Home Assistant. This function is called a Bluetooth proxy. Home Assistant finds the proxy by itself after you add the camera. The proxy only listens. It cannot connect to Bluetooth devices.
 
-1. Install Bermuda as its own page describes.
-2. Give **Rat Trap Camera** an area under **Settings → Devices & services → ESPHome**. Bermuda reports that area.
+[Bermuda](https://github.com/agittins/bermuda) is a separate integration. It uses these signals to find the room of a phone or a tag:
 
-One proxy only tells whether something is near the trap. To tell rooms apart, you need proxies in several rooms.
+1. Install Bermuda. Follow the instructions on its own page.
+2. Open **Settings → Devices & services → ESPHome** and give **Rat Trap Camera** an area. Bermuda reports that area.
 
-To turn this off, delete `esp32_ble_tracker` and `bluetooth_proxy` from `esphome/rat-trap-camera.yaml`.
+One proxy only shows whether a device is near the trap. To tell rooms apart, you need proxies in several rooms.
+
+To turn this function off, delete `esp32_ble_tracker` and `bluetooth_proxy` from `esphome/rat-trap-camera.yaml`. Then load the firmware again.

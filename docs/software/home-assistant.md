@@ -1,13 +1,16 @@
 # Home Assistant
 
-Home Assistant is optional. It adds alerts, a dashboard and history.
+Home Assistant is optional. It adds alerts, a dashboard, and history.
 
 ## Connect the trap
 
-1. Open **Settings → Devices & services**. The trap appears there by itself when it is on the same network.
-2. Select **Add** and enter the `api_encryption_key` from your `secrets.yaml`.
+1. Connect the trap and Home Assistant to the same network.
+2. Open **Settings → Devices & services**. The trap appears there by itself.
+3. Select **Add** and enter the `api_encryption_key` from your `secrets.yaml`.
 
-If it does not appear, add the **ESPHome** integration by hand with the trap's IP address. You do not need the ESPHome Device Builder app (called an add-on in older versions) unless you want to change the firmware from Home Assistant.
+If the trap does not appear, add the **ESPHome** integration yourself. Enter the IP address of the trap.
+
+You need the ESPHome Device Builder app only if you want to change the firmware from Home Assistant. Older versions of Home Assistant call an app an add-on.
 
 ## Entities
 
@@ -15,80 +18,89 @@ If it does not appear, add the **ESPHome** integration by hand with the trap's I
 
 | Entity ID | Description | Unit |
 |-----------|-------------|------|
-| `sensor.rat_trap_tof_distance` | Distance measurement | mm |
-| `sensor.rat_trap_vacuum_power` | Vacuum power | W |
-| `sensor.rat_trap_vacuum_current` | Vacuum current | A |
+| `sensor.rat_trap_tof_distance` | Distance that the ToF sensor measures | mm |
+| `sensor.rat_trap_vacuum_power` | Power of the vacuum | W |
+| `sensor.rat_trap_vacuum_current` | Current of the vacuum | A |
 | `sensor.rat_trap_mains_voltage` | Mains voltage | V |
 | `sensor.rat_trap_last_fault` | Last fault, or "none" | text |
-| `sensor.rat_trap_fault_count` | Faults since first start | count |
-| `sensor.rat_trap_total_catches` | Captures since first start. Never goes back to 0 | count |
-| `sensor.rat_trap_total_visits` | Times something entered the armed trap. Your own hand counts too | count |
-| `sensor.rat_trap_wifi_signal_strength` | Signal strength | dBm |
-| `sensor.rat_trap_total_vacuum_runtime` | Total runtime | minutes |
+| `sensor.rat_trap_fault_count` | Faults since the first start | count |
+| `sensor.rat_trap_total_catches` | Captures since the first start. This value never goes back to 0 | count |
+| `sensor.rat_trap_total_visits` | How often something entered the armed trap. Your own hand counts too | count |
+| `sensor.rat_trap_wifi_signal_strength` | WiFi signal strength | dBm |
+| `sensor.rat_trap_total_vacuum_runtime` | Total run time of the vacuum | minutes |
 | `binary_sensor.rat_trap_rodent_detected` | Both signals agree | |
-| `binary_sensor.rat_trap_trap_triggered` | Vacuum active | |
-| `binary_sensor.rat_trap_ir_presence` | Body heat detected | |
-| `binary_sensor.rat_trap_tube_occupied` | Distance or body heat sees something | |
-| `binary_sensor.rat_trap_vacuum_overload` | Vacuum draws more than 1000W | |
-| `binary_sensor.rat_trap_relay_stuck` | Power flows with the relay off | |
+| `binary_sensor.rat_trap_trap_triggered` | The vacuum is on | |
+| `binary_sensor.rat_trap_ir_presence` | The TMOS PIR sensor detects body heat | |
+| `binary_sensor.rat_trap_tube_occupied` | At least one of the two sensors detects something | |
+| `binary_sensor.rat_trap_vacuum_overload` | The vacuum draws more than 1000W | |
+| `binary_sensor.rat_trap_relay_stuck` | The vacuum draws power while the relay is off | |
 | `binary_sensor.rat_trap_sensor_problem` | A sensor or the power meter does not answer | |
 
 ### Controls
 
 | Entity ID | Description | Range |
 |-----------|-------------|-------|
-| `switch.rat_trap_system_armed` | Arm the trap, or stop and disarm it | |
-| `switch.rat_trap_manual_trigger` | Run the vacuum now, if the trap is armed | |
-| `number.rat_trap_capture_count` | Captures since you last set it to 0. Counts a run when the power meter shows that the vacuum ran, the sensors kept answering and the tube was clear afterwards | 0-10000 |
-| `number.rat_trap_detection_far_bound` | Farthest distance that counts | 30-60 mm |
+| `switch.rat_trap_system_armed` | Arms the trap, or stops the vacuum and disarms the trap | |
+| `switch.rat_trap_manual_trigger` | Starts the vacuum immediately, if the trap is armed | |
+| `number.rat_trap_capture_count` | Captures since you last set it to 0. [Sensor Logic](../hardware/sensor-logic.md#what-happens-during-a-run) explains when a run counts | 0-10000 |
+| `number.rat_trap_detection_far_bound` | Longest distance that counts as a rodent | 30-60 mm |
 | `number.rat_trap_vacuum_runtime` | How long the vacuum runs | 1-30 s |
-| `number.rat_trap_cooldown_period` | Shortest time between two runs | 10-300 s |
-| `button.rat_trap_run_diagnostics` | Look for sensors that do not answer | |
-| `button.rat_trap_restart` | Restart the controller | |
+| `number.rat_trap_cooldown_period` | Shortest time between the starts of two runs | 10-300 s |
+| `button.rat_trap_run_diagnostics` | Looks for sensors that do not answer | |
+| `button.rat_trap_restart` | Restarts the controller | |
 
 ## Alerts
 
-The **Rat Trap Alerts** integration sends messages to your phone. It only reads the entities above and never arms or starts the trap. It needs Home Assistant 2026.12 or newer.
+The **Rat Trap Alerts** integration sends messages to your phone. It only reads the entities above. It never arms the trap and never starts the vacuum. It needs Home Assistant 2026.12 or newer.
 
 ### Install
 
-1. Open the **Marketplace** in Home Assistant. Open the three-dot menu and select **Custom repositories**.
-2. Add `https://github.com/bandwith/ShopVacRatTrap` with the type **Integration**, then download **Rat Trap Alerts**. Restart Home Assistant if it asks you to.
-3. Open **Settings → Devices & services → Add integration** and search for **Rat Trap Alerts**.
-4. Select your trap, your phone and the alerts you want.
+1. Open the **Marketplace** in Home Assistant.
+2. Open the three-dot menu and select **Custom repositories**.
+3. Add `https://github.com/bandwith/ShopVacRatTrap` with the type **Integration**.
+4. Download **Rat Trap Alerts**. Restart Home Assistant if it asks you to.
+5. Open **Settings → Devices & services → Add integration** and search for **Rat Trap Alerts**.
+6. Select your trap, your phone, and the alerts you want.
 
-To change them later, select the gear icon of the integration. For a second trap, add the integration again.
+To change your selection later, select the gear icon of the integration. For a second trap, add the integration again.
 
-To install it without the Marketplace, copy `custom_components/rat_trap` from this repository to the folder `custom_components` next to your `configuration.yaml`, and restart.
+To install the integration without the Marketplace:
+
+1. Copy `custom_components/rat_trap` from this repository to the folder `custom_components` next to your `configuration.yaml`.
+2. Restart Home Assistant.
+3. Do steps 5 and 6 above.
 
 ### What it sends
 
 | Alert | When |
 |-------|------|
-| Caught | A run ended and the tube was clear |
-| Fault | Every fault, such as a stuck relay, overload or a tube that is not clear |
-| Offline | No contact for 10 minutes, also when you switch the trap off at the cord |
-| Empty the canister | Every morning at 8:00, until you set **Capture Count** to 0. A caught rodent smells within days |
-| Visited but not caught | Something was in the armed trap, but the vacuum did not run. If this happens often, check the [far bound](../hardware/sensor-logic.md#set-the-far-bound) |
-| Check the bait | Nothing has entered the tube for 14 days |
-| Maintenance | On the first day of each month. See the [schedule](../hardware/assembly.md#maintenance) |
+| Caught | A run ended and the trap counted a capture |
+| Fault | The trap reports a fault, such as a stuck relay, an overload, or a tube that is not clear |
+| Offline | Home Assistant has no contact with the trap for 10 minutes. This also happens when you turn off the cord switch |
+| Empty the canister | Every morning at 8:00, until you set **Capture Count** to 0. A dead rodent smells within days |
+| Visited but not caught | Something entered the armed trap, but the vacuum did not run. If this happens often, [set the far bound](../hardware/sensor-logic.md#set-the-far-bound) again |
+| Check the bait | Nothing entered the tube for 14 days |
+| Maintenance | The first day of each month. Follow the [schedule](../hardware/assembly.md#maintenance) |
 
-Catches and faults that happen while the trap or Home Assistant is offline are sent when both are back.
+If the trap or Home Assistant is offline during a capture or a fault, you get the message when both are online again.
 
-!!! danger "A stuck relay needs you at once"
-    Only the switch on the power cord stops the vacuum then.
+!!! danger "Turn off the cord switch immediately if the relay is stuck"
+    No other control can stop the vacuum in this case.
 
 !!! danger "Never arm the trap from an automation"
-    The trap disarms itself after a fault. Read **Last Fault** and check the tube before you arm it again.
+    The trap disarms itself after a fault. Read **Last Fault** and look into the tube before you arm the trap again.
 
 ## Dashboard
 
-It shows the same as the display on the trap. Open it on a phone, or leave it open on an old tablet where you will see it. It says what the trap is doing and what you should do next.
+The dashboard shows the same information as the display on the trap: the status and your next step. You can open it on a phone, or keep it open on an old tablet.
 
-Add a **Manual** card to a dashboard and paste this. It only uses cards that come with Home Assistant. **Stop** disarms the trap and stops the vacuum. There is no button to arm it, because someone may have a hand in the tube: arm it at the trap.
+1. Add a **Manual** card to a dashboard.
+2. Paste the text below. It uses only cards that Home Assistant includes.
+
+**Stop** stops the vacuum and disarms the trap. The dashboard has no button to arm the trap, because someone may have a hand in the tube. Arm the trap with the button on the Atom Lite.
 
 !!! warning "The dashboard is not an emergency stop"
-    It needs WiFi, and it can take a few minutes to notice that the trap is gone. Use the switch on the power cord.
+    The dashboard needs WiFi. It can take a few minutes to show that the trap is offline. In an emergency, turn off the cord switch.
 
 ```yaml
 type: vertical-stack
@@ -170,4 +182,4 @@ cards:
 
 ## Problems
 
-See [Troubleshooting](../reference/troubleshooting.md#wifi-and-home-assistant).
+Read [Troubleshooting](../reference/troubleshooting.md#wifi-and-home-assistant).
