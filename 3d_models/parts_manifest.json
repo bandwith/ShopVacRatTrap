@@ -28,51 +28,81 @@
       "assembly_module": "placed_bait_station"
     },
     {
-      "name": "control_box_exit_mount",
-      "scad_file": "3d_models/control_box_exit_mount.scad",
-      "stl_file": "3d_models/control_box_exit_mount.stl",
+      "name": "bait_station_camera",
+      "scad_file": "3d_models/bait_station_camera.scad",
+      "stl_file": "3d_models/bait_station_camera.stl",
       "quantity": 1,
-      "description": "Electronics enclosure base with adapter mounting bracket",
-      "assembly_module": "placed_control_box"
+      "description": "Optional: replaces bait_station, adds a holder for the camera",
+      "assembly_module": "placed_bait_station_camera"
     },
     {
-      "name": "control_box_lid",
-      "scad_file": "3d_models/control_box_lid.scad",
-      "stl_file": "3d_models/control_box_lid.stl",
+      "name": "fit_test",
+      "scad_file": "3d_models/fit_test.scad",
+      "stl_file": "3d_models/fit_test.stl",
+      "quantity": 2,
+      "description": "Small test piece for the joint and a sensor seat; not part of the trap"
+    },
+    {
+      "name": "joint_clip",
+      "scad_file": "3d_models/joint_clip.scad",
+      "stl_file": "3d_models/joint_clip.stl",
+      "quantity": 9,
+      "description": "Snap clip that holds a tube joint together, three per joint",
+      "assembly_module": "placed_joint_clips"
+    },
+    {
+      "name": "pipe_collar",
+      "scad_file": "3d_models/pipe_collar.scad",
+      "stl_file": "3d_models/pipe_collar.stl",
       "quantity": 1,
-      "description": "Snap-fit / screw-mounted enclosure lid with OLED and button cutouts",
-      "assembly_module": "placed_control_box_lid"
+      "description": "Optional: joins a 2.5-inch PVC pipe to the trap, instead of trap_ramp_entrance",
+      "assembly_module": "placed_pipe_collar"
+    },
+    {
+      "name": "pipe_foot",
+      "scad_file": "3d_models/pipe_foot.scad",
+      "stl_file": "3d_models/pipe_foot.stl",
+      "quantity": 1,
+      "description": "Optional: holds up the open end of the PVC pipe",
+      "assembly_module": "placed_pipe_foot"
+    },
+    {
+      "name": "socket_test",
+      "scad_file": "3d_models/socket_test.scad",
+      "stl_file": "3d_models/socket_test.stl",
+      "quantity": 1,
+      "description": "Slice of the Atom Socket cradle to test the fit; not part of the trap"
     },
     {
       "name": "trap_body_front",
       "scad_file": "3d_models/trap_body_front.scad",
       "stl_file": "3d_models/trap_body_front.stl",
       "quantity": 1,
-      "description": "Front body tube section with sensor mounts",
+      "description": "Body tube section with seats for sensors, hub and display",
       "assembly_module": "placed_body_front"
-    },
-    {
-      "name": "trap_body_rear",
-      "scad_file": "3d_models/trap_body_rear.scad",
-      "stl_file": "3d_models/trap_body_rear.stl",
-      "quantity": 1,
-      "description": "Rear body tube section with vacuum chamber transition",
-      "assembly_module": "placed_body_rear"
     },
     {
       "name": "trap_ramp_entrance",
       "scad_file": "3d_models/trap_ramp_entrance.scad",
       "stl_file": "3d_models/trap_ramp_entrance.stl",
       "quantity": 1,
-      "description": "4-inch horizontal entry ramp with anti-backout teeth",
+      "description": "Long entrance tube with a ramp; a rat is inside before the sensors see it",
       "assembly_module": "placed_ramp_entrance"
+    },
+    {
+      "name": "unit_strap",
+      "scad_file": "3d_models/unit_strap.scad",
+      "stl_file": "3d_models/unit_strap.stl",
+      "quantity": 4,
+      "description": "Snap strap that holds a sensor, the hub or the display",
+      "assembly_module": "placed_unit_straps"
     },
     {
       "name": "vacuum_adapter_universal",
       "scad_file": "3d_models/vacuum_adapter_universal.scad",
       "stl_file": "3d_models/vacuum_adapter_universal.stl",
       "quantity": 1,
-      "description": "Universal stepped vacuum hose adapter and control box mount",
+      "description": "Adapter for a 2.5-inch vacuum hose with Atom Socket cradle",
       "assembly_module": "placed_vacuum_adapter"
     }
   ]

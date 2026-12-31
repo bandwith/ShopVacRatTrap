@@ -8,11 +8,9 @@ include <trap_modules.scad>
 // ========== CORE PARAMETERS ==========
 
 bait_length = 80;                   // Tube body length
-cradle_width = 70;                  // Cradle base width (clears 45-deg flange bolts)
 cap_od = bait_cap_od;               // 46mm
 port_id = bait_port_id;             // 36mm
 port_od = bait_port_od;             // 40mm
-port_neck_height = bait_port_neck_height; // 15mm
 cap_height = bait_cap_height;       // 18mm
 
 // ========== MODULES ==========
@@ -26,8 +24,8 @@ module bait_station_module() {
             // Main tube body with female flange (z=0), male flange (top), and cable conduit
             trap_module_base(bait_length, male_end=true, female_end=true);
 
-            // Flat cradle base flush with ground plane (-Y = -65mm)
-            tube_cradle_base(bait_length, cradle_width=cradle_width);
+            // Flat cradle base flush with ground plane (-Y)
+            tube_cradle_base(bait_length);
 
             // Side-mounted (+X) bayonet bait port boss
             bayonet_bait_port_boss(port_z);
@@ -42,8 +40,8 @@ module bait_cap() {
     // Bayonet-twist cap with grip ribs and gasket groove.
     // Printed closed-face down on the build plate (z=0) with 45-deg chamfers
     // under the bayonet locking tabs and grip ribs for 100% supportless printing.
-    cap_id = port_od + 2 + 2*print_tolerance; // 42.6mm (clears 42mm bayonet ring)
-    tab_inner_r = port_od/2 - 1 + print_tolerance; // 19.3mm (clears 19mm slot floor)
+    cap_id = port_od + 2 + 2*print_tolerance; // 42.8mm (clears 42mm bayonet ring)
+    tab_inner_r = port_od/2 - 1 + print_tolerance; // 19.4mm (clears 19mm slot floor)
     tab_outer_r = cap_id/2 + 0.5;             // Fused into inner cap wall
     tab_radial_depth = (cap_id/2) - tab_inner_r; // ~2.0mm inward projection
 

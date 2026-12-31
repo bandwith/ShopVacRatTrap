@@ -1,0 +1,98 @@
+---
+# esphome/packages/display.yaml
+# M5Stack OLED Unit on the hub. Only shows things; the trap works the same without it.
+
+substitutions:
+  display_rotation: "90" # 270 if the text is upside down
+
+font:
+  - file: gfonts://Roboto@700
+    id: font_title
+    size: 20
+  - file: gfonts://Roboto
+    id: font_text
+    size: 13
+
+globals:
+  - id: screen_title
+    type: std::string
+  - id: screen_text
+    type: std::string
+
+display:
+  - platform: ssd1306_i2c
+    id: screen
+    i2c_id: bus_a
+    model: SH1107_128X64
+    address: 0x3C
+    offset_x: 32
+    rotation: ${display_rotation}
+    contrast: 30% # slows burn-in
+    update_interval: never # the interval below does it
+    lambda: |-
+      it.print(64, 0, id(font_title), TextAlign::TOP_CENTER, id(screen_title).c_str());
+      // Break the text at spaces and at every \n
+      std::string line;
+      int y = 21;
+      size_t pos = 0;
+      const std::string text = id(screen_text) + "\n";
+      while (pos < text.size()) {
+        const size_t end = text.find_first_of(" \n", pos);
+        const std::string word = text.substr(pos, end - pos);
+        int width, x_offset, baseline, height;
+        id(font_text).measure((line + word).c_str(), &width, &x_offset, &baseline, &height);
+        if (width > 128 && !line.empty()) {
+          it.print(0, y, id(font_text), line.c_str());
+          y += 13;
+          line.clear();
+        }
+        line += word + " ";
+        if (text[end] == '\n') {
+          it.print(0, y, id(font_text), line.c_str());
+          y += 13;
+          line.clear();
+        }
+        pos = end + 1;
+      }
+
+# Drawing holds up everything else for about 0.1 s. So only when the text changes,
+# and never while the trap is about to decide.
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          const int status = id(trap_status);
+          if (status < 0 || (status == 2 && id(tube_occupied).state)) return;
+          std::string title, text;
+          if (status == 0) {
+            title = "VACUUM ON";
+            text = "Keep your hands away.";
+          } else if (status == 1) {
+            title = "FAULT";
+            text = id(last_fault);
+          } else if (status == 3 && id(last_fault) != "none") {
+            title = "STOPPED";
+            text = id(last_fault);
+          } else if (millis() / 8000 % 2) {
+            title = "STATISTICS";
+            const int64_t now = id(wall_clock).now().is_valid() ? id(wall_clock).timestamp_now() : 0;
+            const int64_t minutes = (now - id(last_catch)) / 60;
+            std::string ago = "-";
+            if (id(last_catch) > 0 && minutes >= 0)
+              ago = minutes < 60 ? to_string(minutes) + " min ago"
+                    : minutes < 48 * 60 ? to_string(minutes / 60) + " h ago"
+                                        : to_string(minutes / 60 / 24) + " days ago";
+            text = "Caught in all: " + to_string(id(total_catches)) + "\nVisits: " + to_string(id(total_visits)) +
+                   "\nLast: " + ago;
+          } else if (status == 3) {
+            title = "DISARMED";
+            text = "Press the button on the controller to arm.";
+          } else {
+            title = "ARMED";
+            const int caught = id(capture_count).state;
+            text = caught > 0 ? to_string(caught) + " caught.\nEmpty the canister." : "Nothing to do.";
+          }
+          if (title == id(screen_title) && text == id(screen_text)) return;
+          id(screen_title) = title;
+          id(screen_text) = text;
+          id(screen).update();

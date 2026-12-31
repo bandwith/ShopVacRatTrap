@@ -12,16 +12,23 @@ static const char *const TAG = "sths34pf80";
 
 // STHS34PF80 TMOS IR presence sensor, native I2C driver (no Adafruit library).
 // Register map per ST sths34pf80-pid (sths34pf80_reg.h) and AN5867.
+static const uint8_t STHS34PF80_FUNC_CFG_ADDR = 0x08;
+static const uint8_t STHS34PF80_FUNC_CFG_DATA = 0x09;
 static const uint8_t STHS34PF80_WHO_AM_I = 0x0F;
+static const uint8_t STHS34PF80_AVG_TRIM = 0x10;
+static const uint8_t STHS34PF80_PAGE_RW = 0x11;
 static const uint8_t STHS34PF80_CTRL1 = 0x20;
+static const uint8_t STHS34PF80_CTRL2 = 0x21;
 static const uint8_t STHS34PF80_FUNC_STATUS = 0x25;
 
 static const uint8_t STHS34PF80_ID = 0xD3;  // Expected WHO_AM_I value.
 
 // CTRL1: low nibble = ODR, bit4 = BDU (block data update).
 // 0x7 = 15 Hz output data rate; BDU keeps presence output coherent.
-static const uint8_t STHS34PF80_ODR_15HZ = 0x07;
-static const uint8_t STHS34PF80_CTRL1_BDU = 0x10;
+static const uint8_t STHS34PF80_CTRL1_RUN = 0x10 | 0x07;
+
+// 32 averages. The default of 128 limits the sensor to 8 Hz (AN5867, section 3.3).
+static const uint8_t STHS34PF80_AVG_32 = 0x02;
 
 // FUNC_STATUS bit 2 = pres_flag (presence detected by the embedded algorithm).
 static const uint8_t STHS34PF80_FUNC_STATUS_PRES_FLAG = 0x04;
@@ -39,22 +46,24 @@ class STHS34PF80Component : public PollingComponent,
       return;
     }
 
-    // Enable the device at 15 Hz with block data update.
-    if (!this->write_byte(STHS34PF80_CTRL1,
-                          STHS34PF80_CTRL1_BDU | STHS34PF80_ODR_15HZ)) {
-      ESP_LOGE(TAG, "Failed to configure CTRL1");
+    if (!this->start_()) {
+      ESP_LOGE(TAG, "Failed to configure the sensor");
       this->mark_failed();
-      return;
     }
-
-    ESP_LOGCONFIG(TAG, "STHS34PF80 initialised (ODR 15 Hz)");
   }
 
   void update() override {
-    uint8_t status = 0;
-    if (!this->read_byte(STHS34PF80_FUNC_STATUS, &status)) {
-      ESP_LOGW(TAG, "Failed to read FUNC_STATUS");
+    // After a loss of power the sensor answers again, but is switched off
+    uint8_t ctrl1 = 0, status = 0;
+    bool ok = this->read_byte(STHS34PF80_CTRL1, &ctrl1);
+    if (ok && (ctrl1 & 0x1F) != STHS34PF80_CTRL1_RUN) {
+      ESP_LOGW(TAG, "Sensor was reset, starting it again");
+      ok = this->start_();
+    }
+    if (!ok || !this->read_byte(STHS34PF80_FUNC_STATUS, &status)) {
+      ESP_LOGW(TAG, "Failed to read the sensor");
       this->status_set_warning();
+      this->publish_state(false);  // a dead sensor must not keep reporting heat
       return;
     }
     this->status_clear_warning();
@@ -71,6 +80,21 @@ class STHS34PF80Component : public PollingComponent,
   }
 
   float get_setup_priority() const override { return setup_priority::DATA; }
+
+ protected:
+  // Order from AN5867, sections 3.3 and 7.4: power down, set up, reset the detection, run
+  bool start_() {
+    return this->write_byte(STHS34PF80_CTRL2, 0x00) &&  // main registers, if a start was cut short
+           this->write_byte(STHS34PF80_CTRL1, 0x00) &&
+           this->write_byte(STHS34PF80_AVG_TRIM, STHS34PF80_AVG_32) &&
+           this->write_byte(STHS34PF80_CTRL2, 0x10) &&  // FUNC_CFG_ACCESS
+           this->write_byte(STHS34PF80_PAGE_RW, 0x40) &&  // FUNC_CFG_WRITE
+           this->write_byte(STHS34PF80_FUNC_CFG_ADDR, 0x2A) &&  // RESET_ALGO
+           this->write_byte(STHS34PF80_FUNC_CFG_DATA, 0x01) &&
+           this->write_byte(STHS34PF80_PAGE_RW, 0x00) &&
+           this->write_byte(STHS34PF80_CTRL2, 0x00) &&
+           this->write_byte(STHS34PF80_CTRL1, STHS34PF80_CTRL1_RUN);
+  }
 };
 
 }  // namespace sths34pf80

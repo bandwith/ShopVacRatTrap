@@ -1,152 +1,46 @@
 # ShopVac Rat Trap
 
-> **⚠️ Work in Progress ⚠️**
->
-> This project is under active development. Documentation, features, and hardware recommendations are subject to change.
+[![Tests](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/tests.yml/badge.svg)](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/tests.yml)
+[![Firmware](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/esphome-compile.yml/badge.svg)](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/esphome-compile.yml)
+[![Docs](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/deploy-docs.yml/badge.svg)](https://bandwith.github.io/ShopVacRatTrap/)
 
-## ✨ Project Status
+A printed tube trap that switches on a shop vacuum when two sensors agree a rodent is inside. It is one unit with one power cord. Every part plugs in or clicks in.
 
-**Current:** Ready for production printing (2025-11-27)
+![The assembled trap](docs/images/assembly.png)
 
-**Recent Updates:**
-- ✅ Flat ramp entrance (no supports needed)
-- ✅ Integrated cable channels (rodent-proof routing)
-- ✅ BOM validated (26 components verified)
-- ✅ Complete assembly visualization
+- **One vendor, one plug type**: M5Stack parts with Grove cables, about $68
+- **No soldering, no mains wiring**: the vacuum plugs into a ready-made switched outlet on the trap
+- **Two-signal detection**: distance and body heat must both agree
+- **Display on the trap**: status, what to do next and how many it caught, without a phone
+- **ESPHome firmware**: works offline, with optional Home Assistant integration
+- **One build with [options](docs/getting-started/options.md)**: pipe entrance, camera, phone alerts and dashboard, in any combination
 
-## 🎯 Overview
+> [!NOTE]
+> The firmware compiles and the 3D models pass their checks, but this design has not been printed or run on hardware yet.
 
-This project provides complete design files for a professional-grade, IoT-enabled rodent trap system that connects to a standard shop vacuum. Features automated detection using multiple sensors and safe high-voltage switching.
+> [!WARNING]
+> Only use a 120V vacuum rated 8A or less, and never open the Atom Socket. The switch on the power cord is the emergency stop. Read the [Safety Guidelines](docs/getting-started/safety.md) before you buy anything.
 
-**Key Features:**
-- Multi-sensor detection (VL53L4CX ToF, STHS34PF80 IR presence, LSM6DSOX vibration)
-- ESPHome-based ESP32-S3 control
-- Solid-state relay for safe AC switching
-- Integrated cable protection (no external conduit needed)
-- 3D printable components (PETG/ASA)
-- Optional camera integration (OV5640)
+## Build one
 
-**Complete documentation:** [Read the Docs](https://shopvac-rat-trap.readthedocs.io) _(coming soon)_
+1. [Choose your options](docs/getting-started/options.md), [order the parts](docs/hardware/bom.md) and print the files in [`3d_models/`](3d_models/README.md)
+2. [Load the firmware](docs/software/installation.md)
+3. [Put it together](docs/hardware/assembly.md) with the [wiring diagram](docs/WIRING_DIAGRAM.md)
+4. [Test it](docs/software/testing.md), first with a lamp
 
-**Local preview:**
-```bash
-uv sync --group docs
-uv run mkdocs serve
-```
+All documentation is on the [project site](https://bandwith.github.io/ShopVacRatTrap/).
 
-### Quick Links
+## Contribute
 
-- [🚨 Safety First](docs/getting-started/safety.md) - **Read before starting**
-- [⚡ Quick Start](docs/getting-started/quick-start.md) - Build in 5 steps
-- [🛒 Components](docs/hardware/bom.md) - Bill of Materials (~$246)
-- [🔧 Assembly](docs/hardware/assembly.md) - Step-by-step guide
-- [🏠 Home Assistant](docs/software/home-assistant.md) - Integration examples
+See [Contributing](docs/contributing/index.md). Questions and bugs go to [Issues](https://github.com/bandwith/ShopVacRatTrap/issues).
 
-## ✨ Features
+## License and legal
 
-- **🎯 Hybrid Detection**: VL53L4CX + STHS34PF80 + LSM6DSOX ("4 of 5" confirmation)
-- **📸 5MP Camera**: Optional OV5640 with autofocus (camera variant)
-- **🔌 Zero-Solder**: Complete STEMMA QT plug-and-play assembly
-- **📊 OLED Display**: 128x64 integrated status screen
-- **🏠 ESPHome**: Native Home Assistant integration
-- **⚡ Safety**: NEC/IEC compliant with multiple protection layers
-- **🌍 Global**: 120V/230V configurations
+Licensed under the CERN Open Hardware Licence Version 2 - Permissive (`CERN-OHL-P-2.0`), see [LICENSE](LICENSE).
 
-## 🚀 Quick Start
+This project is for educational and experimental purposes. Vacuum-based rodent traps may be covered by patents. Before you build one for anything beyond personal experiments, do your own patent search and talk to a patent attorney. The authors provide this design "as is", without warranty, and accept no liability.
 
-```bash
-# 1. Clone and setup
-git clone https://github.com/bandwith/ShopVacRatTrap.git
-cd ShopVacRatTrap
+## Credits
 
-# 2. Order components (see docs/hardware/sourcing.md)
-
-# 3. 3D print parts
-python .github/scripts/build.py --build  # Generate STLs
-# Print with PETG/ASA, 0.2mm layers, 40% infill
-
-# 4. Flash firmware
-cd esphome
-cp secrets.yaml.example secrets.yaml  # Add WiFi credentials
-esphome run rat-trap.yaml
-```
-
-**Full guide:** [Quick Start Documentation](docs/getting-started/quick-start.md)
-
-## 💰 Cost Estimate
-
-| Configuration | Components | Total |
-|---------------|------------|-------|
-| **Standard** | ESP32 + Sensors + Display + Power + Safety | ~$222 |
-| **+ Camera** | Adds OV5640 + IR LED + SD Card | ~$246 |
-
-**Detailed BOM:** [Component Sourcing Guide](docs/hardware/sourcing.md)
-
-## 🔐 Safety
-
-**⚠️ This project involves 120V/230V AC electrical connections.**
-
-**Requirements:**
-- Understanding of AC electrical safety
-- Knowledge of NEC/IEC electrical codes
-- Proper safety equipment (PPE)
-- Licensed electrician for AC wiring (if not qualified)
-
-**Read the [Safety Guidelines](docs/getting-started/safety.md) before proceeding.**
-
-## 📖 Documentation Structure
-
-| Document | Purpose |
-|----------|---------|
-| [Getting Started](docs/getting-started/index.md) | Safety, overview, quick start |
-| [Hardware](docs/hardware/index.md) | BOM, sourcing, electrical, assembly |
-| [Software](docs/software/index.md) | ESPHome, testing, Home Assistant |
-| [Reference](docs/reference/index.md) | Troubleshooting, FAQ, glossary |
-| [Contributing](docs/contributing/index.md) | How to contribute, code style |
-
-## 🤝 Contributing
-
-Contributions welcome! See [Contributing Guide](docs/contributing/development.md) for guidelines.
-
-**Quick setup:**
-```bash
-# Install dependencies (add --group firmware for the ESPHome toolchain)
-uv sync
-source .venv/bin/activate
-
-# Install prek hooks
-prek install
-```
-
-**Code style:** [Contributing Guide](docs/contributing/code-style.md)
-
-## 📜 License
-
-Licensed under the CERN Open Hardware Licence Version 2 - Permissive (`CERN-OHL-P-2.0`) - see [LICENSE](LICENSE) file.
-
-## ⚠️ Legal Disclaimer
-
-**IMPORTANT:** This project is for educational and experimental purposes only.
-
-The vacuum-based rodent trap concept may be subject to patent protection. Before building, especially for commercial purposes:
-
-1. Conduct thorough patent research
-2. Consult with a patent attorney
-
-The authors provide this design "as is" without warranty and assume no liability for legal issues arising from its use.
-
-## 🙏 Credits
-
-- **Inspiration**: [Shop Rodent Stoppers Rat Vac](https://shoprodentstoppers.com/products/rat-vac-motion-sensor-rodent-catching-systems)
-- **Forked From**: [shellster/ShopVacRatTrap](https://github.com/shellster/ShopVacRatTrap)
-
-## 📞 Support
-
-- **Documentation**: [Read the Docs](https://shopvac-rat-trap.readthedocs.io)
-- **Issues**: [GitHub Issues](https://github.com/bandwith/ShopVacRatTrap/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/bandwith/ShopVacRatTrap/discussions)
-- **Community**: [Home Assistant](https://community.home-assistant.io) | [ESPHome Discord](https://discord.gg/KhAMKrd)
-
----
-
-**Ready to build?** → [Quick Start Guide](docs/getting-started/quick-start.md)
+- Inspired by the [Rat Vac](https://shoprodentstoppers.com/products/rat-vac-motion-sensor-rodent-catching-systems) from Shop Rodent Stoppers
+- Forked from [shellster/ShopVacRatTrap](https://github.com/shellster/ShopVacRatTrap)

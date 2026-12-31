@@ -1,0 +1,12 @@
+{
+  "domain": "rat_trap",
+  "name": "Rat Trap Alerts",
+  "codeowners": ["@bandwith"],
+  "config_flow": true,
+  "dependencies": ["esphome", "notify"],
+  "documentation": "https://github.com/bandwith/ShopVacRatTrap/blob/main/docs/software/home-assistant.md",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/bandwith/ShopVacRatTrap/issues",
+  "version": "0.1.0"
+}

@@ -1,387 +1,173 @@
-# Home Assistant Integration
+# Home Assistant
 
-Complete guide for integrating your ShopVac Rat Trap with Home Assistant.
+Home Assistant is optional. It adds alerts, a dashboard and history.
 
-## Automatic Discovery
+## Connect the trap
 
-ESPHome devices are automatically discovered in Home Assistant when on the same network.
+1. Open **Settings → Devices & services**. The trap appears there by itself when it is on the same network.
+2. Select **Add** and enter the `api_encryption_key` from your `secrets.yaml`.
 
-### Initial Setup
+If it does not appear, add the **ESPHome** integration by hand with the trap's IP address. You do not need the ESPHome Device Builder app (called an add-on in older versions) unless you want to change the firmware from Home Assistant.
 
-1. **ESPHome Add-on** (Recommended)
-   - Navigate to **Settings → Add-ons → Add-on Store**
-   - Install "ESPHome"
-   - Click "Open Web UI"
-
-2. **Add Device**
-   - Devices automatically appear in **Settings → Integrations**
-   - Click "Configure" on the discovered trap
-   - Enter API encryption key from `secrets.yaml`
-
-## Available Entities
+## Entities
 
 ### Sensors
 
 | Entity ID | Description | Unit |
 |-----------|-------------|------|
 | `sensor.rat_trap_tof_distance` | Distance measurement | mm |
-| `sensor.rat_trap_apds_proximity` | Proximity level | 0-255 |
-| `sensor.rat_trap_environmental_temperature` | Ambient temp | °C |
-| `sensor.rat_trap_environmental_humidity` | Humidity | % |
-| `sensor.rat_trap_esp32_temperature` | Controller temp | °C |
-| `sensor.rat_trap_capture_count` | Total captures | count |
-| `sensor.rat_trap_wifi_signal` | Signal strength | dBm |
-| `sensor.rat_trap_vacuum_runtime` | Total runtime | minutes |
+| `sensor.rat_trap_vacuum_power` | Vacuum power | W |
+| `sensor.rat_trap_vacuum_current` | Vacuum current | A |
+| `sensor.rat_trap_mains_voltage` | Mains voltage | V |
+| `sensor.rat_trap_last_fault` | Last fault, or "none" | text |
+| `sensor.rat_trap_fault_count` | Faults since first start | count |
+| `sensor.rat_trap_total_catches` | Captures since first start. Never goes back to 0 | count |
+| `sensor.rat_trap_total_visits` | Times something entered the armed trap. Your own hand counts too | count |
+| `sensor.rat_trap_wifi_signal_strength` | Signal strength | dBm |
+| `sensor.rat_trap_total_vacuum_runtime` | Total runtime | minutes |
+| `binary_sensor.rat_trap_rodent_detected` | Both signals agree | |
+| `binary_sensor.rat_trap_trap_triggered` | Vacuum active | |
+| `binary_sensor.rat_trap_ir_presence` | Body heat detected | |
+| `binary_sensor.rat_trap_tube_occupied` | Distance or body heat sees something | |
+| `binary_sensor.rat_trap_vacuum_overload` | Vacuum draws more than 1000W | |
+| `binary_sensor.rat_trap_relay_stuck` | Power flows with the relay off | |
+| `binary_sensor.rat_trap_sensor_problem` | A sensor or the power meter does not answer | |
 
-### Binary Sensors
-
-| Entity ID | Description |
-|-----------|-------------|
-| `binary_sensor.rat_trap_rodent_detected` | Rodent presence |
-| `binary_sensor.rat_trap_trap_triggered` | Vacuum active |
-| `binary_sensor.rat_trap_pir_motion` | Motion detected |
-| `binary_sensor.rat_trap_apds_detection` | Proximity triggered |
-| `binary_sensor.rat_trap_tof_detection` | Distance triggered |
-| `binary_sensor.rat_trap_emergency_stop` | E-stop status |
-
-### Controls (Numbers)
+### Controls
 
 | Entity ID | Description | Range |
 |-----------|-------------|-------|
-| `number.rat_trap_detection_threshold` | ToF trigger distance | 50-500mm |
-| `number.rat_trap_apds_proximity_threshold` | APDS sensitivity | 10-255 |
-| `number.rat_trap_vacuum_runtime` | Vacuum duration | 1-30s |
-| `number.rat_trap_cooldown_period` | Retrigger delay | 10-300s |
+| `switch.rat_trap_system_armed` | Arm the trap, or stop and disarm it | |
+| `switch.rat_trap_manual_trigger` | Run the vacuum now, if the trap is armed | |
+| `number.rat_trap_capture_count` | Captures since you last set it to 0. Counts a run when the power meter shows that the vacuum ran, the sensors kept answering and the tube was clear afterwards | 0-10000 |
+| `number.rat_trap_detection_far_bound` | Farthest distance that counts | 30-60 mm |
+| `number.rat_trap_vacuum_runtime` | How long the vacuum runs | 1-30 s |
+| `number.rat_trap_cooldown_period` | Shortest time between two runs | 10-300 s |
+| `button.rat_trap_run_diagnostics` | Look for sensors that do not answer | |
+| `button.rat_trap_restart` | Restart the controller | |
 
-### Switches
+## Alerts
 
-| Entity ID | Description |
-|-----------|-------------|
-| `switch.rat_trap_system_armed` | Arm/disarm trap |
-| `switch.rat_trap_manual_trigger` | Manual vacuum test |
+The **Rat Trap Alerts** integration sends messages to your phone. It only reads the entities above and never arms or starts the trap. It needs Home Assistant 2026.12 or newer.
 
-### Buttons
+### Install
 
-| Entity ID | Description |
-|-----------|-------------|
-| `button.rat_trap_restart_esp32` | Restart controller |
-| `button.rat_trap_run_diagnostics` | System health check |
+1. Open the **Marketplace** in Home Assistant. Open the three-dot menu and select **Custom repositories**.
+2. Add `https://github.com/bandwith/ShopVacRatTrap` with the type **Integration**, then download **Rat Trap Alerts**. Restart Home Assistant if it asks you to.
+3. Open **Settings → Devices & services → Add integration** and search for **Rat Trap Alerts**.
+4. Select your trap, your phone and the alerts you want.
 
-## Dashboard Example
+To change them later, select the gear icon of the integration. For a second trap, add the integration again.
 
-### Card Configuration
+To install it without the Marketplace, copy `custom_components/rat_trap` from this repository to the folder `custom_components` next to your `configuration.yaml`, and restart.
+
+### What it sends
+
+| Alert | When |
+|-------|------|
+| Caught | A run ended and the tube was clear |
+| Fault | Every fault, such as a stuck relay, overload or a tube that is not clear |
+| Offline | No contact for 10 minutes, also when you switch the trap off at the cord |
+| Empty the canister | Every morning at 8:00, until you set **Capture Count** to 0. A caught rodent smells within days |
+| Visited but not caught | Something was in the armed trap, but the vacuum did not run. If this happens often, check the [far bound](../hardware/sensor-logic.md#set-the-far-bound) |
+| Check the bait | Nothing has entered the tube for 14 days |
+| Maintenance | On the first day of each month. See the [schedule](../hardware/assembly.md#maintenance) |
+
+Catches and faults that happen while the trap or Home Assistant is offline are sent when both are back.
+
+!!! danger "A stuck relay needs you at once"
+    Only the switch on the power cord stops the vacuum then.
+
+!!! danger "Never arm the trap from an automation"
+    The trap disarms itself after a fault. Read **Last Fault** and check the tube before you arm it again.
+
+## Dashboard
+
+It shows the same as the display on the trap. Open it on a phone, or leave it open on an old tablet where you will see it. It says what the trap is doing and what you should do next.
+
+Add a **Manual** card to a dashboard and paste this. It only uses cards that come with Home Assistant. **Stop** disarms the trap and stops the vacuum. There is no button to arm it, because someone may have a hand in the tube: arm it at the trap.
+
+!!! warning "The dashboard is not an emergency stop"
+    It needs WiFi, and it can take a few minutes to notice that the trap is gone. Use the switch on the power cord.
 
 ```yaml
 type: vertical-stack
 cards:
-  # Status Card
-  - type: entities
-    title: Rat Trap Status
-    entities:
-      - entity: switch.rat_trap_system_armed
-        name: System Armed
-      - entity: binary_sensor.rat_trap_rodent_detected
-        name: Rodent Detected
-      - entity: binary_sensor.rat_trap_emergency_stop
-        name: Emergency Stop
-      - entity: sensor.rat_trap_capture_count
-        name: Total Captures
+  - type: heading
+    heading: Rat trap
+    icon: mdi:rodent
+  - type: markdown
+    content: |
+      {% set armed = states('switch.rat_trap_system_armed') %}
+      {% set fault = states('sensor.rat_trap_last_fault') %}
+      {% set caught = states('number.rat_trap_capture_count') | int(0) %}
+      {% if armed not in ['on', 'off'] %}
+      ## ⚫ No contact
 
-  # Sensor Readings
-  - type: entities
-    title: Sensor Readings
+      Check the power and WiFi. The trap may still be armed.
+      {% elif is_state('binary_sensor.rat_trap_relay_stuck', 'on') %}
+      ## 🟡 Relay stuck
+
+      Switch the trap off at the cord **now**.
+      {% elif is_state('binary_sensor.rat_trap_trap_triggered', 'on') %}
+      ## 🔴 Vacuum running
+
+      Keep your hands away.
+      {% elif is_state('binary_sensor.rat_trap_sensor_problem', 'on') %}
+      ## 🟡 Fault
+
+      {{ fault }}. Switch the trap off at the cord and check the plugs.
+      {% elif armed == 'off' and fault != 'none' %}
+      ## 🔵 Stopped by a fault
+
+      {{ fault }}. Switch the trap off at the cord and check the tube. Then arm it at the trap.
+      {% elif armed == 'off' %}
+      ## 🔵 Disarmed
+
+      Press the button on the trap to arm it.
+      {% elif caught > 0 %}
+      ## 🟢 Armed, {{ caught }} caught
+
+      Empty the canister, then set **Caught** to 0.
+      {% else %}
+      ## 🟢 Armed
+
+      Nothing to do.
+      {% endif %}
+  - type: button
+    name: Stop
+    icon: mdi:stop-circle
+    show_state: false
+    tap_action:
+      action: perform-action
+      perform_action: switch.turn_off
+      target:
+        entity_id: switch.rat_trap_system_armed
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: tile
+        entity: number.rat_trap_capture_count
+        name: Caught
+      - type: tile
+        entity: binary_sensor.rat_trap_tube_occupied
+        name: Tube
+      - type: tile
+        entity: sensor.rat_trap_total_catches
+        name: Caught in all
+      - type: tile
+        entity: sensor.rat_trap_total_visits
+        name: Visits in all
+  - type: history-graph
+    hours_to_show: 24
     entities:
+      - entity: binary_sensor.rat_trap_trap_triggered
+        name: Vacuum
       - entity: sensor.rat_trap_tof_distance
         name: Distance
-      - entity: sensor.rat_trap_apds_proximity
-        name: Proximity
-      - entity: binary_sensor.rat_trap_pir_motion
-        name: Motion
-      - entity: sensor.rat_trap_environmental_temperature
-        name: Temperature
-
-  # System Health
-  - type: entities
-    title: System Health
-    entities:
-      - entity: sensor.rat_trap_esp32_temperature
-        name: ESP32 Temp
-      - entity: sensor.rat_trap_wifi_signal
-        name: WiFi Signal
-      - entity: sensor.rat_trap_vacuum_runtime
-        name: Vacuum Runtime
-
-  # Controls
-  - type: entities
-    title: Configuration
-    entities:
-      - entity: number.rat_trap_detection_threshold
-      - entity: number.rat_trap_vacuum_runtime
-      - entity: number.rat_trap_cooldown_period
 ```
 
-## Automations
+## Problems
 
-### Basic Capture Notification
-
-```yaml
-automation:
-  - alias: "Rat Trap - Capture Alert"
-    description: "Notify when rodent is captured"
-    trigger:
-      - platform: state
-        entity_id: binary_sensor.rat_trap_rodent_detected
-        to: "on"
-    action:
-      - service: notify.mobile_app_your_phone
-        data:
-          title: "🐀 Rat Trap Alert"
-          message: "Rodent captured at {{ now().strftime('%I:%M %p') }}"
-          data:
-            tag: rat_trap
-            importance: high
-            channel: Alerts
-```
-
-### Critical Temperature Warning
-
-```yaml
-automation:
-  - alias: "Rat Trap - Temperature Warning"
-    description: "Alert on high ESP32 temperature"
-    trigger:
-      - platform: numeric_state
-        entity_id: sensor.rat_trap_esp32_temperature
-        above: 75
-    action:
-      - service: notify.mobile_app_your_phone
-        data:
-          title: "⚠️ Rat Trap Warning"
-          message: "ESP32 temperature is {{ states('sensor.rat_trap_esp32_temperature') }}°C"
-          data:
-            tag: rat_trap_warning
-```
-
-### Nightly Disarm
-
-```yaml
-automation:
-  - alias: "Rat Trap - Auto Disarm at Night"
-    description: "Disarm trap during sleep hours"
-    trigger:
-      - platform: time
-        at: "23:00:00"
-    action:
-      - service: switch.turn_off
-        target:
-          entity_id: switch.rat_trap_system_armed
-      - service:notify.mobile_app_your_phone
-        data:
-          message: "Rat trap disarmed for the night"
-```
-
-### Morning Re-arm
-
-```yaml
-automation:
-  - alias: "Rat Trap - Auto Arm in Morning"
-    description: "Rearm trap in the morning"
-    trigger:
-      - platform: time
-        at: "06:00:00"
-    action:
-      - service: switch.turn_on
-        target:
-          entity_id: switch.rat_trap_system_armed
-      - service: notify.mobile_app_your_phone
-        data:
-          message: "Rat trap armed for the day"
-```
-
-### Maintenance Reminder
-
-```yaml
-automation:
-  - alias: "Rat Trap - Monthly Maintenance Reminder"
-    description: "Remind to clean sensors"
-    trigger:
-      - platform: time
-        at: "09:00:00"
-    condition:
-      - condition: template
-        value_template: "{{ now().day == 1 }}"
-    action:
-      - service: notify.mobile_app_your_phone
-        data:
-          title: "🔧 Rat Trap Maintenance"
-          message: "Time for monthly sensor cleaning and inspection"
-```
-
-### Capture Count Milestone
-
-```yaml
-automation:
-  - alias: "Rat Trap - Capture Milestone"
-    description: "Celebrate capture milestones"
-    trigger:
-      - platform: state
-        entity_id: sensor.rat_trap_capture_count
-    condition:
-      - condition: template
-        value_template: "{{ trigger.to_state.state | int % 10 == 0 }}"
-    action:
-      - service: notify.mobile_app_your_phone
-        data:
-          title: "🎉 Rat Trap Milestone"
-          message: "Reached {{ states('sensor.rat_trap_capture_count') }} captures!"
-```
-
-## Advanced Features
-
-### Camera Integration (Camera Variant)
-
-```yaml
-# configuration.yaml
-camera:
-  - platform: generic
-    still_image_url: "http://rat-trap-ip/capture.jpg"
-    name: "Rat Trap Camera"
-
-automation:
-  - alias: "Rat Trap - Capture with Photo"
-    trigger:
-      - platform: state
-        entity_id: binary_sensor.rat_trap_rodent_detected
-        to: "on"
-    action:
-      - service: camera.snapshot
-        target:
-          entity_id: camera.rat_trap_camera
-        data:
-          filename: "/config/www/rat_trap_{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg"
-      - service: notify.mobile_app_your_phone
-        data:
-          message: "Rodent captured - see photo"
-          data:
-            image: "/local/rat_trap_{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg"
-```
-
-### Statistics Tracking
-
-```yaml
-# configuration.yaml
-sensor:
-  - platform: history_stats
-    name: "Trap Triggers Today"
-    entity_id: binary_sensor.rat_trap_trap_triggered
-    state: "on"
-    type: count
-    start: "{{ now().replace(hour=0, minute=0, second=0) }}"
-    end: "{{ now() }}"
-
-  - platform: history_stats
-    name: "Trap Armed Time Today"
-    entity_id: switch.rat_trap_system_armed
-    state: "on"
-    type: time
-    start: "{{ now().replace(hour=0, minute=0, second=0) }}"
-    end: "{{ now() }}"
-```
-
-### Persistent Notifications
-
-```yaml
-automation:
-  - alias: "Rat Trap - Persistent Capture Notification"
-    trigger:
-      - platform: state
-        entity_id: binary_sensor.rat_trap_rodent_detected
-        to: "on"
-    action:
-      - service: persistent_notification.create
-        data:
-          title: "Rat Trap Alert"
-          message: "Rodent captured at {{ now().strftime('%I:%M %p on %B %d') }}"
-          notification_id: "rat_trap_{{ now().timestamp() }}"
-```
-
-## Lovelace Custom Cards
-
-### Mini Graph Card
-
-```yaml
-type: custom:mini-graph-card
-entities:
-  - sensor.rat_trap_tof_distance
-name: Distance Sensor
-hours_to_show: 24
-points_per_hour: 4
-line_width: 2
-show:
-  labels: true
-  points: false
-```
-
-### Button Card
-
-```yaml
-type: custom:button-card
-entity: switch.rat_trap_manual_trigger
-name: Test Vacuum
-icon: mdi:play-circle
-tap_action:
-  action: toggle
-styles:
-  card:
-    - font-size: 16px
-    - height: 100px
-  icon:
-    - width: 50px
-```
-
-## Node-RED Integration
-
-Example flow for advanced automations:
-
-```json
-[
-  {
-    "id": "capture_flow",
-    "type": "server-state-changed",
-    "name": "Rodent Detected",
-    "server": "home_assistant",
-    "entityid": "binary_sensor.rat_trap_rodent_detected",
-    "to": "on"
-  }
-]
-```
-
-## Troubleshooting
-
-### Device Not Discovered
-
-1. Check same network/VLAN
-2. Verify mDNS enabled
-3. Manually add integration with IP
-
-### Entities Not Updating
-
-1. Check ESPHome logs
-2. Verify API connection
-3. Restart Home Assistant integration
-
-### Automations Not Triggering
-
-1. Check automation conditions
-2. Verify entity IDs are correct
-3. Test in Developer Tools
-
-## Related Documentation
-
-- [ESPHome Configuration](esphome-config.md)
-- [Installation Guide](installation.md)
-- [Troubleshooting](../reference/troubleshooting.md)
-
----
-
-**Need Help?** Join the [Home Assistant Community](https://community.home-assistant.io)
+See [Troubleshooting](../reference/troubleshooting.md#wifi-and-home-assistant).

@@ -4,18 +4,16 @@ name: ESPHome Compile Test
 on:
   push:
     branches: [main]
-    tags:
-      - v*
     paths:
       - esphome/**
+      - uv.lock
       - .github/workflows/esphome-compile.yml
   pull_request:
     branches: [main]
     paths:
       - esphome/**
+      - uv.lock
       - .github/workflows/esphome-compile.yml
-  release:
-    types: [created]
 
 # Cancel superseded runs on the same branch/PR to avoid burning Actions
 # minutes on firmware compiles that a newer push has already made obsolete.
@@ -33,7 +31,8 @@ jobs:
       matrix:
         yaml-file:
           - esphome/rat-trap.yaml
-          - esphome/rat-trap-stemma-camera.yaml
+          - esphome/rat-trap-atoms3-lite.yaml
+          - esphome/rat-trap-camera.yaml
 
     steps:
       - name: Checkout repository
@@ -44,106 +43,23 @@ jobs:
         with:
           path: |
             ~/.platformio
-            .esphome
-          key: ${{ runner.os }}-esphome-${{ hashFiles('esphome/**/*.yaml', 'esphome/**/*.h', 'esphome/**/*.py') }}
+            esphome/.esphome
+          key: ${{ runner.os }}-esphome-${{ hashFiles('esphome/**', 'uv.lock') }}
           restore-keys: |
             ${{ runner.os }}-esphome-
 
-      - name: Create dummy secrets.yaml (base64 encoded)
+      - name: Create dummy secrets.yaml
         run: |
-          # Create base64-encoded dummy secrets used by esphome packages that expect <name>_base64
-          # ESPHome requires 32-byte keys, which when base64 encoded produce 44-character strings
-          WIFI_SSID_BASE64=$(echo -n "dummy_ssid" | base64)
-          WIFI_PASSWORD_BASE64=$(echo -n "dummy_password" | base64)
-          OTA_PASSWORD_BASE64=$(echo -n "dummy_ota_password" | base64)
-          # Generate a proper 32-byte random key for API encryption (results in 44 chars base64)
-          API_ENCRYPTION_KEY_BASE64=$(openssl rand -base64 32)
-          AP_PASSWORD_BASE64=$(echo -n "dummy_ap_password" | base64)
+          sed -e "s|^api_encryption_key:.*|api_encryption_key: $(openssl rand -base64 32)|" \
+            -e "s/^\(ap\|web\)_password:.*/\1_password: ci_dummy_password/" \
+            esphome/secrets.yaml.example > esphome/secrets.yaml
 
-          # Write base64-encoded dummy secrets into file
-          echo "# Dummy secrets for CI — base64 encoded so files that expect <name>_base64 work" > esphome/secrets.yaml
-          echo "wifi_ssid_base64: $WIFI_SSID_BASE64" >> esphome/secrets.yaml
-          echo "wifi_password_base64: $WIFI_PASSWORD_BASE64" >> esphome/secrets.yaml
-          echo "ota_password_base64: $OTA_PASSWORD_BASE64" >> esphome/secrets.yaml
-          echo "api_encryption_key_base64: $API_ENCRYPTION_KEY_BASE64" >> esphome/secrets.yaml
-          echo "ap_password_base64: $AP_PASSWORD_BASE64" >> esphome/secrets.yaml
-          echo "" >> esphome/secrets.yaml
-          echo "# Non-sensitive device names remain in plain text" >> esphome/secrets.yaml
-          echo "device_name: dummy_device_name" >> esphome/secrets.yaml
-          echo "friendly_name: dummy_friendly_name" >> esphome/secrets.yaml
+      - name: Install uv
+        uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
 
+      # The locked version, the same one the Installation Guide installs
       - name: Build ESPHome firmware
-        uses: esphome/build-action@v8.1.0
-        id: esphome-build
-        with:
-          yaml-file: ${{ matrix.yaml-file }}
-
-      - name: Prepare artifact name
-        id: artifact_name
-        run: |
-          # Replace slashes with hyphens for the artifact name
-          SAFE_NAME=$(echo "${{ matrix.yaml-file }}" | tr '/' '-')
-          echo "safe_name=$SAFE_NAME" >> $GITHUB_OUTPUT
-
-      - name: Upload firmware artifacts
-        uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: firmware-${{ steps.artifact_name.outputs.safe_name }}
-          path: |
-            ${{ steps.esphome-build.outputs.name }}/*.bin
-            ${{ steps.esphome-build.outputs.name }}/*.factory.bin
-            ${{ steps.esphome-build.outputs.name }}/*.ota.bin
-            ${{ steps.esphome-build.outputs.name }}/manifest.json
-          retention-days: 30
-          if-no-files-found: warn
-
-  release-firmware:
-    runs-on: ubuntu-latest
-    needs: compile
-    if: github.event_name == 'release'
-    permissions:
-      contents: write
-
-    steps:
-      - name: Download all firmware artifacts
-        uses: actions/download-artifact@v8
-        with:
-          path: firmware-artifacts
-          pattern: firmware-*
-          merge-multiple: true
-
-      - name: Create firmware archive
-        run: |
-          cd firmware-artifacts
-          zip -r ../rat-trap-firmware-${{ github.ref_name }}.zip .
-          cd ..
-
-      - name: Upload firmware to release
-        uses: softprops/action-gh-release@v3
-        with:
-          files: rat-trap-firmware-${{ github.ref_name }}.zip
-          fail_on_unmatched_files: true
-          body: |
-            ## 🔌 Firmware Files
-
-            This release includes pre-compiled firmware for:
-            - `rat-trap.yaml` - Standard configuration with ToF sensor
-            - `rat-trap-stemma-camera.yaml` - Camera-enhanced configuration
-
-            ### 📥 Installation Methods
-
-            **Method 1: Web Flasher (Recommended for first install)**
-            1. Connect ESP32 via USB
-            2. Visit [ESPHome Web](https://web.esphome.io/)
-            3. Upload the `.factory.bin` file
-
-            **Method 2: OTA Update (For existing installations)**
-            1. Download the `.ota.bin` file
-            2. Use Home Assistant ESPHome dashboard
-            3. Click "Install" → "Manual download" → Select file
-
-            **Method 3: ESPHome CLI**
-            ```bash
-            esphome run rat-trap.yaml --device /dev/ttyUSB0
-            ```
+        run: uv run --locked --group firmware esphome compile ${{ matrix.yaml-file }}

@@ -1,0 +1,235 @@
+---
+# Runs the real trap and safety packages on this computer, with fake hardware.
+#
+#   uv run --group firmware esphome compile tests/firmware/trap_sim.yaml
+#   tests/firmware/.esphome/build/trap-sim/.pioenvs/trap-sim/program
+#
+# The program's exit code is the number of failed checks.
+packages:
+  safety: !include ../../esphome/packages/safety.yaml
+  base: !include ../../esphome/packages/rat-trap-base.yaml
+
+esphome:
+  name: trap-sim
+  on_boot:
+    - priority: -100
+      then:
+        # The restored settings of an earlier run must not matter
+        - lambda: |-
+            id(vacuum_runtime).publish_state(3);
+            id(cooldown_period).publish_state(2);
+            id(capture_count).publish_state(0);
+            id(total_catches) = id(total_visits) = id(last_catch) = 0;
+            id(system_armed).turn_off();
+        - delay: 100ms
+        - switch.turn_on: system_armed
+        - delay: 5s # until the sensors have reported an empty tube
+
+        - logger.log: 1. Detection
+        - lambda: id(fake_mm) = 25;
+        - delay: 4s
+        - lambda: check(!id(vacuum_relay).state, "distance alone must not fire");
+        - lambda: id(fake_mm) = 70;
+        - delay: 2500ms
+        - lambda: id(fake_heat) = true;
+        - delay: 2s
+        - lambda: check(!id(vacuum_relay).state, "heat alone must not fire");
+        - lambda: id(fake_mm) = 25;
+        - delay: 100ms
+        - lambda: id(fake_mm) = 70;
+        - delay: 1s
+        - lambda: check(!id(vacuum_relay).state, "one wrong reading must not fire");
+        # A mouse walks past: 300 ms in the beam, and the heat sensor needs a moment
+        - lambda: id(fake_heat) = false;
+        - delay: 1s
+        - lambda: id(fake_mm) = 25;
+        - delay: 300ms
+        - lambda: id(fake_mm) = 70;
+        - delay: 200ms
+        - lambda: id(fake_heat) = true;
+        - delay: 500ms
+        - lambda: id(fake_heat) = false;
+        - lambda: check(id(vacuum_relay).state, "a walking mouse must fire");
+        - lambda: check(id(vacuum_running).state, "a run must be noted in case the power fails");
+
+        - logger.log: 2. A normal run
+        - lambda: id(fake_mm) = 70; id(fake_heat) = false;
+        - delay: 6s
+        - lambda: |-
+            check(!id(vacuum_relay).state, "vacuum must stop by itself");
+            check(id(capture_count).state == 1, "a run must count one capture");
+            check(id(total_catches) == 1 && id(last_catch) > 0, "the statistics must note the catch");
+            check(id(total_visits) == 1, "one stay in the tube must count as one visit");
+            check(id(system_armed).state, "trap must stay armed after a capture");
+            check(!id(vacuum_running).state, "the note must go after the run");
+
+        - logger.log: 3. A rodent that waits for the cooldown to end
+        - lambda: |-
+            id(cooldown_period).publish_state(4);
+            id(last_trigger_time) = millis();
+            id(fake_mm) = 25; id(fake_heat) = true;
+        - delay: 3s
+        - lambda: check(!id(vacuum_relay).state, "cooldown must block");
+        - delay: 1500ms
+        - lambda: check(id(vacuum_relay).state, "must fire when the cooldown ends");
+
+        - logger.log: 4. Stopping and arming
+        - switch.turn_off: system_armed # as Home Assistant does
+        - delay: 100ms
+        - lambda: check(!id(vacuum_relay).state && !id(system_armed).state, "stop must act at once");
+        - switch.turn_on: manual_trigger
+        - delay: 5s
+        - lambda: |-
+            check(!id(vacuum_relay).state, "a disarmed trap must not run");
+            check(id(capture_count).state == 1, "a stopped run must not count");
+        - switch.turn_on: system_armed
+        - delay: 2s
+        - lambda: check(!id(vacuum_relay).state, "arming must wait for the cooldown");
+        - lambda: id(fake_mm) = 70; id(fake_heat) = false;
+        - delay: 3s
+
+        - logger.log: 5. Tube not clear
+        - switch.turn_on: manual_trigger
+        - lambda: id(fake_mm) = 25;
+        - delay: 14s
+        - lambda: check_fault("Tube not clear", id(last_fault), id(system_armed).state, id(vacuum_relay).state);
+
+        - logger.log: 6. Vacuum does not start
+        - lambda: id(fake_mm) = 70; id(fake_watts) = 0;
+        - switch.turn_on: system_armed
+        - delay: 100ms
+        - lambda: check(id(last_fault) == "none", "arming must clear the old fault");
+        - switch.turn_on: manual_trigger
+        - delay: 5s
+        - lambda: check_fault("did not start", id(last_fault), id(system_armed).state, id(vacuum_relay).state);
+
+        - logger.log: 7. Overload
+        - lambda: id(vacuum_runtime).publish_state(30); id(fake_watts) = 1500;
+        - switch.turn_on: system_armed
+        - switch.turn_on: manual_trigger
+        - delay: 3s
+        - lambda: check_fault("more than 1000 W", id(last_fault), id(system_armed).state, id(vacuum_relay).state);
+
+        - logger.log: 8. Stuck relay
+        - lambda: id(relay_is_stuck) = true;
+        - switch.turn_on: system_armed
+        - delay: 6s
+        - lambda: visits = id(total_visits);
+        - lambda: check_fault("Relay stuck", id(last_fault), id(system_armed).state, id(vacuum_relay).state);
+        - lambda: id(relay_is_stuck) = false; id(fake_mm) = 25;
+        - delay: 1s
+        - lambda: |-
+            check(id(tube_occupied).state && id(total_visits) == visits, "a disarmed trap must not count visits");
+            id(fake_mm) = 70;
+        - delay: 5s
+
+        - logger.log: Restart during a run
+        - switch.turn_on: system_armed
+        - switch.turn_on: vacuum_running
+        - script.execute: check_last_run
+        - delay: 100ms
+        - lambda: |-
+            check_fault("Restarted during a run", id(last_fault), id(system_armed).state, id(vacuum_relay).state);
+            check(!id(vacuum_running).state, "the next start must not report it again");
+
+        - logger.log: 9. Sensor dies during a run
+        - lambda: id(vacuum_runtime).publish_state(3); id(fake_watts) = 900;
+        - switch.turn_on: system_armed
+        - switch.turn_on: manual_trigger
+        - lambda: id(distance_sensor).status_set_warning();
+        - delay: 11s
+        - lambda: |-
+            check(id(sensor_problem).state && id(last_fault).find("Sensor") == 0, "a dead sensor must be reported");
+            check(id(shown_status) == 1, "a dead sensor must not show as armed");
+        - delay: 4s
+        - lambda: |-
+            check_fault("sensor failed", id(last_fault), id(system_armed).state, id(vacuum_relay).state);
+            check(id(capture_count).state == 1, "no fault may count as a capture");
+            id(distance_sensor).status_clear_warning();
+        - delay: 1s
+        - lambda: check(!id(sensor_problem).state, "the report must clear when the sensor is back");
+        - lambda: id(relay_is_stuck) = true; id(fake_watts) = NAN;
+        - delay: 11s
+        - lambda: |-
+            check(id(sensor_problem).state, "a dead power meter must be reported");
+            id(relay_is_stuck) = false;
+        - switch.turn_on: system_armed
+        - switch.turn_on: manual_trigger
+        - delay: 6s
+        - lambda: |-
+            check(!id(vacuum_relay).state && id(system_armed).state, "a dead meter must not disarm the trap");
+            check(id(capture_count).state == 1, "a run without a meter reading must not count");
+
+        - logger.log: 10. Sensor answers again during a run
+        - lambda: total_before = id(total_catches);
+        - lambda: id(fake_watts) = 900;
+        - switch.turn_on: manual_trigger
+        - lambda: id(distance_sensor).status_set_warning();
+        - delay: 1500ms
+        - lambda: id(distance_sensor).status_clear_warning();
+        - delay: 4s
+        - lambda: check(!id(vacuum_relay).state && id(capture_count).state == 1, "a silent sensor must not count");
+        - switch.turn_on: manual_trigger
+        - delay: 500ms
+        - lambda: id(distance_sensor).status_set_warning();
+        - delay: 200ms
+        - lambda: id(distance_sensor).status_clear_warning();
+        - delay: 600ms
+        - lambda: id(distance_sensor).status_set_warning();
+        - delay: 400ms
+        - lambda: id(distance_sensor).status_clear_warning();
+        - delay: 4s
+        - lambda: check(id(capture_count).state == 2, "short bad readings must not cost a capture");
+        - switch.turn_on: manual_trigger
+        - lambda: id(fake_watts) = NAN;
+        - delay: 1s
+        - lambda: id(fake_watts) = 900;
+        - delay: 4s
+        - lambda: |-
+            check(!id(vacuum_relay).state && id(capture_count).state == 2, "a meter that drops out must not count");
+            check(total_before + 1 == id(total_catches), "the display must count the same catches");
+            exit(failures);
+  includes:
+    - trap_sim.h
+
+host:
+
+logger:
+
+time:
+  - platform: host
+    id: wall_clock
+
+globals:
+  - {id: fake_mm, type: float, initial_value: '70'}
+  - {id: fake_heat, type: bool, initial_value: 'false'}
+  - {id: fake_watts, type: float, initial_value: '900'}
+  - {id: relay_is_stuck, type: bool, initial_value: 'false'}
+  - {id: shown_status, type: int, initial_value: '-1'}
+
+sensor:
+  - platform: template
+    id: distance_sensor
+    update_interval: 100ms
+    lambda: return id(fake_mm);
+  - platform: template
+    id: vacuum_power
+    update_interval: 100ms
+    lambda: 'return id(vacuum_relay).state || id(relay_is_stuck) ? id(fake_watts) : 0.0f;'
+
+binary_sensor:
+  - platform: template
+    id: ir_presence
+    lambda: return id(fake_heat);
+
+switch:
+  - platform: template
+    id: vacuum_relay
+    optimistic: true
+
+script:
+  - id: show_status
+    parameters:
+      status: int
+    then:
+      - lambda: id(shown_status) = status;

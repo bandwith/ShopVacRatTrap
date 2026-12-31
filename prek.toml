@@ -42,21 +42,6 @@ hooks = [
 ]
 
 [[repos]]
-repo = "https://github.com/Yelp/detect-secrets"
-rev = "v1.5.0"
-hooks = [
-  {
-    id = "detect-secrets",
-    args = [
-      "--baseline",
-      ".secrets.baseline"
-    ],
-    exclude = "^.github/workflows/esphome-compile.yml$",
-    stages = ["manual"]
-  }
-]
-
-[[repos]]
 repo = "local"
 hooks = [
   {
@@ -111,15 +96,5 @@ hooks = [
       "120"
     ],
     exclude = '(^.yamllint.yaml$)|(^esphome/.*\.ya?ml$)|(^mkdocs\.yml$)'
-  }
-]
-
-[[repos]]
-repo = "https://github.com/asottile/pyupgrade"
-rev = "v3.21.2"
-hooks = [
-  {
-    id = "pyupgrade",
-    args = ["--py311-plus"]
   }
 ]

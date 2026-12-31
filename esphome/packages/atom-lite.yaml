@@ -1,0 +1,39 @@
+---
+# esphome/packages/atom-lite.yaml
+# Controller: Atom Lite, included with the Atom Socket. Shows the status with its light.
+
+substitutions:
+  relay_pin: GPIO23
+  meter_rx_pin: GPIO22
+  sda_pin: GPIO26
+  scl_pin: GPIO32
+  button_pin: GPIO39
+  button_pullup: "false" # GPIO39 has none; the board has a resistor
+  led_pin: GPIO27
+  led_chipset: SK6812
+
+esp32:
+  board: m5stack-atom
+  framework:
+    type: arduino
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: status_led
+    internal: true
+    pin: ${led_pin}
+    chipset: ${led_chipset}
+    channel_colors: GRB
+    num_leds: 1
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+
+script:
+  - id: show_status
+    parameters:
+      status: int # see rat-trap-base.yaml
+    then:
+      - lambda: |-
+          static const float RGB[4][3] = {{1, 0, 0}, {1, 0.6, 0}, {0, 1, 0}, {0, 0, 1}};
+          const float *c = RGB[status];
+          id(status_led).turn_on().set_rgb(c[0], c[1], c[2]).set_brightness(0.3).perform();

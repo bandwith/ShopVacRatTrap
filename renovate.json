@@ -15,19 +15,10 @@
   },
   "prHourlyLimit": 2,
   "prConcurrentLimit": 10,
+  "platformAutomerge": false,
   "branchPrefix": "renovate/",
   "description": "Renovate config for ShopVacRatTrap (uv-managed Python deps)",
   "packageRules": [
-    {
-      "description": "Prioritize security updates - no approval needed",
-      "matchUpdateTypes": ["patch"],
-      "matchCurrentVersion": "!/^0/",
-      "matchDatasources": ["pypi", "npm", "github-releases", "github-tags"],
-      "labels": ["security", "dependencies"],
-      "automerge": true,
-      "minimumReleaseAge": "0 days",
-      "prPriority": 10
-    },
     {
       "description": "Prefer full SemVer tags for GitHub Actions and convert from commit SHAs",
       "matchManagers": ["github-actions"],
@@ -36,18 +27,16 @@
       "pinDigests": false
     },
     {
-      "description": "Automerge minor and patch updates after a short delay",
+      "description": "Actions from outside GitHub stay pinned to a commit: tags can be moved",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["!actions/**", "!github/**"],
+      "pinDigests": true
+    },
+    {
+      "description": "Automerge minor and patch updates after a day, once all checks pass (GitHub itself only waits for the required ones)",
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true,
       "minimumReleaseAge": "1 day"
-    },
-    {
-      "description": "Python deps (pyproject.toml/uv.lock) - auto-update with automerge for patch/minor",
-      "matchManagers": ["pep621"],
-      "enabled": true,
-      "automerge": true,
-      "matchUpdateTypes": ["minor", "patch"],
-      "labels": ["dependencies", "python"]
     },
     {
       "description": "Python deps (pyproject.toml/uv.lock) - major updates require review",

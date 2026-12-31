@@ -1,84 +1,177 @@
 ---
 # esphome/packages/safety.yaml
+# The emergency stop is the switch on the power cord: it cuts the mains without
+# help from this firmware. Everything here is a second line of defence.
+
+substitutions:
+  max_power_w: "1000" # M5Stack's recommended limit for the Atom Socket
+  idle_power_w: "30" # below this the vacuum is not running
+
+esphome:
+  on_boot:
+    - priority: -100 # after everything has started
+      then:
+        - script.execute: check_last_run
+
 switch:
   - platform: template
     id: system_armed
-    name: ${friendly_name} System Armed
+    name: System Armed
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
+    # Arming clears the old fault, and the cooldown gives time to take a hand away
+    on_turn_on:
+      - lambda: |-
+          id(last_trigger_time) = millis();
+          id(last_fault) = "none";
+          id(last_fault_sensor).update();
+    # Every way to disarm ends here, so also "Disarm" in Home Assistant stops the vacuum.
+    # Save now, or a power cut within ESPHome's 60s write interval re-arms the trap.
+    # The fault text and count reach the save queue up to 1s later, hence the second save.
+    on_turn_off:
+      - script.execute: stop_vacuum
+      - lambda: global_preferences->sync();
+      - delay: 2s
+      - lambda: global_preferences->sync();
+
+  # Still on at the next start if the power failed during a run. A switch, because
+  # globals are saved up to a second late: too late if the starting motor restarts the trap.
+  - platform: template
+    id: vacuum_running
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      - lambda: global_preferences->sync();
+    on_turn_off:
+      - lambda: global_preferences->sync();
 
 binary_sensor:
-  # Emergency stop switch (GPIO18 - Safety critical)
-  - platform: gpio
-    pin:
-      number: 6
-      mode: INPUT_PULLUP
-      inverted: true
-    name: ${friendly_name} Emergency Stop
-    id: emergency_stop
+  # The delay lets the motor's starting surge pass.
+  - platform: template
+    name: Vacuum Overload
+    id: vacuum_overload
+    device_class: problem
+    lambda: return id(vacuum_power).state > ${max_power_w};
     filters:
-      - delayed_on: 100ms
-      - delayed_off: 100ms
+      - delayed_on: 2s
     on_press:
-      - logger.log: EMERGENCY STOP ACTIVATED - All operations halted
-      - script.execute: safety_disarm
+      - script.execute:
+          id: report_fault
+          reason: Vacuum draws more than ${max_power_w} W
+
+  # The delay lets the motor spin down.
+  - platform: template
+    name: Relay Stuck
+    id: relay_stuck
+    device_class: problem
+    lambda: return !id(vacuum_relay).state && id(vacuum_power).state > ${idle_power_w};
+    filters:
+      - delayed_on: 5s
+    on_press:
+      - script.execute:
+          id: report_fault
+          reason: Relay stuck on - switch off at the power cord
+
+  # Without these the trap cannot fire, and an empty tube looks the same as a full one
+  - platform: template
+    id: units_silent
+    lambda: |-
+      return id(ir_presence).is_failed() || id(ir_presence).status_has_warning() ||
+             id(distance_sensor).is_failed() || id(distance_sensor).status_has_warning();
+
+  # One bad reading is normal next to a motor and must not cost a capture
+  - platform: template
+    id: units_silent_long
+    lambda: return id(units_silent).state;
+    filters:
+      - delayed_on: 1s
+    on_press:
+      - lambda: id(run_proven) = false;
+
+  # The checks above are blind without the meter. It only counts if it ever worked,
+  # because it is missing while a new controller runs on USB power. A restart brings
+  # back a unit that did not answer at start.
+  - platform: template
+    name: Sensor Problem
+    id: sensor_problem
+    device_class: problem
+    lambda: |-
+      const bool no_meter = std::isnan(id(vacuum_power).state);
+      if (!no_meter) id(meter_seen) = true;
+      return id(units_silent).state || (no_meter && id(meter_seen));
+    filters:
+      - delayed_on: 10s
+    on_press:
+      - script.execute:
+          id: record_fault
+          reason: Sensor not responding - check the plugs
+      - delay: 1h
+      - wait_until:
+          not:
+            - script.is_running: activate_trap_sequence
+      - if:
+          condition:
+            - binary_sensor.is_on: units_silent # a restart cannot repair the meter
+          then:
+            - lambda: App.safe_reboot();
 
 script:
-  # Reusable safety disarm procedure
-  - id: safety_disarm
-    mode: single
+  - id: stop_vacuum
     then:
-      - logger.log: System safety disarm initiated
       - switch.turn_off: vacuum_relay
+      - script.stop: activate_trap_sequence
       - binary_sensor.template.publish:
           id: trap_triggered
-          state: off
-      - switch.turn_off: system_armed
+          state: false
+      - switch.turn_off: vacuum_running
 
-  # Thermal shutdown script
-  - id: thermal_shutdown
-    mode: single
-    then:
-      - logger.log: THERMAL SHUTDOWN ACTIVATED
-      - script.execute: safety_disarm
-      - deep_sleep.enter:
-          id: emergency_sleep
-          sleep_duration: ${emergency_sleep_duration} # 5 minute cooldown
-
-deep_sleep:
-  id: emergency_sleep
-  sleep_duration: ${emergency_sleep_duration} # 5 minute cooldown
-
-interval:
-  - interval: 5s
+  - id: check_last_run
     then:
       - if:
           condition:
-            lambda: return millis() < 5000; # First 5 seconds after boot
+            switch.is_on: vacuum_running
           then:
-            # NEC 422.31(B): Ensure SSR is OFF during power-up (safety critical)
-            - switch.turn_off: vacuum_relay
-            - logger.log:
-                format: "Power-on sequencing: SSR disabled during boot (%s compliance)"
-                args: ["${safety_standard}"]
+            - script.execute:
+                id: report_fault
+                reason: Restarted during a run - check the tube and the power
 
-  # NEC/IEC compliance monitoring
-  - interval: 60s
+  - id: safety_disarm
+    then:
+      - logger.log: Trap stopped and disarmed
+      - switch.turn_off: system_armed # its on_turn_off stops the vacuum
+
+  # Records and stops the trap
+  - id: report_fault
+    parameters:
+      reason: string
+    then:
+      - lambda: id(record_fault).execute(reason);
+      - script.execute: safety_disarm
+
+  - id: record_fault
+    parameters:
+      reason: string
     then:
       - lambda: |-
-          // Log safety compliance status
-          ESP_LOGI("safety", "System running %s compliant at %s %s",
-                   "${safety_standard}",
-                   "${line_voltage}",
-                   "${line_frequency}");
+          ESP_LOGE("safety", "%s", reason.c_str());
+          id(last_fault) = reason;
+          id(fault_count)++;
+          id(last_fault_sensor).update();
+          id(fault_count_sensor).update();
 
 globals:
+  - id: meter_seen
+    type: bool
+    restore_value: true
+    initial_value: "false"
+
   - id: fault_count
     type: int
-    restore_value: yes
+    restore_value: true
     initial_value: "0"
 
-  - id: last_fault_type
+  - id: last_fault
     type: std::string
-    restore_value: yes
-    initial_value: '""'
+    restore_value: true
+    max_restore_data_length: 100
+    initial_value: '"none"'

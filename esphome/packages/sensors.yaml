@@ -1,234 +1,124 @@
 ---
 # esphome/packages/sensors.yaml
+# Everything that is wired to the controller
 
-apds9960:
-  i2c_id: bus_a
-  address: 0x39
-  update_interval: 100ms
+external_components:
+  - source:
+      type: local
+      path: components
 
-# LSM6DSOX IMU hub (native ESPHome driver, I2C). 4G / 500DPS mirrors the
-# ranges the previous custom component configured.
-motion:
-  - platform: lsm6ds
-    i2c_id: bus_a
-    accelerometer_range: 4G
-    gyroscope_range: 500DPS
+# Grove port of the controller, to the hub with both sensor units and the display
+i2c:
+  - id: bus_a
+    sda: ${sda_pin}
+    scl: ${scl_pin}
+    scan: true
+    frequency: 100kHz # about 1.5 m of cable in total
+
+# Power meter inside the Atom Socket
+uart:
+  - id: meter_uart
+    rx_pin: ${meter_rx_pin}
+    baud_rate: 4800
+    parity: EVEN
 
 sensor:
-  # APDS9960 Gesture/Proximity Sensor
-  - platform: apds9960
-    type: PROXIMITY
-    name: "APDS9960 Proximity"
-    id: apds_proximity
-
-  # VL53L4CX ToF Distance Sensor
-  - platform: vl53l4cx
-    name: "ToF Distance"
+  # M5Stack ToF Unit. No averaging filter: it would hide the NaN the driver
+  # publishes when nothing is in range and keep the last distance alive.
+  - platform: vl53l0x
     id: distance_sensor
-    update_interval: 100ms
-    filters:
-      - sliding_window_moving_average:
-          window_size: 5
-
-  # LSM6DSOX IMU (accelerometer axes feed the vibration signal in
-  # detection_logic.h). Uses ESPHome's native lsm6ds motion platform over I2C
-  # -- no external Adafruit libraries, so no library include-path issues.
-  - platform: motion
-    type: acceleration_x
-    name: "Accelerometer X"
-    id: accel_x
-  - platform: motion
-    type: acceleration_y
-    name: "Accelerometer Y"
-    id: accel_y
-  - platform: motion
-    type: acceleration_z
-    name: "Accelerometer Z"
-    id: accel_z
-  - platform: motion
-    type: gyroscope_x
-    name: "Gyroscope X"
-    id: gyro_x
-  - platform: motion
-    type: gyroscope_y
-    name: "Gyroscope Y"
-    id: gyro_y
-  - platform: motion
-    type: gyroscope_z
-    name: "Gyroscope Z"
-    id: gyro_z
-
-  # BME280 environmental sensor via STEMMA QT (I2C)
-  - platform: bme280_i2c
     i2c_id: bus_a
-    address: 0x77
-    temperature:
-      name: ${friendly_name} Environmental Temperature
-      id: env_temperature
-    humidity:
-      name: ${friendly_name} Environmental Humidity
-      id: env_humidity
-    pressure:
-      name: ${friendly_name} Barometric Pressure
-      id: env_pressure
-    update_interval: 60s
-
-  # Vacuum runtime tracking for maintenance scheduling
-  - platform: template
-    name: ${friendly_name} Total Vacuum Runtime
-    id: vacuum_runtime_sensor
-    icon: mdi:vacuum
-    unit_of_measurement: minutes
-    accuracy_decimals: 1
-    device_class: duration
-    state_class: total_increasing
-    lambda: |-
-      return id(total_vacuum_runtime);
-
-  # ESP32 internal temperature monitoring with enhanced thermal management
-  - platform: template
-    name: ${friendly_name} ESP32 Temperature
-    id: esp32_temp
-    icon: mdi:thermometer
-    unit_of_measurement: °C
-    device_class: temperature
-    state_class: measurement
-    lambda: |-
-      return temperatureRead();
-    update_interval: 15s
-    filters:
-      - sliding_window_moving_average:
-          window_size: 4
-          send_every: 2
-      - lambda: |-
-          // Enhanced thermal protection
-          if (x > id(esp32_temp_critical_threshold).state) {
-            ESP_LOGW("thermal", "CRITICAL: ESP32 overheating: %.1f°C - initiating emergency shutdown", x);
-            id(last_fault_type) = "THERMAL_CRITICAL";
-            id(fault_count)++;
-            id(thermal_shutdown_button).press();
-            return x;
-          }
-          if (x > id(esp32_temp_warning_threshold).state) {
-            ESP_LOGW("thermal", "WARNING: ESP32 temperature elevated: %.1f°C", x);
-          }
-          return x;
-
-  # System fault monitoring
-  - platform: template
-    name: ${friendly_name} Fault Count
-    id: fault_count_sensor
-    icon: mdi:alert
+    update_interval: 100ms
+    unit_of_measurement: mm
     accuracy_decimals: 0
-    state_class: total_increasing
-    lambda: |-
-      return id(fault_count);
+    filters:
+      - multiply: 1000 # driver reports metres
+      - timeout: 1s # NaN when the unit stops answering
 
-  # System monitoring sensors
+  # Ten readings a second would fill Home Assistant's database
+  - platform: copy
+    source_id: distance_sensor
+    name: ToF Distance
+    filters:
+      - throttle_with_priority: 1s # lets NaN through at once
+
+  - platform: hlw8032
+    uart_id: meter_uart
+    voltage_divider: 1.88 # 4 x 470k over 1k in the socket's schematic; the default reads 9% low
+    voltage:
+      name: Mains Voltage
+      filters:
+        - throttle: 10s
+    current:
+      name: Vacuum Current
+      filters:
+        - throttle: 1s
+    power:
+      name: Vacuum Power
+      id: vacuum_power
+      filters:
+        - throttle: 500ms
+        - timeout: 5s # NaN when the meter stops, so an old reading can't raise a fault
+
   - platform: wifi_signal
-    name: ${friendly_name} WiFi Signal Strength
-    id: wifi_signal_sensor
+    name: WiFi Signal Strength
     update_interval: 60s
 
   - platform: uptime
-    name: ${friendly_name} System Uptime
-    id: uptime_sensor
+    name: System Uptime
 
 binary_sensor:
-  # Detection Status Sensors (for Display)
-  - platform: template
-    id: apds_detection
-    lambda: return id(apds_proximity).state > ${apds_proximity_threshold};
-
-  - platform: template
-    id: pir_detection
-    lambda: return id(ir_presence).state;
-
-  - platform: template
-    id: tof_detection
-    lambda: return rat_trap::distance_in_range(id(distance_sensor).state, id(detection_near_mm).state, id(detection_far_mm).state);
-
-  # STHS34PF80 IR Presence Sensor
+  # M5Stack TMOS PIR Unit
   - platform: sths34pf80
-    name: "IR Presence"
+    name: IR Presence
     id: ir_presence
     i2c_id: bus_a
     address: 0x5A
     update_interval: 200ms
 
-  # Camera AI Detection Placeholder
-  - platform: template
-    name: "Camera Rodent Detected"
-    id: camera_detect
-    lambda: return false; // Placeholder for CV logic
-
-  # 4-of-5 Detection Logic (see packages/detection_logic.h for the rule)
-  - platform: template
-    name: "Rodent Detected (4-of-5)"
-    id: rodent_detected
-    lambda: |-
-      // The scoring rule lives in the Detection module (detection_logic.h).
-      // Thresholds come from runtime number entities instead of magic numbers.
-      return rat_trap::is_rodent_detected(
-        id(camera_detect).state,                 // 1. camera AI (placeholder)
-        id(distance_sensor).state,               // 2. ToF distance (mm)
-        id(detection_near_mm).state,
-        id(detection_far_mm).state,
-        id(ir_presence).state,                   // 3. IR presence
-        id(accel_x).state, id(accel_y).state, id(accel_z).state,  // 4. vibration
-        id(vibration_threshold).state,
-        rat_trap::kDefaultDetectionQuorum,
-        id(apds_detection).state);               // 5. APDS9960 proximity
-
+  # Button on the controller: stops the trap when armed, arms it when disarmed.
+  # The Atom Lite's GPIO39 picks up short noise pulses from the WiFi radio, hence the filter.
+  - platform: gpio
+    pin:
+      number: ${button_pin}
+      inverted: true
+      mode:
+        input: true
+        pullup: ${button_pullup}
+    id: atom_button
+    filters:
+      - delayed_on: 30ms
     on_press:
       - if:
           condition:
-            and:
-              - binary_sensor.is_off: trap_triggered
-              - lambda: return (millis() - id(last_trigger_time) > (id(cooldown_period).state * id(ms_conversion_factor)));
+            switch.is_on: system_armed
           then:
-            - logger.log: "4-of-5 Detection Confirmed! Activating Trap."
-            - script.execute: activate_trap_sequence
+            - script.execute: safety_disarm
+          else:
+            - switch.turn_on: system_armed
+
+switch:
+  - platform: gpio
+    pin: ${relay_pin}
+    # Internal: only the trap sequence may switch it, so arming can't be
+    # bypassed from Home Assistant or the web page.
+    internal: true
+    id: vacuum_relay
+    icon: mdi:vacuum
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - logger.log: Relay on
+    on_turn_off:
+      - logger.log: Relay off
 
 text_sensor:
-  - platform: template
-    name: ${friendly_name} System Voltage
-    id: system_voltage
-    lambda: return {"${line_voltage}"};
-
-  - platform: template
-    name: ${friendly_name} Line Frequency
-    id: system_frequency
-    lambda: return {"${line_frequency}"};
-
-  - platform: template
-    name: ${friendly_name} Safety Standard
-    id: system_safety_standard
-    lambda: return {"${safety_standard}"};
-
-  - platform: template
-    name: ${friendly_name} Max Current Rating
-    id: max_current_rating
-    lambda: return {"${max_current}"};
-
   - platform: wifi_info
     ip_address:
-      name: ${friendly_name} IP Address
-      id: ip_address
+      name: IP Address
     ssid:
-      name: ${friendly_name} Connected SSID
-      id: wifi_ssid
+      name: Connected SSID
     mac_address:
-      name: ${friendly_name} MAC Address
-      id: mac_address
+      name: MAC Address
 
   - platform: version
-    name: ${friendly_name} ESPHome Version
-
-  # Fault type reporting
-  - platform: template
-    name: ${friendly_name} Last Fault Type
-    id: last_fault_type_sensor
-    icon: mdi:alert-circle
-    lambda: |-
-      return id(last_fault_type);
+    name: ESPHome Version

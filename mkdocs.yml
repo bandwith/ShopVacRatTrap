@@ -1,6 +1,6 @@
 ---
 site_name: ShopVac Rat Trap
-site_description: Professional IoT-based rodent control system with ESP32, hybrid sensor detection, and Home Assistant integration
+site_description: A printed tube trap that switches on a shop vacuum when two sensors agree a rodent is inside
 site_author: bandwith
 site_url: https://bandwith.github.io/ShopVacRatTrap/
 
@@ -43,9 +43,6 @@ theme:
     - search.highlight
     - search.share
     - content.code.copy
-    - content.code.annotate
-    - content.tabs.link
-    - announce.dismiss
 
   icon:
     repo: fontawesome/brands/github
@@ -81,8 +78,6 @@ markdown_extensions:
       toc_depth: 3
 
   # Python Markdown Extensions
-  - pymdownx.arithmatex:
-      generic: true
   - pymdownx.betterem:
       smart_enable: all
   - pymdownx.caret
@@ -104,8 +99,6 @@ markdown_extensions:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
-  - pymdownx.tabbed:
-      alternate_style: true
   - pymdownx.tasklist:
       custom_checkbox: true
   - pymdownx.tilde
@@ -115,28 +108,6 @@ extra:
     - icon: fontawesome/brands/github
       link: https://github.com/bandwith/ShopVacRatTrap
       name: GitHub Repository
-    - icon: fontawesome/brands/discord
-      link: https://discord.gg/KhAMKrd
-      name: ESPHome Discord
-
-  version:
-    provider: mike
-
-  analytics:
-    feedback:
-      title: Was this page helpful?
-      ratings:
-        - icon: material/emoticon-happy-outline
-          name: This page was helpful
-          data: 1
-          note: >-
-            Thanks for your feedback!
-        - icon: material/emoticon-sad-outline
-          name: This page could be improved
-          data: 0
-          note: >-
-            Thanks for your feedback! Help us improve by
-            <a href="https://github.com/bandwith/ShopVacRatTrap/issues/new" target="_blank" rel="noopener">opening an issue</a>.
 
 extra_css:
   - stylesheets/extra.css
@@ -147,7 +118,9 @@ nav:
       - getting-started/index.md
       - System Overview: getting-started/overview.md
       - Safety First: getting-started/safety.md
+      - Choose Your Options: getting-started/options.md
       - Quick Start: getting-started/quick-start.md
+      - "Tutorial: First Detection": getting-started/first-detection.md
   - Hardware:
       - hardware/index.md
       - Bill of Materials: hardware/bom.md
@@ -157,7 +130,7 @@ nav:
       - Wiring Diagram: WIRING_DIAGRAM.md
       - Assembly Guide: hardware/assembly.md
       - Sensor Logic: hardware/sensor-logic.md
-      - Supplier Changes: hardware/supplier-changes.md
+      - Camera (optional): hardware/camera.md
   - Software:
       - software/index.md
       - Installation Guide: software/installation.md
@@ -174,6 +147,4 @@ nav:
       - Development Setup: contributing/development.md
       - Code Style: contributing/code-style.md
 
-copyright: |
-  &copy; 2025 <a href="https://github.com/bandwith" target="_blank" rel="noopener">bandwith</a> -
-  <a href="#__consent">Change cookie settings</a>
+copyright: CERN-OHL-P-2.0, no warranty

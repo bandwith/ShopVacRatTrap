@@ -1,69 +1,30 @@
-# Sensor Logic & Placement Strategy
+# Sensor Logic
 
-This document details the "Intelligent Hybrid Detection" system used in the ShopVac Rat Trap . The system employs a "2 of 3" confirmation logic to virtually eliminate false positives while ensuring reliable triggering for actual targets.
+The trap fires by itself only when **both** signals agree:
 
-## Sensor Placement Diagram
+| Signal | Sensor | Counts when |
+|--------|--------|-------------|
+| Distance | ToF Unit (VL53L0X) | Two readings in a row are below the far bound (default 50mm). It then counts for 2 more seconds |
+| Body heat | TMOS PIR Unit (STHS34PF80) | Presence is detected for 0.3 seconds |
 
-![Sensor Placement Diagram](../images/sensor_placement_diagram.png)
+**Manual Trigger** ignores the sensors and the cooldown: it starts the vacuum whenever the trap is armed.
 
-> [!TIP]
-> For physical mounting instructions, see the **[Assembly Guide](assembly.md)**.
+The rule is **Rodent Detected** in `esphome/packages/rat-trap-base.yaml`. The distance signal is held because a mouse walks through the narrow beam in a fraction of a second. The heat sensor sits 55mm further in and has a much wider view, so it sees the mouse a little later and longer. The first sensor sits 263mm from the opening, so that even a large rat is completely inside when the vacuum starts. The rule has not been tested with real rodents yet.
 
-## The "2 of 3" Confirmation Logic
+!!! warning "A hand or a pet sets it off too"
+    Anything warm in front of the sensors counts. Disarm the trap before you reach in.
 
-To trigger the trap, at least two of the three primary sensors must confirm the presence of a rodent within a specific time window.
+Earlier versions also needed a shake of the tube. A mouse is far too light to shake these parts that hard, so the trap would have missed it.
 
-1.  **PIR Motion Sensor (The "Wake-Up" Call)**
-    *   **Role**: Wide-area detection.
-    *   **Placement**: Side-mounted on the trap body.
-    *   **FOV**: Wide cone (~100°).
-    *   **Logic**: Detects the thermal signature of a moving animal approaching or entering the trap. This wakes the ESP32 from light sleep and activates the other sensors.
+## Set the far bound
 
-2.  **VL53L0X Time-of-Flight Sensor (The "Height" Check)**
-    *   **Role**: Precise distance/presence measurement.
-    *   **Placement**: Top-mounted on the trap entrance, pointing straight down.
-    *   **FOV**: Narrow beam (25°).
-    *   **Logic**: Measures the distance to the floor of the tube.
-        *   *Empty*: Distance = Tube Diameter (e.g., 100mm).
-        *   *Occupied*: Distance < Tube Diameter (e.g., 60mm).
-    *   **Validation**: If the measured distance corresponds to the expected height of a rat (40-60mm), it counts as a positive detection.
+The ToF sensor looks across the tube, so it sees the opposite wall when the trap is empty, about 70mm away. Read **ToF Distance** with the trap empty and set **Detection Far Bound** about 20mm below that. Otherwise the distance signal is always on. **Tube Occupied** must be off when the trap is empty.
 
-3.  **APDS9960 Proximity Sensor (The "Position" Check)**
-    *   **Role**: Short-range proximity and color/light detection.
-    *   **Placement**: Side-mounted near the bait station.
-    *   **FOV**: Short range (~10-20cm).
-    *   **Logic**: Confirms the rodent is deep enough inside the trap and near the bait. It ensures the tail is likely clear of the entrance valve.
+## What happens when it fires
 
-## Visual Classification (Camera Variant)
+1. Both signals agree, the trap is armed and the cooldown has passed.
+2. The vacuum runs for the set time (default 8 seconds). If the trap restarts or loses power during the run, it reports a fault and disarms when it is back. If the power meter shows that it did not start, the trap reports a fault and disarms.
+3. The trap checks that the tube is clear. If something is still in front of the sensors after 10 seconds, or a sensor does not answer, it reports a fault and disarms, so it does not fire again by itself. Otherwise **Capture Count** goes up by one, unless the power meter was silent for 5 seconds or a sensor for more than a second during the run.
+4. The trap waits before it can fire again (default 30 seconds, counted from the start of the run). The same wait starts when you arm it.
 
-For the camera-equipped variant, the **OV5640 5MP STEMMA QT camera** provides visual verification and evidence capture. The camera connects via a secondary I2C bus and can capture images when the trap is triggered, providing visual confirmation of captures for analysis.
-
-*   **Role**: Real-time visual classification with onboard NPU.
-*   **Placement**: Mounted to view the trap interior via camera mount.
-*   **Logic**: Uses 8MB PSRAM to run TinyML models (TensorFlow Lite) directly on-device.
-    *   **Dimension Capture**: Captures image and estimates size.
-    *   **Species Classification**: Runs YOLOv5/MobileNet models to identify target species.
-
-## Trigger Sequence
-
-1.  **Idle**: System in low-power mode. PIR is active.
-2.  **Alert**: PIR detects motion. ESP32 wakes up. VL53L0X and APDS9960 are powered on.
-3.  **Verify**:
-    *   VL53L0X checks for height/presence.
-    *   APDS9960 checks for proximity/position.
-4.  **Confirm**: If (PIR + VL53L0X) OR (PIR + APDS9960) OR (VL53L0X + APDS9960) are positive:
-    *   **TRIGGER**: Vacuum is activated.
-    *   **CAPTURE**: Camera takes a photo (if equipped).
-    *   **CLASSIFY**: The onboard CV pipeline analyzes the image to confirm the target.
-5.  **Reset**: System waits for reset condition (time or manual).
-
-## Visual Classification Pipeline (CV-Ready)
-
-The system is designed to support on-device classification using **TensorFlow Lite Micro**.
-
-1.  **Image Capture**: The OV5640 captures an 800x600 image.
-2.  **Preprocessing**: The image is resized and normalized for the model.
-3.  **Inference**: A custom C++ component (`rodent_classifier`) runs the TFLite interpreter.
-4.  **Decision**:
-    *   **Target Confirmed**: The trap remains active/triggered.
-    *   **Non-Target**: (Future Logic) The trap could potentially release or notify without vacuum activation.
+If the trap misses, see [Troubleshooting](../reference/troubleshooting.md).

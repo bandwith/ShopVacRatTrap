@@ -1,372 +1,109 @@
-# FAQ - Frequently Asked Questions
+# FAQ
 
-Common questions about the ShopVac Rat Trap project.
-
-## General Questions
-
-### What is this project?
-
-The ShopVac Rat Trap is an open-source, ESP32-based IoT rodent control system that uses a shop vacuum for humane capture. It features hybrid sensor detection, Home Assistant integration, and professional safety compliance.
-
-### Is this safe?
-
-When built according to the documentation and electrical codes, yes. The project includes:
-- Multiple layers of electrical protection
-- Compliance with NEC/IEC safety standards
-- Emergency stop system
-- Current monitoring for motor protection
-
-**However**, AC wiring must be done by someone with electrical expertise.
+## Before you build
 
 ### How much does it cost?
 
-- **Standard variant**: ~$150
-- **Camera variant**: ~$190
+About $68 in parts, plus shipping, filament and a shop vacuum. The [optional camera](../hardware/camera.md) adds about $27.
 
-Plus a shop vacuum if you don't already have one (~$50-150).
+### Do I need to solder, code or wire mains?
 
-### Do I need soldering skills?
+No. Every part plugs in or clicks in, without bolts. For the firmware you fill in one file and run one command.
 
-No! The design uses STEMMA QT plug-and-play connectors for all sensor connections. The only potential soldering is:
-- Optional case for wire strain relief
-- AC power connections (can use terminal blocks)
+### Is it safe?
 
-### What programming experience do I need?
+You never touch mains wiring, and the switch on the power cord cuts everything. Still, this is a hobby design without a safety certification, and it has not been tried on hardware yet. Read the [Safety Guidelines](../getting-started/safety.md).
 
-Minimal. ESPHome uses YAML configuration files, which are mostly fill-in-the-blank. If you can edit a text file, you can configure this project.
+### Which vacuum can I use?
 
-## Technical Questions
+A **120V vacuum with 8A or less on the label**, a two-prong plug, a switch that stays on and a 2.5 inch hose. Many large shop vacuums draw 10-12A and must not be used. See [which vacuum you can use](../getting-started/safety.md#vacuum).
 
-### Why ESP32 instead of Arduino or Raspberry Pi?
+### Does it work on 230V?
 
-**ESP32 advantages:**
-- Built-in WiFi
-- Powerful enough for sensor processing
-- Low power consumption
-- ESPHome provides easy configuration
-- Cheaper than Raspberry Pi
-- More capable than basic Arduino
+No. This version of the Atom Socket is for 100-120V.
 
-### Can this work without WiFi/Home Assistant?
+### Can I use other parts?
 
-Yes! The detection logic runs entirely offline on the ESP32. WiFi and Home Assistant are optional for:
-- Notifications
-- Remote monitoring
-- Statistics tracking
-- OTA updates
-
-### What's the detection range?
-
-- **VL53L0X ToF**: Up to 2 meters (configured for ~500mm)
-- **APDS9960 Proximity**: ~10-20cm
-- **PIR Motion**: ~5 meters (adjusted via pot)
-
-The trap entrance dimensions determine the effective detection zone.
-
-### How accurate is the detection?
-
-The "2 of 3" sensor confirmation provides:
-- **False Positive Rate**: <1% (environmental triggers)
-- **True Positive Rate**: >95% (actual rodents)
-- **Response Time**: 150-250ms (sensor to vacuum)
-
-### Can it detect small vs large rodents?
-
-Yes. The VL53L0X distance sensor can measure rodent height/size. The camera variant can classify species using computer vision (beta feature).
-
-### What shop vacuum should I use?
-
-Any standard shop vacuum with:
-- 5-12gallon capacity
-- 5-6 peak HP
-- Corded (not battery)
-- AC 120V/230V
-
-Examples: Ridgid, Craftsman, Shop-Vac brand
-
-## Component Questions
-
-### Can I use different sensors?
-
-The software is designed for the specific sensors listed, but you could adapt:
-- Different ToF sensors (VL53L1X, VL53L4CX)
-- Different proximity sensors
-- Additional sensor types
-
-This requires ESPHome configuration changes.
-
-### Where do I buy components?
-
-See [Component Sourcing](../hardware/sourcing.md) for:
-- Direct vendor links
-- Part numbers
-- Alternative sources
-- Auto-generated purchase files
-
-### Can I use generic/cheaper parts?
-
-**Safety-critical components** (PSU, SSR, fuses): Use specified brands for UL/CE compliance
-
-**Sensors and electronics**: Generics usually work but may need adjusted I2C addresses or pin assignments
-
-**3D printed parts**: Must use PETG/ASA for durability
-
-### What if a component is out of stock?
-
-The project includes automated component availability checking. See:
-- [Mouser automation](../hardware/sourcing.md#automated-bom-management)
-- Alternative vendors in BOM
-- Substitute recommendations
-
-## Assembly Questions
-
-### How long does assembly take?
-
-| Phase | Time |
-|-------|------|
-| 3D Printing | 8-12 hours |
-| Electronics assembly | 2-4 hours |
-| Software setup | 1-2 hours |
-| Testing/calibration | 1-2 hours |
-| **Total hands-on** | **4-8 hours** |
-
-Plus component shipping time (1-2 weeks).
-
-### Do I need special tools?
-
-**Required:**
-- Screwdrivers (Phillips, flathead)
-- Wire strippers
-- Multimeter
-- Safety glasses
-- Insulated gloves
-
-**Recommended:**
-- Heat shrink tubing and gun
-- Label maker
-- Cable ties
-- 3D printer access
-
-### Can I assemble this without an electrician?
-
-**Only if** you:
-- Understand AC electrical safety
-- Know your local electrical codes
-- Have proper safety equipment
-- Feel 100% confident
-
-**Otherwise**, hire a licensed electrician for the AC portion.
-
-## Operation Questions
-
-### How often should I empty it?
-
-Depends on rodent activity. The capture count sensor tracks this. Typical:
-- Low activity: Monthly
-- Medium: Weekly
-- High activity: Every few days
-
-Home Assistant can send reminders based on capture count.
-
-### What happens when it's full?
-
-The vacuum will still operate but may:
-- Lose suction effectiveness
-- Sound different (muffled)
-- Show increased current draw (monitored)
-
-Set up HA automation to alert at specific capture counts.
-
-### Can I use bait?
-
-Yes! The design includes a removable bait station. Recommended baits:
-- Peanut butter
-- Cheese
-- Chocolate
-- Commercial rodent attractant
+See [Component Sourcing](../hardware/sourcing.md#possible-substitutes). M5Stack parts are also sold by Mouser, DigiKey and others. Never replace the socket with a bare relay. Other sensor boards with the same chips work but may not fit the clips.
 
 ### Is it humane?
 
-This depends on your definition and local regulations:
-- **Capture**: Instantaneous via vacuum suction
-- **Containment**: Rodent is contained in vacuum bag/canister
-- **Disposal**: User's responsibility to handle humanely per local laws
+Not known. The vacuum can hurt or kill the animal, and one left in the canister suffers. Check the trap often, and check your local rules on trapping, killing and releasing animals.
 
-Some jurisdictions require immediate euthanasia, others allow relocation.
+## Using it
 
-### Can multiple traps work together?
+### Does it work without WiFi or Home Assistant?
 
-Yes! Each trap is an independent ESPHome device. You can:
-- Run multiple traps on the same HA instance
-- Create coordinated automations
-- Track statistics across devices
-- Set up multi-zone coverage
+Yes. Detection runs on the trap itself. WiFi adds the web page, updates and [Home Assistant](../software/home-assistant.md).
 
-## Troubleshooting Questions
+### How accurate is it?
 
-### It's not triggering on rodents
+Nobody has measured it yet. Distance and body heat must agree. A hand or a pet in the tube sets it off too.
 
-Check:
-1. System armed (`switch.rat_trap_system_armed`)
-2. Detection thresholds not too strict
-3. Sensors aligned properly
-4. Emergency stop not engaged
-5. Recent trigger (cooldown period)
+### Can it send me pictures?
 
-See [Troubleshooting Guide](troubleshooting.md#no-detection-false-negatives)
+Yes, with the [optional camera](../hardware/camera.md).
 
-### Too many false triggers
+### Can I use a different controller or camera?
 
-Adjust thresholds in Home Assistant:
-- Increase ToF detection distance
-- Decrease APDS proximity sensitivity
-- Add delay before cooldown period
+Only M5Stack's small Atom controllers fit the pins on the socket. The Atom Lite from the socket kit is enough. The [camera](../hardware/camera.md) needs an AtomS3 Lite, which can power it. Larger ones, such as the CoreS3, only fit the socket's Grove port, which has no power readings, so the trap could not notice a stuck relay or an overload.
 
-See [Troubleshooting Guide](troubleshooting.md#false-positives)
+An Atom with a built-in camera would fit the socket, but there it cannot see into the tube. M5Stack's separate camera is focused at 0.6 m, too far for this tube, so the trap uses one from DFRobot.
 
-### WiFi keeps disconnecting
+### Can I add a battery for power cuts?
 
-Common causes:
-- Weak signal (add extender)
-- Router compatibility (try different security)
-- Power supply issues (check 5V stability)
-- Interference from AC switching
+It would not catch anything: the vacuum needs the wall outlet too. M5Stack's Atomic Battery Base also cannot take over by itself. It has a switch for either charging or powering, and gives at most 0.3A. Use the [Trap offline](../software/home-assistant.md#trap-offline) alert instead. After a power cut the trap starts again by itself, armed or disarmed as before.
 
-### Display shows odd characters
+### Which bait works?
 
-Usually I2C communication issues:
-- Recheck OLED cable connection
-- Verify I2C address (0x3C)
-- Try different update interval
-- Check for voltage drops
+Peanut butter is a good start, because a rodent cannot carry it away. Put it in the bait cap.
 
-## Customization Questions
+### How often should I empty it?
 
-### Can I change the vacuum duration?
+Within a day of each catch, before it smells. Then set **Capture Count** back to 0. Home Assistant can [remind you every morning](../software/home-assistant.md#alerts). The trap cannot smell or see what is in the canister.
 
-Yes, adjust in Home Assistant:
-```
-number.rat_trap_vacuum_runtime: 1-30 seconds
-```
+### Why did it stop by itself?
 
-Default is 8 seconds.
+Look at the light and read **Last Fault**. Switch off at the cord before you check the tube, the plugs or the vacuum.
 
-### Can I disable certain sensors?
+- **Blue:** the fault disarmed the trap. Fix the cause, close the trap, turn the power back on and press the button to arm it.
+- **Yellow:** the fault is still there. If only a sensor or the power meter does not answer, the trap may still be armed, and the button would then disarm it.
+- **Green:** the trap is armed again, so there is nothing to press.
 
-Yes, modify the ESPHome configuration to:
-- Comment out sensor definitions
-- Adjust the "2 of 3" logic to "1 of 2"
-- Disable specific sensor components
+ See [Troubleshooting](troubleshooting.md).
 
-### Can I add more sensors?
+### Can I run several traps?
 
-Yes! The ESP32-S3 has:
-- Extra GPIO pins (GPIO 1, 2, 11, 12, etc.)
-- Additional I2C bus capability
-- UART for serial sensors
+Yes. Give each one its own `device_name` and `friendly_name` in `esphome/rat-trap.yaml` before you load the firmware. Its entity IDs then start with that name.
 
-Just needs ESPHome config additions.
+## Changing it
 
-### Can I change the OLED display content?
+### Can I add a sensor?
 
-Absolutely. Edit `esphome/packages/display-base.yaml` to:
-- Rearrange layout
-- Add/remove information
-- Change fonts/sizes
-- Add custom graphics
+Yes, any Grove I2C unit with an address other than 0x29, 0x3C or 0x5A. The hub is full, so you need a second Hub Unit. Check the [5V budget](../hardware/electrical.md#5v-budget).
 
-## Safety Questions
+### Can I leave a sensor out?
 
-### Is the AC wiring dangerous?
+Yes, but every use of it has to go. For the distance sensor, for example: remove it from `sensors.yaml`, from **Tube Occupied**, **Rodent Detected** and **Run Diagnostics** in `rat-trap-base.yaml`, and from `units_silent` in `safety.yaml`. `esphome config` names many uses you missed. Fewer signals mean more false triggers.
 
-Yes! 120V/230V AC can be lethal. This is why:
-- Detailed safety documentation provided
-- Licensed electrician recommended
-- Multiple layers of protection required
-- Safety testing mandatory
+### Can I sell it?
 
-### What if I get shocked?
+The [license](https://github.com/bandwith/ShopVacRatTrap/blob/main/LICENSE) allows it, but patents may not, and the trap has no safety certification. Talk to a patent attorney first. This is not legal advice.
 
-**Prevention** is key:
-- Always disconnect power before work
-- Use insulated tools
-- Test for voltage before touching
-- Keep one hand in pocket
+### Can I use a Raspberry Pi instead?
 
-**If shocked**:
-- Call emergency services immediately
-- Do not touch victim if still connected
-- Begin CPR if trained
+You can, but it would be a different design, and it would not catch better. This is what changes:
 
-### Can children use this?
+| | Atom Socket (this design) | Raspberry Pi |
+|---|---|---|
+| Switching the vacuum | Controller, relay, 5V supply and power meter in one unit | The Pi doesn't fit the socket. It needs a separate switched outlet, such as a relay box, and its own 5V supply |
+| Fault checks | The meter detects a stuck relay and a vacuum that doesn't start | Lost, unless you add a power meter |
+| Power cuts | Restarts quickly | Linux starts more slowly, and a power cut can damage the memory card. A read-only system lowers that risk |
+| Software hangs | A watchdog restarts the controller | You have to set up and test a watchdog |
+| Firmware | ESPHome | ESPHome doesn't run on it, so the trap logic, sensor driver and simulation must be rewritten. Linux needs updates |
+| Printed parts | Ready | New mounts for the Pi and the relay box |
+| Cost | See the [Bill of Materials](../hardware/bom.md) | At least $18 more in December 2026, before the memory card and 5V supply |
 
-**No.** This is safety-critical equipment:
-- Should be installed by adults
-- Kept away from children
-- Supervised operation only
-- Clear labeling of hazards
+A Pi is better at handling pictures: it has autofocus cameras and can recognize animals. For that, use one as a separate computer that receives pictures from the [optional camera](../hardware/camera.md). The trap must keep working without it.
 
-## Legal Questions
-
-### Are there patents on vacuum traps?
-
-Possibly. The commercial Rat Vac likely has patent protection. This project is:
-- **Educational/experimental** use only
-- **Not for commercial sale**
-- **Builder's responsibility** to check local patent law
-
-When in doubt, consult a patent attorney.
-
-### Is a permit required?
-
-Depends on location. Check with your local authority for:
-- Electrical permits (permanent AC installation)
-- Building permits (structural modifications)
-- Pest control regulations
-- Wildlife handling permits
-
-### Insurance implications?
-
-Check with your insurance provider about:
-- DIY electrical work coverage
-- Liability for captured animals
-- Property modifications
-- Fire/safety device requirements
-
-## Contributing Questions
-
-### How can I contribute?
-
-Many ways to help:
-- Report bugs or issues
-- Suggest improvements
-- Submit code/hardware improvements
-- Improve documentation
-- Share your build photos/experience
-
-See [Contributing Guide](../contributing/index.md)
-
-### I found a bug, what do I do?
-
-[:material-github: Open an Issue](https://github.com/bandwith/ShopVacRatTrap/issues/new)
-
-Include:
-- Description of bug
-- Steps to reproduce
-- Expected vs actual behavior
-- Logs if applicable
-- Hardware variant
-
-### Can I sell kits/assembled units?
-
-**No**, due to:
-- Potential patent issues
-- Liability concerns
-- Safety certification requirements
-- Open source license restrictions
-
-You can share your personal build and help others build their own.
-
----
-
-**Don't see your question?** Ask in [GitHub Discussions](https://github.com/bandwith/ShopVacRatTrap/discussions)!
+A Raspberry Pi Pico W runs ESPHome, but it doesn't fit the socket either.

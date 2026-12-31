@@ -1,255 +1,144 @@
-# 3D Printable Models - ShopVac Rat Trap
+# 3D Models
 
-This directory contains all 3D printable components for the IoT-enabled rat trap system. All parts are designed for standard FDM printers and fit on a **220x220mm build plate**.
+OpenSCAD sources and the STL files made from them. Every part fits a 220 × 220 × 250 mm printer and prints without supports, in the position it has in the file.
 
-## Requirements
+> [!NOTE]
+> Nobody has printed these parts yet. Start with the [fit test](#fit-test).
 
-- **OpenSCAD 2019.05 or later** is required. The bait station uses `rotate_extrude(angle=...)` which was introduced in 2019.05. Older versions silently ignore the `angle` parameter and produce a full 360-degree revolution, breaking bayonet slot geometry.
+## Parts
 
-## AI-assisted modeling (OpenSCAD MCP)
+Print one of each, nine `joint_clip` and four `unit_strap`. Print a few spares of both too.
 
-This repo ships an optional [OpenSCAD MCP server](https://github.com/robertcoop/openscad-mcp)
-configuration at `.kiro/settings/mcp.json`. When enabled, it gives an AI
-assistant tools to work on these parts with real geometry feedback instead of
-guessing:
+| Part | What it is |
+|------|------------|
+| `trap_ramp_entrance` | Entrance with a short ramp, then a long straight tube |
+| `trap_body_front` | Body with seats for the sensors, hub and display |
+| `unit_strap` | Snap strap that holds one sensor, the hub or the display |
+| `bait_station` | Section with the bait port |
+| `bait_cap` | Twist-on cap for the bait port |
+| `vacuum_adapter_universal` | Hose adapter with the cradle for the Atom Socket |
+| `fit_test` | Small test piece, not part of the trap. Print two |
+| `socket_test` | Small slice of the socket cradle, not part of the trap |
+| `joint_clip` | Snap clip for the tube joints, three per joint |
+| `bait_station_camera` | Only for the [optional camera](../docs/hardware/camera.md), instead of `bait_station` |
+| `pipe_collar`, `pipe_foot` | Only for the [optional pipe entrance](#pipe-entrance), instead of `trap_ramp_entrance` |
 
-- `render` the `.scad` files (views, cross-sections, per-part colouring) with a
-  stated mm scale, so changes can be seen before printing.
-- `measure` exact geometry and extract holes/features — e.g. confirm the
-  control-box and vacuum-adapter bolt patterns actually line up (the kind of
-  hand-synced interface that previously drifted).
-- Check assemblies for **interference and clearance**, and judge
-  **printability** (ensuring all parts export as watertight 2-manifold single
-  solids with supportless print orientations).
+`assembly.scad` shows the whole trap and is not printed. Set `with_camera = true` or `with_pipe = true` to see the other versions. `trap_modules.scad` and `helpers.scad` hold the shared sizes and shapes.
 
-It runs via `uvx openscad-mcp` (no clone needed; `uv` is already a project
-dependency) and reads only `3d_models/` (`MCP_ALLOWED_PATHS`). It is purely a
-development aid — nothing in CI or the build depends on it, and it can be
-disabled by setting `"disabled": true` in the config.
+The other parts are in the [Bill of Materials](../docs/hardware/bom.md). Continue with the [Assembly Guide](../docs/hardware/assembly.md).
 
-## Model Inventory
+## Print settings
 
-| File | Description | Supports Needed |
-|------|-------------|-----------------|
-| `trap_ramp_entrance.scad` | Flat ramp entrance with archway transition to tube | No |
-| `trap_body_front.scad` | Front body half (125mm), includes cradle base & cable conduit | No |
-| `bait_station.scad` | Inline bait station section (80mm) with side bayonet port | No |
-| `bait_cap.scad` | Standalone bayonet-twist cap for bait station port | No |
-| `trap_body_rear.scad` | Rear body half (125mm), includes cradle base & cable conduit | No |
-| `vacuum_adapter_universal.scad` | Stepped shop vac hose adapter with `-X` control box bracket | No |
-| `control_box_exit_mount.scad` | Upright electronics enclosure (`Z=0..69mm`) bolted to adapter | No |
-| `control_box_lid.scad` | Top control box lid with OLED display cutout | No |
-| `assembly.scad` | Full 8-part assembly visualization (not printed) | N/A |
+| Setting | Value |
+|---------|-------|
+| Material | PETG, or ASA in the sun. PLA is too brittle and softens in heat |
+| Layer height | 0.28 mm; 0.2 mm for `joint_clip` and `unit_strap` |
+| Walls | 3; 4 for `joint_clip` and `unit_strap` |
+| Infill | 15%; 100% for `joint_clip` and `unit_strap` |
+| Speed | 60 mm/s, outer walls 40 mm/s, first layer and bridges 20 mm/s |
+| Supports | None |
+| Brim | 5 to 8 mm for the tube parts |
 
-### Shared Libraries (Not Printed)
+The tube walls are 3.2 mm thick, so three walls from each side fill most of them. More infill only fills the base.
 
-| File | Purpose |
-|------|---------|
-| `trap_modules.scad` | All shared parameters, BOM dimensions, and reusable modules |
-| `helpers.scad` | Geometry primitives: `tube()`, `flange()`, `rounded_box()` |
+| Part | Time | PETG |
+|------|------|------|
+| `fit_test`, each | 2 h | 31 g |
+| `socket_test` | 0.3 h | 6 g |
+| `joint_clip`, each | 0.3 h | 3 g |
+| `unit_strap`, each | 0.2 h | 1.5 g |
+| `trap_body_front` | 14 h | 210 g |
+| `trap_ramp_entrance` | 11.5 h | 213 g |
+| `bait_station` | 9 h | 146 g |
+| `bait_station_camera`, instead of `bait_station` | 10 h | 154 g |
+| `vacuum_adapter_universal` | 8 h | 141 g |
+| `bait_cap` | 0.5 h | 8 g |
+| `pipe_collar` and `pipe_foot`, instead of `trap_ramp_entrance` | 4.5 h | 83 g |
 
-## Shared Parameters
+The trap needs about 45 hours and 750 g of PETG, plus the fit test and spares, so buy **two 1 kg spools**. The numbers are from PrusaSlicer for a basic 220 mm printer with a 0.4 mm nozzle.
 
-All parts include `trap_modules.scad` which defines consistent dimensions:
+## Tube width and length
 
-### Core Tube Dimensions (4" PVC Standard)
+The tube is **63 mm wide inside**, about as narrow as a large Norway rat allows. Suction only moves a rat that nearly fills the tube; in a wider one the air slips past it. The straight entrance puts the first sensor **263 mm** from the opening. A large rat is then completely inside when the vacuum starts, and cannot hold on with its hind legs outside.
 
-```openscad
-tube_od = 101.6;          // 4" PVC outer diameter (mm)
-wall_thickness = 3.2;     // Tube wall thickness (mm)
-tube_id = 95.2;           // Inner diameter (tube_od - 2*wall_thickness)
-print_tolerance = 0.3;    // FDM clearance for mating parts (mm)
-```
+> [!IMPORTANT]
+> The width comes from calculations, not from a test. Before you print the large parts, check that your vacuum pulls socks filled with 150, 350 and 500 g of rice through a 63 mm paper tube into its tank.
 
-### Flange Joint Parameters
+To try another width, change `tube_id` in `trap_modules.scad` (63 to 78 mm), rebuild and print all tube parts and the fit test again. The joint clips and straps stay the same. Then [set the far bound](../docs/hardware/sensor-logic.md#set-the-far-bound).
 
-```openscad
-flange_od = 130;          // Outer diameter of flange ring (mm)
-flange_thickness = 5;     // Height of each flange plate (mm)
-lip_length = 10;          // Length of male lip / female socket depth (mm)
-bolt_hole_diameter = 4.5; // M4 clearance hole (mm)
-bolt_hole_inset = 6.5;    // Bolt circle radius 58.5mm (clears socket wall)
-bolt_count = 4;           // Bolts spaced at 90 degrees
-bolt_angle_offset = 45;   // 45/135/225/315 deg clears top conduit & bottom cradle
-```
+## Pipe entrance
 
-### Cable Channel
+A piece of PVC pipe can replace `trap_ramp_entrance`. It saves about 7 hours of printing, and its smooth wall gives a rat less grip. No glue, screws or holes are needed.
 
-```openscad
-cable_channel_od = 12;    // Outer diameter of external conduit (mm)
-cable_channel_id = 8;     // Inner diameter - fits JST SH connectors (mm)
-```
+1. Get **2-1/2 inch Schedule 40** PVC pipe: 73 mm (2.875 inches) outside, about 63 mm inside. It is less common than 2 and 3 inch pipe, which do not fit.
+2. Cut a piece **9 inches (228 mm)** long, with a straight end. Shorter is not safe: the rat must be inside before the first sensor sees it. Scrape off the burrs inside and outside.
+3. Print `pipe_foot` first and push it over one end, flat side down. Thin ribs inside are crushed a little, so it should need a firm push. If it is loose or does not go on, change `pipe_od` in `trap_modules.scad` by 0.2 mm.
+4. Push the other end into `pipe_collar` until it stops, and join the collar to `trap_body_front` with three clips.
 
-## Joint System
+Use it only with the 63 mm tube.
 
-### Bolted Flange Joints (Main Tube Connections)
+## Fit test
 
-All major tube-to-tube connections use a **bolted flange joint** system:
+Print two `fit_test`, one `joint_clip` and one `unit_strap` with the settings above. They have the real joint and a real sensor seat, so a bad fit costs you a small print and not a whole section.
 
-1. **Male end**: A slightly undersized lip (tube_od - 2*print_tolerance) extends from a flange plate
-2. **Female end**: A socket ring receives the male lip with clearance
-3. **Fastening**: 4x M4x16mm bolts pass through aligned flange plates to clamp the joint
-4. **Sealing**: The close-fitting lip provides a snug connection; O-ring groove available for split body joint
+Print the clip first, let it cool and measure it with a caliper, above the bottom layer: the back should be **25.4 mm long** and the clip **16 mm** from the back to the tips. If both are too large, set XY compensation to minus half the difference: 0.2 mm too large means -0.1 mm. If only one is off, tighten the belts first.
 
-**Assembly procedure:**
-1. Align male lip with female socket
-2. Slide parts together until flanges meet
-3. Insert 4x M4x16mm bolts through flange holes
-4. Tighten evenly in a cross pattern
+1. Plug one test piece onto the other. They should slide together by hand until the rims meet.
+2. Push the clip over both rims, thick arm toward the piece on top (the one whose lip is free). It should click and stay on.
+3. Put a sensor into the seat on the inside of a test piece, cable socket up: lower end first, behind the two lips. It should drop in without force. Snap the strap over it, across the band next to the cable socket.
 
-### Bayonet-Twist Cap (Bait Station Only)
+Then print one `socket_test` and slide the Atom Socket through it, back against the long side. It should move freely with a little play. If it is tight, fix the printer first, or raise `cradle_clearance` in `vacuum_adapter_universal.scad`. The test does not cover the latch at the end of the cradle.
 
-The bait station cap uses a **bayonet-twist** system with 3 L-shaped slots for tool-free access. This is intentional -- the bait cap needs frequent removal and does not require bolt security.
+| Problem | Fix |
+|---------|-----|
+| Tight only at the very bottom edge | The first layer is squashed. Raise the nozzle a little, or set elephant foot compensation (Cura: *Initial Layer Horizontal Expansion*) to about 0.2 mm, as a negative number in Cura |
+| Everything is tight | Set XY compensation (Cura: *Horizontal Expansion*) to -0.1 mm, then try -0.2 mm |
+| Everything is loose | Set the same value to +0.1 mm |
+| A strap is loose or too stiff | Change `strap_hook` by 0.2 mm and print only the straps again |
+| The clip is loose but the lip fits | Raise `joint_hook` by 0.2 mm and print only the clip again |
+| The clip does not go on | Look for sagging strands in the cutouts under the rim and cut them off. Then lower the bridge speed or raise the fan |
+| Parts split between the layers | Print 5 to 10 °C hotter, with less fan, and dry the filament |
 
-## Print Settings
+Use the same slicer settings for all parts afterwards.
 
-### Material
+## Cheap or badly calibrated printers
 
-- **PETG** (recommended) - Good strength, UV resistant, excellent layer adhesion
-- **ASA** (outdoor use) - Superior UV resistance and weatherproofing
-- **PLA** (not recommended) - Brittle, poor UV resistance, may warp in heat
+The models allow for this: 0.4 mm gaps, bevels where a squashed first layer would jam, and room for sagging bridges. You can also help:
 
-### Slicer Settings
+- Print one large part at a time, so a failure costs one part.
+- Use a brim of 5 to 8 mm, a clean bed and no draft, because the tall parts pull at the bed. Cut the brim out of the clip cutouts and the socket.
+- If corners curl or walls look rough, print at 40 mm/s. It takes about a quarter longer.
+- Do not scale the parts to make them fit. The bought parts would no longer fit.
 
-| Setting | Value | Notes |
-|---------|-------|-------|
-| Layer Height | 0.2mm | 0.3mm acceptable for draft prints |
-| Infill | 20-40% | 20% for non-structural, 40% for tube bodies |
-| Wall Count | 3-4 perimeters | Ensures rodent resistance |
-| Top/Bottom Layers | 4-5 | For water resistance |
-| Supports | Not needed | Parts designed for supportless printing |
-| Bed Adhesion | Brim recommended | For large tube parts |
+## How the parts join
 
-### Print Orientations
+- **Tube sections:** a 9.5 mm lip slides into the next section, and three `joint_clip` parts push over both flanges until they click. If a clip breaks or gets loose, print a new one; the tube sections stay as they are.
+- **Bait cap:** push and turn by 30 degrees.
+- **Sensors, hub and display:** lie loose in rigid seats, and a `unit_strap` snaps over each. If a strap breaks, print a new one. They are not press-fit: that needs a gap exact to about 0.1 mm, and PETG lets go over time.
+- **Socket:** slides in and clicks.
+- **Cable:** one 1 m Grove cable runs through the channel on top of the tube.
 
-All printable `.scad` files are modeled directly in their as-printed orientation (`z >= 0` resting flat on the build plate, requiring no slicer rotation or supports):
+## Change a model
 
-| Model | Orientation | Notes |
-|-------|-------------|-------|
-| `trap_ramp_entrance` | Upright (wide entrance face down at `z=0`) | Tapers smoothly to top male flange without supports |
-| `trap_body_front` | Upright (female flange down at `z=0`) | Side bayonet port + full-length cradle print without supports |
-| `trap_body_rear` | Upright (female flange down at `z=0`) | Flanges at top/bottom, full-length cradle base |
-| `vacuum_adapter_universal` | Upright (female flange down at `z=0`) | Conical 45° step transitions print as a single manifold solid |
-| `bait_station` | Upright (female flange down at `z=0`) | Side bayonet port prints without supports |
-| `bait_cap` | Flat (closed outer face down at `z=0`) | 45° chamfered bayonet tabs print without supports |
-| `control_box_exit_mount` | Flat (base down at `z=0`, open top up) | 45° gabled sensor window and fused internal mounts |
-| `control_box_lid` | Flat (outside face down at `z=0`) | Registration lip and PCB recess face upward (`+Z`) |
+You need OpenSCAD 2019.05 or later. Older versions draw the bait cap wrong without an error.
 
-## Generating STL Files
+Most sizes are at the top of `trap_modules.scad`. These adjust the fits:
 
-> **Note:** OpenSCAD 2019.05+ is required. See [Requirements](#requirements) above.
+| Value | File | Changes |
+|-------|------|---------|
+| `tube_id` | `trap_modules.scad` | [Tube width](#tube-width-and-length) |
+| `print_tolerance` | `trap_modules.scad` | Gap between printed parts. Rebuild and print all parts after a change |
+| `strap_hook`, `strap_arm` | `trap_modules.scad` | Grip of the sensor straps |
+| `joint_hook`, `joint_ledge_depth` | `trap_modules.scad` | Grip of the joint clips. Change only `joint_hook` and you only reprint the clips |
+| `cradle_clearance` | `vacuum_adapter_universal.scad` | Gap around the Atom Socket |
 
-### Build All Models
-
-```bash
-cd 3d_models
-for file in *.scad; do
-    [ "$file" = "trap_modules.scad" ] && continue  # Skip library
-    [ "$file" = "helpers.scad" ] && continue        # Skip library
-    [ "$file" = "assembly.scad" ] && continue       # Skip visualization
-    openscad -o "${file%.scad}.stl" "$file"
-done
-```
-
-### Build Single Model
-
-```bash
-openscad -o trap_body_front.stl trap_body_front.scad
-```
-
-### Using the Build Script
+Then build the STL files and test them:
 
 ```bash
 python .github/scripts/build.py --build
+uv run pytest tests/test_3d_models.py
 ```
 
-## Hardware Required
+The tests check that each part is one closed solid, stands on the print bed, needs no supports and meets its neighbors.
 
-### Flange Joint Fasteners (per joint)
-
-- 4x M4x16mm bolts (stainless steel)
-- 4x M4 washers
-
-The trap has 4 flange joints total (ramp-to-front, front-to-rear, rear-to-adapter, and bait station connections), requiring **16x M4x16mm bolts** and **16x M4 washers** for the complete assembly.
-
-### Split Body Seal
-
-- 1x O-ring (2.5mm cross-section, ~95mm ID, Buna-N or Viton)
-
-### Alignment
-
-- 2x 6mm diameter alignment pins (front/rear body joint)
-
-## Cable Routing
-
-All trap tube sections include an integrated **top-mounted external cable conduit** (12mm OD, 8mm ID). This conduit runs along the outside of the tube and carries STEMMA QT cables between sections.
-
-### Cable Path
-
-```text
-Ramp Entrance --> Front Body --> Bait Station --> Rear Body --> Vacuum Adapter
-                                                                      |
-                                                                Control Box
-```
-
-### Cable Specifications
-
-- **STEMMA QT cables**: ~1-2mm diameter (26AWG, 4-wire)
-- **JST SH connectors**: 5x7x3.5mm (fit within 8mm channel ID)
-- **Max bundle**: 5 cables fit in 6mm usable channel space
-- **Service loop**: 10cm extra cable inside control box
-
-### Maintenance Access
-
-Disconnect any flange joint (4x M4 bolts) to access cables for repair or replacement.
-
-## Assembly Order
-
-1. **Print all tube sections** (ramp, front body, rear body, vacuum adapter)
-2. **Print control box** (exit mount + lid)
-3. **Print bait station** (optional, can be added later)
-4. **Assemble tube** (ramp -> front -> rear -> adapter) using M4 bolts at each joint
-5. **Mount control box** to vacuum adapter bracket
-6. **Route cables** through conduit channels before final bolt-up
-7. **Connect vacuum hose** to adapter (friction fit with ribs)
-8. **Attach bait station** if used
-
-## Component Fitment (BOM Cross-Reference)
-
-All models use verified dimensions from BOM components:
-
-| Component | Adafruit Part | Mount Location |
-|-----------|---------------|----------------|
-| VL53L4CX ToF Sensor | 5425 | Trap entrance (sensor module) |
-| STHS34PF80 IR Presence | 6426 | Trap entrance (sensor module) |
-| LSM6DSOX IMU (vibration) | 4438 | Front body (internal) |
-| BME280 Environmental | 2652 | Control box |
-| OV5640 Camera | 5946 | Control box (optional) |
-| ESP32 Feather | 5323 | Control box (internal mount) |
-| OLED 128x64 | 326 | Control box lid (display cutout) |
-| SSR (AQA411VL) | - | Control box (internal mount) |
-
-See `../BOM_CONSOLIDATED.csv` for the complete bill of materials.
-
-## Design Philosophy
-
-- **Modular**: Each section is a separate print connected by bolted flanges
-- **Supportless**: All parts designed to print without support material
-- **Robust**: 3.2mm wall thickness resists rodent damage
-- **Serviceable**: Flange joints allow full disassembly for cleaning and cable access
-- **Standard sized**: Every part fits a 220x220mm build plate
-- **Consistent**: All dimensions derive from `trap_modules.scad` shared library
-
-## Post-Processing
-
-1. **Clean holes** with a 4mm drill bit (for M4 bolt holes)
-2. **Test fit** alignment pins and adjust with a file if needed
-3. **Sand** flange faces for better sealing (220-400 grit)
-4. **Dry-fit** all joints before final assembly with cables
-
----
-
-**Last Updated:** 2025-01-15
-**Models:** 8 printable parts + 1 assembly visualization
-**Shared Libraries:** 2 (trap_modules.scad, helpers.scad)
-**Build Plate:** All parts fit 220x220mm
+`.kiro/settings/mcp.json` sets up an optional [OpenSCAD server](https://github.com/robertcoop/openscad-mcp) that lets an AI assistant render and measure the models.

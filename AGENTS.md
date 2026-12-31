@@ -8,8 +8,8 @@
 |------|---------|
 | Test Python file | `uv run pytest path/to/test_file.py` |
 | Test 3D models | `uv run pytest tests/test_3d_models.py` |
-| Test C++ detection logic | `g++ -std=c++17 -I esphome/packages tests/firmware/test_detection_logic.cpp -o /tmp/test_det && /tmp/test_det` |
-| Test C++ rodent classifier | `g++ -std=c++17 -I tests/firmware/stubs -I esphome/components/rodent_classifier tests/firmware/test_rodent_classifier.cpp -o /tmp/test_rc && /tmp/test_rc` |
+| Simulate the trap | `uv run --group firmware esphome compile tests/firmware/trap_sim.yaml && tests/firmware/.esphome/build/trap-sim/.pioenvs/trap-sim/program` |
+| Test HA integration | `uv run --no-project --python 3.14 --with pytest-homeassistant==2026.12.4 pytest -c tests/home_assistant/pytest.ini tests/home_assistant` |
 | Lint Python file | `uv run ruff check --fix path/to/file.py` |
 | Format Python file | `uv run ruff format path/to/file.py` |
 | Run git hooks on file | `uv run prek run --files path/to/file` |
