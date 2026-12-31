@@ -30,6 +30,6 @@ These are not in the CSV or the total.
 | 1 | Lamp with an ordinary plug, for the first tests |
 | - | Bait, such as peanut butter |
 
-For pictures of what enters the tube, add the [optional camera](camera.md), $26.58 with the controller that powers it.
+This is the standard build. [Choose Your Options](../getting-started/options.md) shows what to add or leave out for a camera, a pipe entrance or a trap without a display.
 
 Prices are from December 2026. Links are in [Component Sourcing](sourcing.md).

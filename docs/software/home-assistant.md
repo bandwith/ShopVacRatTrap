@@ -46,184 +46,40 @@ If it does not appear, add the **ESPHome** integration by hand with the trap's I
 | `button.rat_trap_run_diagnostics` | Look for sensors that do not answer | |
 | `button.rat_trap_restart` | Restart the controller | |
 
-## Automations
+## Alerts
 
-Create an automation, open the three-dot menu, select **Edit in YAML** and paste one of these. Replace `notify.mobile_app_your_phone` with your phone.
+The **Rat Trap Alerts** integration sends messages to your phone. It only reads the entities above and never arms or starts the trap. It needs Home Assistant 2026.12 or newer.
+
+### Install
+
+1. Open the **Marketplace** in Home Assistant. Open the three-dot menu and select **Custom repositories**.
+2. Add `https://github.com/bandwith/ShopVacRatTrap` with the type **Integration**, then download **Rat Trap Alerts**. Restart Home Assistant if it asks you to.
+3. Open **Settings → Devices & services → Add integration** and search for **Rat Trap Alerts**.
+4. Select your trap, your phone and the alerts you want.
+
+To change them later, select the gear icon of the integration. For a second trap, add the integration again.
+
+To install it without the Marketplace, copy `custom_components/rat_trap` from this repository to the folder `custom_components` next to your `configuration.yaml`, and restart.
+
+### What it sends
+
+| Alert | When |
+|-------|------|
+| Caught | A run ended and the tube was clear |
+| Fault | Every fault, such as a stuck relay, overload or a tube that is not clear |
+| Offline | No contact for 10 minutes, also when you switch the trap off at the cord |
+| Empty the canister | Every morning at 8:00, until you set **Capture Count** to 0. A caught rodent smells within days |
+| Visited but not caught | Something was in the armed trap, but the vacuum did not run. If this happens often, check the [far bound](../hardware/sensor-logic.md#set-the-far-bound) |
+| Check the bait | Nothing has entered the tube for 14 days |
+| Maintenance | On the first day of each month. See the [schedule](../hardware/assembly.md#maintenance) |
+
+Catches and faults that happen while the trap or Home Assistant is offline are sent when both are back.
+
+!!! danger "A stuck relay needs you at once"
+    Only the switch on the power cord stops the vacuum then.
 
 !!! danger "Never arm the trap from an automation"
     The trap disarms itself after a fault. Read **Last Fault** and check the tube before you arm it again.
-
-### Capture alert
-
-```yaml
-alias: Rat Trap - Capture alert
-triggers:
-  - trigger: state
-    entity_id: number.rat_trap_capture_count
-    not_from: [unavailable, unknown]
-    not_to: [unavailable, unknown]
-conditions:
-  - condition: template
-    value_template: "{{ trigger.to_state.state | int > trigger.from_state.state | int }}"
-actions:
-  - action: notify.mobile_app_your_phone
-    data:
-      title: Rat trap
-      message: "Rodent caught at {{ now().strftime('%H:%M') }}"
-      data:
-        tag: rat_trap
-```
-
-For a picture with the alert, see the [optional camera](../hardware/camera.md).
-
-### Fault alert
-
-Sent for every fault: stuck relay, overload, vacuum did not start, tube not clear, restarted during a run, sensor not responding. It repeats when an offline trap returns with a fault. A stuck relay needs you at once: only the switch on the power cord stops the vacuum.
-
-```yaml
-alias: Rat Trap - Fault alert
-triggers:
-  - trigger: state
-    entity_id: sensor.rat_trap_fault_count
-    not_from: [unavailable, unknown]
-    not_to: [unavailable, unknown]
-  # A fault while the trap was offline
-  - trigger: state
-    entity_id: sensor.rat_trap_last_fault
-    from: [unavailable, unknown]
-    not_to: ["none", unavailable, unknown]
-actions:
-  - action: notify.mobile_app_your_phone
-    data:
-      title: Rat trap fault
-      message: "{{ states('sensor.rat_trap_last_fault') }}. Switch the trap off at the cord before you touch it."
-      data:
-        tag: rat_trap_fault
-```
-
-### Empty the canister
-
-A caught rodent starts to smell and rot within days. This reminds you every morning until you empty the canister and set **Capture Count** back to 0.
-
-```yaml
-alias: Rat Trap - Empty the canister
-triggers:
-  - trigger: time
-    at: "08:00:00"
-conditions:
-  - condition: numeric_state
-    entity_id: number.rat_trap_capture_count
-    above: 0
-actions:
-  - action: notify.mobile_app_your_phone
-    data:
-      title: Empty the rat trap
-      message: "{{ states('number.rat_trap_capture_count') | int }} caught. Empty the canister and set Capture Count to 0."
-      data:
-        tag: rat_trap_empty
-```
-
-### Trap offline
-
-A trap without power or WiFi looks the same as a quiet one. This tells you after 10 minutes. It also does so when you switch the trap off at the cord.
-
-```yaml
-alias: Rat Trap - Offline
-triggers:
-  - trigger: state
-    entity_id: switch.rat_trap_system_armed
-    to: unavailable
-    for:
-      minutes: 10
-actions:
-  - action: notify.mobile_app_your_phone
-    data:
-      title: Rat trap offline
-      message: No contact for 10 minutes. Check the power and WiFi.
-      data:
-        tag: rat_trap_offline
-```
-
-### Visited but not caught
-
-Something was in the tube, but the vacuum did not run. If this happens often, check the [far bound](../hardware/sensor-logic.md#set-the-far-bound). Visits within 2 minutes after a run are ignored, because the trap may still be in its cooldown.
-
-```yaml
-alias: Rat Trap - Visited but not caught
-triggers:
-  - trigger: state
-    entity_id: binary_sensor.rat_trap_tube_occupied
-    from: "on"
-    to: "off"
-    for:
-      minutes: 1
-conditions:
-  - condition: state
-    entity_id: switch.rat_trap_system_armed
-    state: "on"
-  - condition: template
-    value_template: >-
-      {{ trigger.from_state.last_changed
-      - states.binary_sensor.rat_trap_trap_triggered.last_changed
-      > timedelta(minutes=2) }}
-actions:
-  - action: notify.mobile_app_your_phone
-    data:
-      title: Rat trap
-      message: "Something visited at {{ now().strftime('%H:%M') }} but was not caught."
-      data:
-        tag: rat_trap_visit
-```
-
-### Check the bait
-
-Sent when nothing has entered the tube for 14 days, then every 14 days. The automation also runs on every visit without sending anything: that is how it remembers the last one, even after a restart. The 14 days start on the first morning.
-
-```yaml
-alias: Rat Trap - Check the bait
-triggers:
-  - trigger: state
-    entity_id: binary_sensor.rat_trap_tube_occupied
-    from: "off"
-    to: "on"
-    id: visit
-  - trigger: time
-    at: "08:00:00"
-    id: morning
-conditions:
-  - condition: template
-    value_template: >-
-      {{ trigger.id == 'visit' or this.attributes.last_triggered is none
-      or now() - this.attributes.last_triggered >= timedelta(days=14) }}
-actions:
-  - condition: template
-    value_template: "{{ trigger.id == 'morning' and this.attributes.last_triggered is not none }}"
-  - action: notify.mobile_app_your_phone
-    data:
-      title: Check the rat trap's bait
-      message: Nothing has entered the trap for 14 days.
-      data:
-        tag: rat_trap_bait
-```
-
-### Monthly maintenance
-
-```yaml
-alias: Rat Trap - Monthly maintenance
-triggers:
-  - trigger: time
-    at: "09:00:00"
-conditions:
-  - condition: template
-    value_template: "{{ now().day == 1 }}"
-actions:
-  - action: notify.mobile_app_your_phone
-    data:
-      title: Rat trap maintenance
-      message: Clean the sensor windows and check the plugs.
-```
-
-The full schedule is in the [Assembly Guide](../hardware/assembly.md#maintenance).
 
 ## Dashboard
 

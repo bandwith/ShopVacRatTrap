@@ -73,7 +73,7 @@ The distance sensor also uses infrared light. With an empty tube, turn on **Ligh
 
 ## Take pictures
 
-Add this [automation](../software/home-assistant.md#automations) to Home Assistant. The first snapshot is thrown away because the camera keeps one old picture waiting.
+In Home Assistant, create an automation, open the three-dot menu, select **Edit in YAML** and paste this. The first snapshot is thrown away because the camera keeps one old picture waiting.
 
 ```yaml
 alias: Rat Trap - Take picture
@@ -113,9 +113,23 @@ actions:
 
 The pictures appear under **Media → My media → rat_trap**. They are turned by 90 degrees, because the camera sits along the tube. Nothing deletes old ones.
 
-To get the picture with the [capture alert](../software/home-assistant.md#capture-alert), replace its inner `data:` and `tag:` lines with this. If the camera is offline, the alert comes without a picture instead of with an old one.
+To get the picture on your phone, add this automation too and turn off **Caught a rodent** in the [alerts](../software/home-assistant.md#alerts). Replace `notify.mobile_app_your_phone` with your phone. If the camera is offline, the alert comes without a picture instead of with an old one.
 
 ```yaml
+alias: Rat Trap - Capture alert with picture
+triggers:
+  - trigger: state
+    entity_id: number.rat_trap_capture_count
+    not_from: [unavailable, unknown]
+    not_to: [unavailable, unknown]
+conditions:
+  - condition: template
+    value_template: "{{ trigger.to_state.state | int > trigger.from_state.state | int }}"
+actions:
+  - action: notify.mobile_app_your_phone
+    data:
+      title: Rat trap
+      message: "Rodent caught at {{ now().strftime('%H:%M') }}"
       data: >-
         {{ dict(tag='rat_trap', image='/media/local/rat_trap/last.jpg')
         if has_value('camera.rat_trap_camera') else dict(tag='rat_trap') }}

@@ -118,6 +118,7 @@ nav:
       - getting-started/index.md
       - System Overview: getting-started/overview.md
       - Safety First: getting-started/safety.md
+      - Choose Your Options: getting-started/options.md
       - Quick Start: getting-started/quick-start.md
       - "Tutorial: First Detection": getting-started/first-detection.md
   - Hardware:

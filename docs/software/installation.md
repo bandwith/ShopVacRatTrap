@@ -41,6 +41,8 @@ Connect the Atom Lite to your computer with a USB-C data cable:
 uv run --group firmware esphome run esphome/rat-trap.yaml
 ```
 
+With the [camera option](../hardware/camera.md#load-the-firmware), use `esphome/rat-trap-atoms3-lite.yaml` instead.
+
 After about 10 seconds the light turns yellow, because no sensors are connected yet. Later updates go over WiFi.
 
 ## 4. Check the sensors

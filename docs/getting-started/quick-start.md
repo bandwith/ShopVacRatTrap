@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Read the [Safety Guidelines](safety.md) first. They tell you which vacuums fit.
+Read the [Safety Guidelines](safety.md) first. They tell you which vacuums fit. These steps are for the standard build; [Choose Your Options](options.md) shows what changes for the others.
 
 ## 1. Order the parts
 

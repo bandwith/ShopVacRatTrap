@@ -19,6 +19,7 @@ Leave out `--group firmware` if you do not build the firmware: it is a large dow
 |--------|----------|
 | `3d_models/` | OpenSCAD sources and the STL files made from them |
 | `esphome/` | [Firmware](../software/esphome-config.md) |
+| `custom_components/` | [Alerts](../software/home-assistant.md#alerts) for Home Assistant |
 | `docs/` | This site |
 | `.github/scripts/` | STL build |
 | `tests/` | Tests for models, parts list, docs and the simulated trap |
@@ -40,6 +41,13 @@ After a change to `rat-trap-base.yaml` or `safety.yaml`, simulate the trap. The 
 ```bash
 uv run --group firmware esphome compile tests/firmware/trap_sim.yaml
 tests/firmware/.esphome/build/trap-sim/.pioenvs/trap-sim/program
+```
+
+After a change to `custom_components/`, test it with Home Assistant. This needs a recent uv (`uv self update`):
+
+```bash
+uv run --no-project --python 3.14 --with pytest-homeassistant==2026.12.4 \
+  pytest -c tests/home_assistant/pytest.ini tests/home_assistant
 ```
 
 The firmware checks need an `esphome/secrets.yaml`, see [Installation](../software/installation.md#2-add-your-secrets).

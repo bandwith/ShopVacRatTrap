@@ -56,12 +56,15 @@ def _entity_ids(*texts: str) -> set[str]:
     }
 
 
-def test_documented_entities_exist() -> None:
+def _firmware_ids() -> set[str]:
     trap = [ROOT / "esphome/rat-trap.yaml", *(ROOT / "esphome/packages").glob("*.yaml")]
-    exported = set()
+    ids = set()
     for files in (trap, [ROOT / "esphome/rat-trap-camera.yaml"]):
-        exported |= _entity_ids(*(f.read_text(encoding="utf-8") for f in files))
+        ids |= _entity_ids(*(f.read_text(encoding="utf-8") for f in files))
+    return ids
 
+
+def test_documented_entities_exist() -> None:
     pattern = r"\b(?:sensor|binary_sensor|switch|number|button|light|camera)\.\w*rat_trap\w*"
     used = {
         entity
@@ -69,7 +72,7 @@ def test_documented_entities_exist() -> None:
         for entity in re.findall(pattern, doc.read_text(encoding="utf-8"))
     }
     assert used
-    assert used - exported == set()
+    assert used - _firmware_ids() == set()
 
 
 def test_internal_entities_and_domains_are_told_apart() -> None:
@@ -80,3 +83,10 @@ binary_sensor:
   - {platform: gpio, name: Hidden, internal: true}
 """
     assert _entity_ids(config) == {"binary_sensor.rat_trap_ir_presence"}
+
+
+def test_alerts_use_names_of_the_firmware() -> None:
+    const = (ROOT / "custom_components/rat_trap/const.py").read_text(encoding="utf-8")
+    names = re.findall(r'^[A-Z]+ = \("(\w+)", "(.+)"\)$', const, re.M)
+    assert len(names) == 6
+    assert {f"{domain}.rat_trap_{_slug(name)}" for domain, name in names} <= _firmware_ids()
