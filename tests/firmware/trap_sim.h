@@ -3,6 +3,7 @@
 #include <string>
 
 static int failures = 0;
+static int total_before = 0;
 static int visits = 0;
 
 inline void check(bool ok, const char *what) {

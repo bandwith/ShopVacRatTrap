@@ -43,7 +43,9 @@ jobs:
       - name: Build all parts and compare them with the committed files
         run: |
           python3 .github/scripts/build.py --build
-          git diff --exit-code --stat -- 3d_models || {
+          changed=$(git status --porcelain --untracked-files=all -- 3d_models)
+          [ -z "$changed" ] || {
+            echo "$changed"
             echo "::error::Run 'python .github/scripts/build.py --build' and commit the files"
             exit 1
           }

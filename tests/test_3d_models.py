@@ -122,9 +122,8 @@ def _analyze_mesh(
     for (a, b), faces in undirected_edges.items():
         if len(faces) == 1:
             open_edges += 1
-        elif len(faces) != 2:
-            if directed_edges[(a, b)] != directed_edges[(b, a)]:
-                non_manifold_edges += 1
+        elif len(faces) != 2 or directed_edges[(a, b)] != directed_edges[(b, a)]:
+            non_manifold_edges += 1
         for f1 in faces:
             for f2 in faces:
                 if f1 != f2:
@@ -163,7 +162,7 @@ def _floating_starts(stl_path: Path) -> list[tuple[float, float, float]]:
     """Points above the bed where a layer starts with nothing below it.
 
     That is a local minimum of the surface with solid above it: all faces around
-    a connected flat spot rise from it, and the flat spot itself faces down.
+    a connected flat spot rise from it, and there is air just below it.
     """
     tris = _parse_stl(stl_path)
     z_bed = min(v[2] for tri in tris for v in tri)
@@ -192,13 +191,69 @@ def _floating_starts(stl_path: Path) -> list[tuple[float, float, float]]:
                     queue.append(other)
         if not is_minimum or start[2] * 1e-4 < z_bed + 0.05:
             continue
-        # The bottom of a pocket is a minimum too, but its faces point up
-        nz = 0.0
-        for a, b, c in {tri for key in flat for tri in faces[key]}:
-            nz += (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
-        if nz < 0:
-            found.append((start[0] * 1e-4, start[1] * 1e-4, start[2] * 1e-4))
+        # The bottom of a pocket is a minimum too, but it has solid below it
+        x, y, z = (c * 1e-4 for c in start)
+        if not _is_solid(tris, x + 1.3e-4, y + 0.7e-4, z - 2e-3):
+            found.append((x, y, z))
     return found
+
+
+def _is_solid(tris: list, x: float, y: float, z: float) -> bool:
+    """Whether a point is inside the mesh: a line straight down crosses the surface an odd number of times."""
+    below = 0
+    for a, b, c in tris:
+        # Sorted corners and half-open edges, so an edge belongs to only one of its two triangles
+        crossed = sum(
+            (p[1] > y) != (q[1] > y) and x < p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1])
+            for p, q in (sorted(edge) for edge in ((a, b), (b, c), (c, a)))
+        )
+        if crossed % 2:
+            det = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+            u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / det
+            v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / det
+            below += u * a[2] + v * b[2] + (1 - u - v) * c[2] < z
+    return below % 2 == 1
+
+
+def test_solid_check_counts_a_shared_edge_once() -> None:
+    a, b, c, d = (-26, -14, 0), (26, -14, 0), (26, 14, 0), (-26, 14, 0)
+    for floor in ([(a, c, b), (a, d, c)], [(a, d, b), (b, d, c)]):
+        for x, y in ((0, 0), (13, 7), (-13, 7), (1.3e-4, 0.7e-4)):
+            assert _is_solid(floor, x, y, 5)
+
+
+def _write_tetrahedra(path: Path, *solids: list[tuple[float, float, float]]) -> Path:
+    path.write_text(
+        "solid test\nfacet\n"
+        + "".join(
+            f"vertex {x} {y} {z}\n"
+            for a, b, c, d in solids
+            for tri in ((a, c, b), (a, b, d), (b, c, d), (c, a, d))
+            for x, y, z in tri
+        )
+    )
+    return path
+
+
+def test_floating_wedge_is_found(tmp_path: Path) -> None:
+    """The sloped top shares its corners with the flat bottom, which must not hide it."""
+    stl = _write_tetrahedra(
+        tmp_path / "wedge.stl",
+        [(0, 0, 0), (10, 0, 0), (0, 10, 0), (0, 0, 10)],
+        [(20, 0, 20), (50, 0, 20), (20, 30, 20), (20, 0, 40)],
+    )
+    assert {round(z) for _, _, z in _floating_starts(stl)} == {20}
+
+
+def test_solids_that_only_share_an_edge_are_rejected(tmp_path: Path) -> None:
+    stl = _write_tetrahedra(
+        tmp_path / "edge.stl",
+        [(0, 0, 0), (10, 0, 0), (0, 10, 0), (0, 0, 10)],
+        [(0, 0, 0), (-10, 0, 0), (0, -10, 0), (0, 0, 10)],
+    )
+    stats = _analyze_mesh(stl)
+    assert stats["open_edges"] == 0
+    assert stats["non_manifold_edges"] == 1
 
 
 @pytest.mark.parametrize("part_name", PRINTABLE_PARTS)
@@ -386,6 +441,17 @@ def test_build_keeps_an_stl_only_if_the_shape_is_the_same(
     render_as(stl("123", "457"))
     assert out.read_text() == stl("123", "457")
     assert list(tmp_path.iterdir()) == [out]
+
+    # A bent square under a tip: both ways to fold it have the same corners
+    a, b, c, d, tip = "0 0 0", "9 0 1", "9 9 0", "0 9 1", "4 4 9"
+    sides = [(a, b, tip), (b, c, tip), (c, d, tip), (d, a, tip)]
+
+    def folded(*base: tuple[str, str, str]) -> str:
+        return "".join(f"vertex {p}\n" for tri in [*sides, *base] for p in tri)
+
+    render_as(folded((a, c, b), (a, d, c)))
+    render_as(folded((a, d, b), (b, d, c)))
+    assert out.read_text() == folded((a, d, b), (b, d, c))
 
 
 def test_parts_print_without_supports() -> None:

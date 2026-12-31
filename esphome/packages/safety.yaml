@@ -79,6 +79,15 @@ binary_sensor:
       return id(ir_presence).is_failed() || id(ir_presence).status_has_warning() ||
              id(distance_sensor).is_failed() || id(distance_sensor).status_has_warning();
 
+  # One bad reading is normal next to a motor and must not cost a capture
+  - platform: template
+    id: units_silent_long
+    lambda: return id(units_silent).state;
+    filters:
+      - delayed_on: 1s
+    on_press:
+      - lambda: id(run_proven) = false;
+
   # The checks above are blind without the meter. It only counts if it ever worked,
   # because it is missing while a new controller runs on USB power. A restart brings
   # back a unit that did not answer at start.
@@ -97,10 +106,12 @@ binary_sensor:
           id: record_fault
           reason: Sensor not responding - check the plugs
       - delay: 1h
+      - wait_until:
+          not:
+            - script.is_running: activate_trap_sequence
       - if:
           condition:
             - binary_sensor.is_on: units_silent # a restart cannot repair the meter
-            - switch.is_off: vacuum_relay
           then:
             - lambda: App.safe_reboot();
 

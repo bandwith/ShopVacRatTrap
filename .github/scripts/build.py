@@ -1,5 +1,6 @@
 import argparse
 import json
+import math
 import os
 import subprocess
 
@@ -64,10 +65,21 @@ def generate_build_report():
         f.write("\n".join(report) + "\n")
 
 
-def _corners(stl_file):
-    """Corner points of an ASCII STL. OpenSCAD runs differ in the order and split of flat faces."""
+def _shape(stl_file):
+    """Corner points and volume of an ASCII STL. OpenSCAD runs differ in the order and split of flat faces."""
     with open(stl_file, encoding="utf-8") as f:
-        return {line.strip() for line in f if line.strip().startswith("vertex")}
+        corners = [line.strip() for line in f if line.strip().startswith("vertex")]
+    points = [tuple(map(float, c.split()[1:])) for c in corners]
+    volume = sum(
+        ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx)
+        for (ax, ay, az), (bx, by, bz), (cx, cy, cz) in zip(*[iter(points)] * 3, strict=True)
+    )
+    return set(corners), volume / 6
+
+
+def _same_shape(stl_a, stl_b):
+    (corners_a, volume_a), (corners_b, volume_b) = _shape(stl_a), _shape(stl_b)
+    return corners_a == corners_b and math.isclose(volume_a, volume_b, rel_tol=1e-6, abs_tol=1e-6)
 
 
 def build_stl_files(scad_files):
@@ -94,7 +106,7 @@ def build_stl_files(scad_files):
             print(f"Stdout: {e.stdout}")
             print(f"Stderr: {e.stderr}")
             exit(1)
-        if os.path.exists(stl_file) and _corners(stl_file) == _corners(new_file):
+        if os.path.exists(stl_file) and _same_shape(stl_file, new_file):
             os.remove(new_file)
         else:
             os.replace(new_file, stl_file)

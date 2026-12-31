@@ -39,7 +39,7 @@ If it does not appear, add the **ESPHome** integration by hand with the trap's I
 |-----------|-------------|-------|
 | `switch.rat_trap_system_armed` | Arm the trap, or stop and disarm it | |
 | `switch.rat_trap_manual_trigger` | Run the vacuum now, if the trap is armed | |
-| `number.rat_trap_capture_count` | Captures since you last set it to 0. Counts a run when the vacuum ran and the tube was clear afterwards | 0-10000 |
+| `number.rat_trap_capture_count` | Captures since you last set it to 0. Counts a run when the power meter shows that the vacuum ran, the sensors kept answering and the tube was clear afterwards | 0-10000 |
 | `number.rat_trap_detection_far_bound` | Farthest distance that counts | 30-60 mm |
 | `number.rat_trap_vacuum_runtime` | How long the vacuum runs | 1-30 s |
 | `number.rat_trap_cooldown_period` | Shortest time between two runs | 10-300 s |

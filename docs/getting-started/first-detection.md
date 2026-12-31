@@ -64,7 +64,7 @@ The light stayed blue all the time. A disarmed trap watches, but never fires.
 3. Hold one hand about 5cm above **both** units and keep it still.
 4. After about a second the light turns **red**. Take your hand away.
 
-Red means the trap has switched the vacuum on. There is no vacuum here, so nothing else happens. After 8 seconds the light turns green again, and a moment later **Capture Count** goes up by one.
+Red means the trap has switched the vacuum on. There is no vacuum here, so nothing else happens. About 9 seconds later the light turns green again. **Capture Count** stays the same: the power meter is in the socket, and without it the trap cannot tell that a vacuum ran.
 
 You have just been caught.
 
@@ -74,7 +74,7 @@ You have just been caught.
 ## 6. Stop it yourself
 
 1. Press **Manual Trigger** on the web page. The light turns red at once, without any sensor.
-2. Press the button on the Atom Lite before the 8 seconds are over.
+2. Press the button on the Atom Lite before it turns off by itself.
 
 The light turns **blue**: the run has stopped and the trap is disarmed. **Capture Count** did not change. Press **Manual Trigger** again, and nothing happens.
 
@@ -84,7 +84,7 @@ On the finished trap this button is handy, but it is not the emergency stop. Tha
 
 ## 7. Clean up
 
-Set **Capture Count** back to 0 and unplug the USB cable.
+Unplug the USB cable.
 
 You have loaded the firmware, checked every sensor and seen the rule the trap lives by: distance and body heat must agree.
 

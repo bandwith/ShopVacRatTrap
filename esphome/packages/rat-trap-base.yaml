@@ -49,6 +49,7 @@ interval:
   - interval: 250ms
     then:
       - lambda: |-
+          if (std::isnan(id(vacuum_power).state)) id(run_proven) = false;
           const bool fault = id(vacuum_overload).state || id(relay_stuck).state || id(sensor_problem).state;
           const int want = id(vacuum_relay).state ? 0 : fault ? 1 : id(system_armed).state ? 2 : 3;
           if (want == id(trap_status)) return;
@@ -115,7 +116,8 @@ switch:
       - script.execute: activate_trap_sequence
 
 script:
-  # Only counts a capture when the vacuum ran and the tube is clear afterwards.
+  # Only counts a capture when the meter shows that the vacuum ran, no sensor was silent
+  # for a second or more, and the tube is clear afterwards.
   # Disarming stops this script, so an aborted run is not counted either.
   # report_fault must stay the last step of its branch for the same reason.
   - id: activate_trap_sequence
@@ -128,14 +130,17 @@ script:
             - binary_sensor.template.publish:
                 id: trap_triggered
                 state: true
-            - lambda: id(last_trigger_time) = millis();
+            - lambda: |-
+                id(last_trigger_time) = millis();
+                id(run_proven) = !id(units_silent).state;
             - switch.turn_on: vacuum_running
             - switch.turn_on: vacuum_relay
             - delay: !lambda return id(vacuum_runtime).state * 1000;
-            # A dead meter reads NaN and passes. The extra second skips a bad reading.
+            # The extra second skips a bad reading. A dead meter reads NaN: that is no
+            # reason to disarm, but the run does not count.
             - wait_until:
                 condition:
-                  lambda: return !(id(vacuum_power).state < ${idle_power_w});
+                  lambda: return id(vacuum_power).state >= ${idle_power_w};
                 timeout: 1s
             - if:
                 condition:
@@ -163,13 +168,19 @@ script:
                             id: report_fault
                             reason: Tube not clear, or a sensor failed - check the trap
                       else:
-                        - number.increment:
-                            id: capture_count
-                            cycle: false
-                        - lambda: |-
-                            id(total_catches)++;
-                            id(last_catch) = id(wall_clock).now().is_valid() ? id(wall_clock).timestamp_now() : 0;
-                        - logger.log: Trap sequence complete
+                        - if:
+                            condition:
+                              lambda: return id(run_proven);
+                            then:
+                              - number.increment:
+                                  id: capture_count
+                                  cycle: false
+                              - lambda: |-
+                                  id(total_catches)++;
+                                  id(last_catch) = id(wall_clock).now().is_valid() ? id(wall_clock).timestamp_now() : 0;
+                              - logger.log: Trap sequence complete
+                            else:
+                              - logger.log: Run not counted - the meter or a sensor was silent
           else:
             - logger.log: Trap sequence blocked - disarmed
 
@@ -211,6 +222,10 @@ globals:
     type: int64_t
     restore_value: yes
     initial_value: "0"
+  - id: run_proven
+    type: bool
+    restore_value: no
+    initial_value: "false"
   - id: total_vacuum_runtime
     type: float
     restore_value: yes
