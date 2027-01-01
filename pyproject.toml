@@ -30,6 +30,8 @@ docs = [
 [tool.uv]
 package = false
 default-groups = ["dev"]
+# Intel macOS is left out: aioesphomeapi caps cryptography<49 there, which locks vulnerable versions.
+environments = ["sys_platform != 'darwin' or platform_machine != 'x86_64'"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

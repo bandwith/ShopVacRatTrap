@@ -15,6 +15,8 @@ uv run prek install
 
 If you do not build the firmware, leave out `--group firmware`, because it is a large download.
 
+`uv sync` does not work on a Mac with an Intel processor. To build the firmware on an Intel Mac, use the ESPHome Device Builder app in Home Assistant.
+
 ## Where things are
 
 | Folder | Contents |
