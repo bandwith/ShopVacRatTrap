@@ -16,6 +16,9 @@ uv sync --group firmware
 
 You can also use the ESPHome Device Builder app in Home Assistant. In that case, copy the whole `esphome/` folder into the app.
 
+!!! note "Intel Mac"
+    `uv sync` does not work on a Mac with an Intel processor. On an Intel Mac, use the ESPHome Device Builder app.
+
 ## 2. Add your secrets
 
 Copy the example file:
