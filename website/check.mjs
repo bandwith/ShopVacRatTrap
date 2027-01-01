@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 const axe = readFileSync(new URL(import.meta.resolve('axe-core/axe.min.js')), 'utf8');
 const server = await preview({ root: import.meta.dirname, logLevel: 'error' });
 const origin = `http://localhost:${server.port}`;
-const pages = globSync('**/index.html', { cwd: `${import.meta.dirname}/dist` }).map(
+const pages = globSync('**/*.html',{ cwd: `${import.meta.dirname}/dist` }).map(
   (file) => `${origin}/ShopVacRatTrap/${file.replace(/index\.html$/, '')}`,
 );
 const browser = await chromium.launch();

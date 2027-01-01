@@ -90,7 +90,7 @@ npm run check
 
 **A new page:** Add it to `sidebar` in `website/astro.config.mjs`.
 
-**The wiring diagram:** Change `docs/diagrams/system_wiring.mmd`. Then make the picture again, and update the cable list on the same page:
+**The wiring diagram:** Change `docs/diagrams/system_wiring.mmd`. Then, from the top folder of the repository, make the picture again and update the cable list on the same page:
 
 ```bash
 npx @mermaid-js/mermaid-cli -t neutral -b white \
