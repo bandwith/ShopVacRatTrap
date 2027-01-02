@@ -61,6 +61,7 @@ interval:
   - interval: 1s
     then:
       - lambda: |-
+          if (id(screen).is_failed()) return; // no OLED Unit: drawing would crash
           const int status = id(trap_status);
           if (status < 0 || (status == 2 && id(tube_occupied).state)) return;
           std::string title, text;

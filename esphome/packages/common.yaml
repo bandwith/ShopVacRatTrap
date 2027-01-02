@@ -3,6 +3,23 @@
 esphome:
   name: ${device_name}
   friendly_name: ${friendly_name}
+  on_boot:
+    # Everyone may look at the web page. All other addresses, so every control, need the login.
+    # Just before web_server starts (249): the first handler that accepts a request gets it.
+    - priority: 249.5
+      then:
+        - lambda: |-
+            class PublicPage : public AsyncWebHandler {
+              bool canHandle(AsyncWebServerRequest *request) const override {
+                char buf[AsyncWebServerRequest::URL_BUF_SIZE];
+                const StringRef url = request->url_to(buf);
+                // Another website sends an Origin: web_server refuses that
+                return request->method() == HTTP_GET && (url == "/" || url == "/events") &&
+                       !request->get_header("Origin").has_value();
+              }
+              void handleRequest(AsyncWebServerRequest *request) override { id(web_page).handleRequest(request); }
+            };
+            web_server_base::global_web_server_base->add_handler_without_auth(new PublicPage());
 
 logger:
   level: INFO
@@ -35,6 +52,7 @@ time:
     id: wall_clock
 
 web_server:
+  id: web_page
   port: 80
   version: 2
   ota: false # firmware uploads go through the encrypted API key instead
