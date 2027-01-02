@@ -93,7 +93,7 @@ An armed trap can start the vacuum at any time.
 Wear gloves and a mask. Make droppings wet with disinfectant before you wipe them up. Never sweep dry droppings.
 
 - **Bait port:** Twist off the cap. You do not need to open the joints.
-- **Ramp, bait station, and vacuum adapter:** Remove the section as described below. Wash it in lukewarm water. Hot water can bend PETG.
+- **Ramp, entrance tube, bait station, and vacuum adapter:** Remove the section as described below. Wash it in lukewarm water. Hot water can bend PETG.
 - **Front body:** Wipe it with a damp cloth. Before you wash it, remove the sensors, the hub, and the display. Never spray into the tube, because the two sensor windows are open holes.
 - **Cutouts for the joint clips:** Use an old toothbrush.
 
