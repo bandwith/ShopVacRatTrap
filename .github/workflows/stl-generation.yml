@@ -1,10 +1,8 @@
 ---
 name: Check STL Files
 
+# Not on main: a pull request must be up to date before the merge, so it tested the same files
 on:
-  push:
-    branches:
-      - main
   pull_request:
     paths:
       - 3d_models/**

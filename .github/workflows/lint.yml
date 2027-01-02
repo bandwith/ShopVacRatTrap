@@ -1,10 +1,8 @@
 ---
 name: Linting
 
+# Not on main: a pull request must be up to date before the merge, so it tested the same files
 on:
-  push:
-    branches:
-      - main
   pull_request:
     paths:
       - '**.py'
@@ -14,6 +12,7 @@ on:
       - prek.toml
       - pyproject.toml
       - uv.lock
+  workflow_dispatch:
 
 # Cancel superseded runs on the same branch/PR to conserve Actions minutes.
 concurrency:
