@@ -41,9 +41,9 @@ Plug the 100cm cable into the input of the hub. Put its other end into the openi
 
 Join the sections in this order. Pull the cable through each channel before you join the next section:
 
-`trap_ramp_entrance` → `trap_body_front` → `bait_station` → `vacuum_adapter_universal`
+`trap_ramp_entrance` → `trap_entrance_tube` → `trap_body_front` → `bait_station` → `vacuum_adapter_universal`
 
-If you use the [pipe entrance](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#pipe-entrance), it replaces `trap_ramp_entrance`. The pipe entrance is the pipe with its collar and foot.
+If you use the [pipe entrance](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#pipe-entrance), it replaces `trap_ramp_entrance` and `trap_entrance_tube`. The pipe entrance is the pipe with its collar and foot.
 
 Do these steps at each joint:
 
@@ -93,7 +93,7 @@ An armed trap can start the vacuum at any time.
 Wear gloves and a mask. Make droppings wet with disinfectant before you wipe them up. Never sweep dry droppings.
 
 - **Bait port:** Twist off the cap. You do not need to open the joints.
-- **Ramp, bait station, and vacuum adapter:** Remove the section as described below. Wash it in lukewarm water. Hot water can bend PETG.
+- **Ramp, entrance tube, bait station, and vacuum adapter:** Remove the section as described below. Wash it in lukewarm water. Hot water can bend PETG.
 - **Front body:** Wipe it with a damp cloth. Before you wash it, remove the sensors, the hub, and the display. Never spray into the tube, because the two sensor windows are open holes.
 - **Cutouts for the joint clips:** Use an old toothbrush.
 
@@ -106,6 +106,7 @@ You cannot fully disinfect printed plastic, because dirt stays between the layer
 | Section | Joint clips | Other steps |
 |---------|-------------|-------------|
 | `trap_ramp_entrance` | 3 | None. No cable runs through it |
+| `trap_entrance_tube` | 6 | None. No cable runs through it |
 | `trap_body_front` | 6 | Free the cable. Then remove the sensors, the hub, and the display |
 | `bait_station` | 6 | Free the cable |
 | `vacuum_adapter_universal` | 3 | Remove the hose and the [socket](#3-socket). Then free the cable |

@@ -1,7 +1,7 @@
 // ShopVac Rat Trap - Flat Ramp Entrance
-// Wide, low-threshold entrance ramp that narrows into the trap tube, then a long straight tube.
-// The sensors come so late that a large rat is completely inside when the vacuum starts.
-// Connects to trap_body_front via flange_joint_male at the top (+Z end).
+// Wide, low-threshold entrance ramp that narrows into the trap tube, then a short straight neck.
+// trap_entrance_tube continues it, so the sensors come so late that a large rat is completely
+// inside when the vacuum starts. Connects to trap_entrance_tube via flange_joint_male at the top (+Z end).
 // Oriented in printable perspective: wide entrance face flat on the build plate (z=0),
 // rising vertically along +Z to the male flange joint at z=ramp_length
 // so the entire ramp prints with zero supports and zero overhangs.
@@ -10,7 +10,7 @@ include <trap_modules.scad>
 
 // ========== CORE PARAMETERS ==========
 
-ramp_length = 230;                  // With flange and lip 244.5mm, just under the printer's 250mm (mm)
+ramp_length = 112.5;                // With flange and lip 127mm, as tall as trap_entrance_tube (mm)
 ramp_taper_length = 60;             // Length over which wide entrance transitions to tube
 ramp_width = flange_od;             // Wide base at entrance (mm)
 ramp_floor_thickness = 4;           // Floor panel thickness at entrance (mm)
@@ -43,9 +43,9 @@ module trap_ramp_entrance() {
             translate([0, 0, ramp_taper_length])
                 cylinder(d=tube_od, h=neck_length);
 
-            // --- MALE FLANGE JOINT AT REAR (+Z end, mates with trap_body_front) ---
+            // --- MALE FLANGE JOINT AT REAR (+Z end, mates with trap_entrance_tube) ---
             translate([0, 0, ramp_length])
-                flange_joint_male(include_cable_conduit=false); // Closes the end of the cable channel
+                flange_joint_male(include_cable_conduit=false); // No cable runs through the entrance
         }
 
         // --- TAPERED RAMP INTERIOR PASSAGEWAY ---

@@ -13,7 +13,7 @@ The standard build has three parts:
 | Option | What you gain | Extra parts | Print | Firmware |
 |--------|---------------|-------------|-------|----------|
 | [No display](#no-display) | $10.95 less, and one part less to find in stock | Leave out the OLED Unit | One `unit_strap` less | No change |
-| [Pipe entrance](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#pipe-entrance) | About 7 hours less printing, and a smoother wall | 9 inches of 2-1/2 inch Schedule 40 PVC pipe | `pipe_collar` and `pipe_foot` instead of `trap_ramp_entrance` | No change |
+| [Pipe entrance](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#pipe-entrance) | About 7 hours less printing, and a smoother wall | 9 inches of 2-1/2 inch Schedule 40 PVC pipe | `pipe_collar` and `pipe_foot` instead of `trap_ramp_entrance` and `trap_entrance_tube`, and three fewer `joint_clip` | No change |
 | [Camera](../hardware/camera.md) | Pictures of what enters the tube, in Home Assistant | Camera and AtomS3 Lite, $26.58 | `bait_station_camera` instead of `bait_station` | `esphome/rat-trap-atoms3-lite.yaml` on the trap, `esphome/rat-trap-camera.yaml` on the camera |
 | [Phone alerts](../software/home-assistant.md#alerts) | A message for each catch or fault, and reminders | Home Assistant 2026.12 or newer | No change | No change |
 | [Dashboard](../software/home-assistant.md#dashboard) | Status and statistics on a phone or tablet | Home Assistant | No change | No change |
