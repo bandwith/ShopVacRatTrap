@@ -16,8 +16,8 @@ Use PETG or ASA and the [print settings](https://github.com/bandwith/ShopVacRatT
 
 1. Print the [fit test](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#fit-test).
 2. Print one `vacuum_adapter_universal.stl` and one `trap_body_front.stl`. Make sure that the socket and the sensors fit.
-3. Print one `trap_ramp_entrance.stl`, one `bait_station.stl`, and one `bait_cap.stl`.
-4. Print nine `joint_clip.stl` and four `unit_strap.stl`, plus a few spares.
+3. Print one `trap_ramp_entrance.stl`, one `trap_entrance_tube.stl`, one `bait_station.stl`, and one `bait_cap.stl`.
+4. Print twelve `joint_clip.stl` and four `unit_strap.stl`, plus a few spares.
 
 The files are in [`3d_models/`](https://github.com/bandwith/ShopVacRatTrap/tree/main/3d_models).
 

@@ -1,17 +1,18 @@
 # 3D Models
 
-This folder contains the OpenSCAD sources and the STL files made from them. Every part fits a printer with a 220 × 220 × 250 mm build volume. Print each part in the position it has in the file. No part needs supports.
+This folder contains the OpenSCAD sources and the STL files made from them. Every part fits a printer with a 220 × 220 mm bed and a Z axis that stops at 230 mm, such as an Ender 3 Pro. Print each part in the position it has in the file. No part needs supports.
 
 > [!NOTE]
 > Nobody printed these parts yet. Start with the [fit test](#fit-test).
 
 ## Parts
 
-Print nine `joint_clip`, four `unit_strap`, and one of each other trap part. Also print a few spare clips and straps.
+Print twelve `joint_clip`, four `unit_strap`, and one of each other trap part. Also print a few spare clips and straps.
 
 | Part | Description |
 |------|-------------|
-| `trap_ramp_entrance` | Entrance with a short ramp and a long straight tube |
+| `trap_ramp_entrance` | Entrance with a short ramp |
+| `trap_entrance_tube` | Straight tube between the entrance and the body |
 | `trap_body_front` | Body with seats for the sensors, the hub, and the display |
 | `unit_strap` | Snap strap that holds one sensor, the hub, or the display |
 | `bait_station` | Section with the bait port |
@@ -21,7 +22,7 @@ Print nine `joint_clip`, four `unit_strap`, and one of each other trap part. Als
 | `fit_test` | Small test piece, not a trap part. Print two |
 | `socket_test` | Small slice of the socket cradle, not a trap part |
 | `bait_station_camera` | Only for the [optional camera](../docs/hardware/camera.md), instead of `bait_station` |
-| `pipe_collar`, `pipe_foot` | Only for the [optional pipe entrance](#pipe-entrance), instead of `trap_ramp_entrance` |
+| `pipe_collar`, `pipe_foot` | Only for the [optional pipe entrance](#pipe-entrance), instead of `trap_ramp_entrance` and `trap_entrance_tube` |
 
 `assembly.scad` shows the whole trap. Do not print it. Set `with_camera = true` or `with_pipe = true` to see the other versions. `trap_modules.scad` and `helpers.scad` contain the shared sizes and shapes.
 
@@ -31,7 +32,7 @@ The [Bill of Materials](../docs/hardware/bom.md) lists the parts to buy. After y
 
 | Setting | Value |
 |---------|-------|
-| Material | PETG, or ASA in the sun. PLA is too brittle and softens in heat |
+| Material | PETG, or ASA in the sun. PLA+ can do for a trap in a cool room, but it is more brittle and softens in heat |
 | Layer height | 0.28 mm; 0.2 mm for `joint_clip` and `unit_strap` |
 | Walls | 3; 4 for `joint_clip` and `unit_strap` |
 | Infill | 15%; 100% for `joint_clip` and `unit_strap` |
@@ -48,14 +49,14 @@ The tube walls are 3.2 mm thick. Three printed walls from each side fill most of
 | `joint_clip`, each | 0.3 h | 3 g |
 | `unit_strap`, each | 0.2 h | 1.5 g |
 | `trap_body_front` | 14 h | 210 g |
-| `trap_ramp_entrance` | 11.5 h | 213 g |
+| `trap_ramp_entrance` and `trap_entrance_tube`, together | 11.5 h | 213 g |
 | `bait_station` | 9 h | 146 g |
 | `bait_station_camera`, instead of `bait_station` | 10 h | 154 g |
 | `vacuum_adapter_universal` | 8 h | 141 g |
 | `bait_cap` | 0.5 h | 8 g |
-| `pipe_collar` and `pipe_foot`, instead of `trap_ramp_entrance` | 4.5 h | 83 g |
+| `pipe_collar` and `pipe_foot`, instead of `trap_ramp_entrance` and `trap_entrance_tube` | 4.5 h | 83 g |
 
-The trap needs about 45 hours and 750 g of PETG. You also print the fit test and spares, so buy **two 1 kg spools**. PrusaSlicer calculated these numbers for a basic 220 mm printer with a 0.4 mm nozzle.
+The trap needs about 45 hours and 750 g of PETG. You also print the fit test and spares, so buy **two 1 kg spools**. PrusaSlicer calculated these numbers for a basic 220 mm printer with a 0.4 mm nozzle. The numbers for the two entrance parts come from the old entrance, which was one part. The extra joint adds a little time and material.
 
 ## Tube width and length
 
@@ -79,7 +80,7 @@ To try another width:
 
 ## Pipe entrance
 
-A piece of PVC pipe can replace `trap_ramp_entrance`. The pipe saves about 7 hours of print time. Its smooth wall also gives a rat less grip. You need no glue, screws, or holes. Use the pipe only with the 63 mm tube.
+A piece of PVC pipe can replace `trap_ramp_entrance` and `trap_entrance_tube`. The pipe saves about 7 hours of print time. Its smooth wall also gives a rat less grip. You need no glue, screws, or holes. Use the pipe only with the 63 mm tube.
 
 1. Get **2-1/2 inch Schedule 40** PVC pipe. It is 73 mm (2.875 inches) wide outside and about 63 mm wide inside. This size is less common than 2 and 3 inch pipe, which do not fit.
 2. Cut a piece **9 inches (228 mm)** long, with a straight end. Do not make it shorter, because the rat must be inside before the first sensor detects it.

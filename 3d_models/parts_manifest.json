@@ -3,7 +3,7 @@
   "build_volume_mm": {
     "x": 220.0,
     "y": 220.0,
-    "z": 250.0
+    "z": 230.0
   },
   "library_files": [
     "helpers.scad",
@@ -46,7 +46,7 @@
       "name": "joint_clip",
       "scad_file": "3d_models/joint_clip.scad",
       "stl_file": "3d_models/joint_clip.stl",
-      "quantity": 9,
+      "quantity": 12,
       "description": "Snap clip that holds a tube joint together, three per joint",
       "assembly_module": "placed_joint_clips"
     },
@@ -55,7 +55,7 @@
       "scad_file": "3d_models/pipe_collar.scad",
       "stl_file": "3d_models/pipe_collar.stl",
       "quantity": 1,
-      "description": "Optional: joins a 2.5-inch PVC pipe to the trap, instead of trap_ramp_entrance",
+      "description": "Optional: joins a 2.5-inch PVC pipe to the trap, instead of trap_ramp_entrance and trap_entrance_tube",
       "assembly_module": "placed_pipe_collar"
     },
     {
@@ -82,11 +82,19 @@
       "assembly_module": "placed_body_front"
     },
     {
+      "name": "trap_entrance_tube",
+      "scad_file": "3d_models/trap_entrance_tube.scad",
+      "stl_file": "3d_models/trap_entrance_tube.stl",
+      "quantity": 1,
+      "description": "Straight entrance section; a rat is inside before the sensors see it",
+      "assembly_module": "placed_entrance_tube"
+    },
+    {
       "name": "trap_ramp_entrance",
       "scad_file": "3d_models/trap_ramp_entrance.scad",
       "stl_file": "3d_models/trap_ramp_entrance.stl",
       "quantity": 1,
-      "description": "Long entrance tube with a ramp; a rat is inside before the sensors see it",
+      "description": "Entrance with a ramp; trap_entrance_tube continues it",
       "assembly_module": "placed_ramp_entrance"
     },
     {

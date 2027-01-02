@@ -7,6 +7,7 @@ $fn = 100;
 
 include <trap_modules.scad>
 use <trap_ramp_entrance.scad>
+use <trap_entrance_tube.scad>
 use <pipe_collar.scad>
 use <pipe_foot.scad>
 use <trap_body_front.scad>
@@ -25,16 +26,19 @@ with_pipe = false;                  // true = PVC pipe instead of trap_ramp_entr
 _joint_height = lip_length + flange_thickness;
 
 // Section lengths (axial advance between flange mating faces along +X)
-_ramp_length = 230;
+_ramp_length = 112.5;
 _ramp_advance = _ramp_length + flange_thickness;                 // Joint 1
+_entrance_tube_length = 97.5;
+_entrance_tube_advance = _joint_height + _entrance_tube_length + flange_thickness; // Joint 2
 _body_length = 125;
-_body_advance = _joint_height + _body_length + flange_thickness; // Joint 2
+_body_advance = _joint_height + _body_length + flange_thickness; // Joint 3
 _bait_length = 80;
-_bait_advance = _joint_height + _bait_length + flange_thickness; // Joint 3
+_bait_advance = _joint_height + _bait_length + flange_thickness; // Joint 4
 
-// Axial positions of the 4 inline tube sections along +X
+// Axial positions of the 5 inline tube sections along +X
 _x_ramp = 0;
-_x_front = _ramp_advance;
+_x_entrance_tube = _ramp_advance;
+_x_front = _x_entrance_tube + _entrance_tube_advance;
 _x_bait = _x_front + _body_advance;
 _x_adapter = _x_bait + _bait_advance;
 
@@ -75,13 +79,19 @@ module camera_placeholder() {
 }
 
 // ========== PART PLACEMENT MODULES (in assembly frame) ==========
-// All 4 tube sections use the exact same rigid rotation rotate([90, 0, 90]) from their
+// All 5 tube sections use the exact same rigid rotation rotate([90, 0, 90]) from their
 // upright build-plate orientation (z >= 0) into the horizontal +X trap axis (Z >= 0).
 
 module placed_ramp_entrance(e=0) {
-    translate([_x_ramp - e, 0, cradle_ground_offset])
+    translate([_x_ramp - 2 * e, 0, cradle_ground_offset])
         rotate([90, 0, 90])
             trap_ramp_entrance();
+}
+
+module placed_entrance_tube(e=0) {
+    translate([_x_entrance_tube - e, 0, cradle_ground_offset])
+        rotate([90, 0, 90])
+            trap_entrance_tube();
 }
 
 _pipe_length = 228;                 // 9 inches
@@ -137,7 +147,8 @@ module placed_vacuum_adapter(e=0) {
 }
 
 module placed_joint_clips(e=0) {
-    for (x = [_x_ramp + _ramp_advance - e/2, _x_bait + e/2, _x_adapter + 1.5*e], a = joint_clip_angles)
+    joints = [if (!with_pipe) _x_entrance_tube - 1.5*e, _x_front - e/2, _x_bait + e/2, _x_adapter + 1.5*e];
+    for (x = joints, a = joint_clip_angles)
         translate([x, 0, cradle_ground_offset])
             rotate([90, 0, 90])
                 rotate([0, 0, a])
@@ -166,7 +177,10 @@ module full_assembly() {
         if (with_pipe) {
             placed_pipe_collar(e);
             placed_pipe_foot(e);
-        } else placed_ramp_entrance(e);
+        } else {
+            placed_ramp_entrance(e);
+            placed_entrance_tube(e);
+        }
 
     // 2. Trap Body
     color("mediumseagreen", 0.75)
