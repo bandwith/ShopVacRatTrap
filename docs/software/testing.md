@@ -20,8 +20,8 @@ Then check these results:
 - [ ] The lamp stays off
 - [ ] The light on the Atom Lite turns green
 - [ ] The display shows **ARMED**, and changes to **STATISTICS** and back every 8 seconds
-- [ ] The web page of the trap opens (user name `admin`)
-- [ ] After you press **Run Diagnostics**, **Last Fault** still shows "none"
+- [ ] The web page of the trap opens without a login
+- [ ] After you press **Run Diagnostics** and log in (user name `admin`), **Last Fault** still shows "none"
 
 ## 2. Sensors
 
