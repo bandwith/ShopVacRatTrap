@@ -1,7 +1,6 @@
 # ShopVac Rat Trap
 
 [![Tests](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/tests.yml/badge.svg)](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/tests.yml)
-[![Firmware](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/esphome-compile.yml/badge.svg)](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/esphome-compile.yml)
 [![Docs](https://github.com/bandwith/ShopVacRatTrap/actions/workflows/deploy-docs.yml/badge.svg)](https://bandwith.github.io/ShopVacRatTrap/)
 
 This trap is a printed tube with two sensors and a shop vacuum. When both sensors detect a rodent, the trap starts the vacuum. The trap is one unit with one power cord. All parts plug in or click in.

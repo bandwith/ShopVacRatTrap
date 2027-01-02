@@ -7,8 +7,8 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    # Run daily at 2 AM UTC to catch new vulnerabilities
-    - cron: 0 2 * * *
+    # Mondays at 2 AM UTC, to catch new vulnerabilities
+    - cron: 0 2 * * 1
   workflow_dispatch: # Allow manual triggers
 
 # Cancel superseded runs on the same branch/PR to conserve Actions minutes.
