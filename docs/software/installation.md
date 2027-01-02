@@ -37,7 +37,7 @@ Open `esphome/secrets.yaml` and enter your own values as plain text:
 wifi_ssid: "YourNetworkName"
 wifi_password: "YourPassword"
 api_encryption_key: "paste output of: openssl rand -base64 32"
-web_password: "YourWebPagePassword"  # user name is "admin"
+web_password: "YourWebPagePassword"  # for the controls; user name is "admin"
 ap_password: "AtLeast8Characters"
 ```
 

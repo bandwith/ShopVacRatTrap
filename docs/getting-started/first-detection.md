@@ -40,8 +40,9 @@ After about 10 seconds, the light on the Atom Lite turns **yellow**. This is cor
 
 1. Connect your computer or phone to the same WiFi network as the trap.
 2. Open <http://rat-trap.local>. If the page does not open, use the IP address from the log on your computer.
-3. Enter the user name `admin` and the `web_password` from your `secrets.yaml`.
-4. Press **Run Diagnostics** and read **Last Fault**. It shows this text:
+3. Press **Run Diagnostics**. Your browser asks for a login, because every control needs it. To read the page, you need no login.
+4. Enter the user name `admin` and the `web_password` from your `secrets.yaml`.
+5. Read **Last Fault**. It shows this text:
 
 ```
 Not responding: power meter
