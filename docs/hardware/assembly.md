@@ -1,4 +1,6 @@
-# Assembly Guide
+---
+title: Assembly Guide
+---
 
 **Tools:** none. All parts click or twist together. The trap has no bolts.
 
@@ -7,8 +9,9 @@ Before you start:
 1. Take the Atom Lite off the socket and load the [firmware](../software/installation.md).
 2. Keep the power cord unplugged until a step tells you to plug it in.
 
-!!! note "Nobody printed these parts yet"
-    Print the small [fit test](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#fit-test) first. It includes a small piece to test the socket. To adjust the fit of the socket, change `cradle_clearance` in `vacuum_adapter_universal.scad`. To adjust the sensor straps, change `strap_hook` in `trap_modules.scad`.
+:::note[Nobody printed these parts yet]
+Print the small [fit test](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#fit-test) first. It includes a small piece to test the socket. To adjust the fit of the socket, change `cradle_clearance` in `vacuum_adapter_universal.scad`. To adjust the sensor straps, change `strap_hook` in `trap_modules.scad`.
+:::
 
 ## 1. Sensors and display
 
@@ -76,8 +79,9 @@ Keep the vacuum unplugged until the [Testing Guide](../software/testing.md) tell
 <a id="maintenance"></a>
 ## Maintenance
 
-!!! danger "Turn off the cord switch and unplug the trap first"
-    An armed trap can start the vacuum at any time.
+:::danger[Turn off the cord switch and unplug the trap first]
+An armed trap can start the vacuum at any time.
+:::
 
 - **After each capture:** Empty the canister within one day. Wear gloves and a mask. Plug in the trap and turn on the cord switch. Then set **Capture Count** to 0.
 - **Every month:** Wipe the ToF and TMOS PIR windows with a soft cloth. Remove debris. Make sure that all plugs are fully in.

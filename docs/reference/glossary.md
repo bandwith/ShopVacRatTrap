@@ -1,4 +1,6 @@
-# Glossary
+---
+title: Glossary
+---
 
 These guides use each term with one meaning only.
 

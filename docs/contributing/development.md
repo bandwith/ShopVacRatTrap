@@ -1,4 +1,6 @@
-# Development Setup
+---
+title: Development Setup
+---
 
 ## Install
 
@@ -9,7 +11,7 @@
 ```bash
 git clone https://github.com/YOUR_USERNAME/ShopVacRatTrap.git
 cd ShopVacRatTrap
-uv sync --group firmware --group docs
+uv sync --group firmware
 uv run prek install
 ```
 
@@ -25,6 +27,7 @@ If you do not build the firmware, leave out `--group firmware`, because it is a 
 | `esphome/` | [Firmware](../software/esphome-config.md) |
 | `custom_components/` | [Alerts](../software/home-assistant.md#alerts) for Home Assistant |
 | `docs/` | The guides on this site |
+| `website/` | The [Starlight](https://starlight.astro.build) setup that makes this site from `docs/` |
 | `.github/scripts/` | The script that builds the STL files |
 | `tests/` | Tests for the models, the parts list, the guides, and the simulated trap |
 | `BOM_*.csv` | Parts lists |
@@ -36,7 +39,6 @@ GitHub runs these checks on a pull request that changes related files. Run the c
 ```bash
 uv run pytest
 uv run prek run --all-files        # stage new files first, or they are skipped
-uv run --group docs mkdocs build --strict
 uv run --group firmware esphome config esphome/rat-trap.yaml
 ```
 
@@ -70,4 +72,27 @@ uv run python .github/scripts/build.py --build 3d_models/bait_cap.scad
 
 **A Python package:** Run `uv add --group dev <package>`. Commit `pyproject.toml` and `uv.lock` together.
 
-**The guides:** Run `uv run --group docs mkdocs serve` to see a live preview.
+**The guides:** You need Node 26 or higher. This command shows a live preview:
+
+```bash
+cd website
+npm install
+npm run dev
+```
+
+Before you commit, build the site and check it. The check opens each page in a browser. It looks for accessibility errors and broken links:
+
+```bash
+npx playwright install --only-shell chromium   # only the first time
+npm run build
+npm run check
+```
+
+**A new page:** Add it to `sidebar` in `website/astro.config.mjs`.
+
+**The wiring diagram:** Change `docs/diagrams/system_wiring.mmd`. Then, from the top folder of the repository, make the picture again and update the cable list on the same page:
+
+```bash
+npx @mermaid-js/mermaid-cli -t neutral -b white \
+  -i docs/diagrams/system_wiring.mmd -o docs/images/wiring.svg
+```

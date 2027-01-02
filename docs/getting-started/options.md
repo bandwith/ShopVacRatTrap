@@ -1,4 +1,6 @@
-# Choose Your Options
+---
+title: Choose Your Options
+---
 
 There is one trap with one standard build. The standard build is complete. Each option on this page makes one change to it. You can combine all the options, and you can add them later.
 

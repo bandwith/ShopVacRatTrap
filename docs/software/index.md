@@ -1,4 +1,6 @@
-# Software
+---
+title: Software
+---
 
 The trap runs [ESPHome](https://esphome.io) on the Atom Lite. The trap detects rodents without WiFi.
 

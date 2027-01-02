@@ -1,4 +1,6 @@
-# Sensor Logic
+---
+title: Sensor Logic
+---
 
 The trap starts the vacuum by itself only when **both** signals agree:
 
@@ -13,8 +15,9 @@ Both signals must be on together for 0.3 seconds.
 
 This rule is **Rodent Detected** in `esphome/packages/rat-trap-base.yaml`. Nobody tested the rule with real rodents yet.
 
-!!! warning "A hand or a pet also starts the vacuum"
-    The sensors react to anything warm. Disarm the trap, turn off the cord switch, and unplug the trap before you reach in.
+:::caution[A hand or a pet also starts the vacuum]
+The sensors react to anything warm. Disarm the trap, turn off the cord switch, and unplug the trap before you reach in.
+:::
 
 ## Why the sensors work this way
 

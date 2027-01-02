@@ -1,8 +1,10 @@
-# Project Overview
+---
+title: Project Overview
+---
 
 A rodent walks into the tube toward the bait. When two sensors detect it at the same time, the trap starts a shop vacuum. The vacuum pulls the rodent into its canister.
 
-![The assembled trap](../images/assembly.png)
+![The assembled trap lies on the floor. From left to right: the entrance tube, the front body with the display and a sensor, the bait station, and the hose adapter with the Atom Socket in its cradle. Red clips hold the sections together.](../images/assembly.png)
 
 ## The parts
 

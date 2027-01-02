@@ -1,4 +1,6 @@
-# Code Style
+---
+title: Code Style
+---
 
 [prek](https://prek.j178.dev) formats and checks files when you commit. This page describes what prek cannot check. If you are not sure, copy the style of the code around your change.
 
@@ -70,6 +72,10 @@ The guides follow the main rules of [Simplified Technical English](https://www.a
 Also follow these project rules:
 
 - Use relative links between pages: `[Parts](../hardware/bom.md)`.
+- Use a link name that makes sense without the text around it. Do not write "here" or "this page".
+- Describe each picture in its alternative text. Put the information of a diagram in the text or a table too.
+- Do not use color alone to give information.
+- Write a warning as `:::danger[Title]`, with `:::` on the last line. You can also use `caution`, `note`, and `tip`.
 - Use the current syntax in Home Assistant examples: `triggers`, `conditions`, `actions`.
 
 ## Commits

@@ -1,4 +1,6 @@
-# Testing Guide
+---
+title: Testing Guide
+---
 
 Do these tests after you assemble the trap and after each firmware change. Read the [Safety Guidelines](../getting-started/safety.md) first.
 
@@ -23,8 +25,9 @@ Then check these results:
 
 ## 2. Sensors
 
-!!! danger "Turn off the cord switch and unplug the trap before you reach into the tube"
-    Do this each time you put an object into the tube or take it out. Do not connect the vacuum before section 5, "Vacuum".
+:::danger[Turn off the cord switch and unplug the trap before you reach into the tube]
+Do this each time you put an object into the tube or take it out. Do not connect the vacuum before section 5, "Vacuum".
+:::
 
 1. Press the button on the Atom Lite to disarm the trap. The light turns blue.
 2. Make sure that the tube is empty. [Set the far bound](../hardware/sensor-logic.md#set-the-far-bound).

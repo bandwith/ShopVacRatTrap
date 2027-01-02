@@ -17,7 +17,7 @@
   "prConcurrentLimit": 10,
   "platformAutomerge": false,
   "branchPrefix": "renovate/",
-  "description": "Renovate config for ShopVacRatTrap (uv-managed Python deps)",
+  "description": "Renovate config for ShopVacRatTrap (Python with uv, website with npm)",
   "packageRules": [
     {
       "description": "Prefer full SemVer tags for GitHub Actions and convert from commit SHAs",

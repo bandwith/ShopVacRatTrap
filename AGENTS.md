@@ -1,7 +1,7 @@
 # Agent Instructions
 
 ## Package Manager
-- Use **uv**: `uv sync` (add `--group firmware` for ESPHome or `--group docs` for MkDocs).
+- Use **uv**: `uv sync` (add `--group firmware` for ESPHome). The website uses **npm** and Node 26 or higher, in `website/`.
 
 ## Commands
 | Task | Command |
@@ -14,6 +14,7 @@
 | Format Python file | `uv run ruff format path/to/file.py` |
 | Run git hooks on file | `uv run prek run --files path/to/file` |
 | Render single SCAD to STL | `python .github/scripts/build.py --build 3d_models/part.scad` |
+| Build and check the website | `cd website && npm ci && npm run build && npm run check` |
 | Validate ESPHome config | `uv run --group firmware esphome config esphome/rat-trap.yaml` |
 
 ## External References

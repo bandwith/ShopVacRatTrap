@@ -1,9 +1,12 @@
-# Safety Guidelines
+---
+title: Safety Guidelines
+---
 
 You do not connect any mains wires. The hazards on this page remain.
 
-!!! danger "Never open the Atom Socket"
-    It contains lethal voltage. If the socket is damaged, replace it.
+:::danger[Never open the Atom Socket]
+It contains lethal voltage. If the socket is damaged, replace it.
+:::
 
 <a id="vacuum"></a>
 ## Which vacuum you can use
@@ -50,8 +53,9 @@ The button on the Atom Lite also stops the vacuum, but only while the firmware r
 
 When you turn the power on again, the trap goes back to its last saved state, armed or disarmed. The trap needs up to one minute to save the armed state. If you cut the power during a run, the trap is disarmed when it starts again.
 
-!!! danger "Turn off the cord switch and unplug the trap before you touch it"
-    Do this before you reach into the tube, clear a jam, change the bait, or touch the cables. An armed trap can start the vacuum at any time. A warm hand in front of the sensors is enough.
+:::danger[Turn off the cord switch and unplug the trap before you touch it]
+Do this before you reach into the tube, clear a jam, change the bait, or touch the cables. An armed trap can start the vacuum at any time. A warm hand in front of the sensors is enough.
+:::
 
 ## Other limits
 

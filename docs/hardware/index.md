@@ -1,4 +1,6 @@
-# Hardware
+---
+title: Hardware
+---
 
 - [Bill of Materials](bom.md): what to buy
 - [Component Sourcing](sourcing.md): shop links and substitutes

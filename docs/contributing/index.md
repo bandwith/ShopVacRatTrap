@@ -1,4 +1,6 @@
-# Contributing
+---
+title: Contributing
+---
 
 You can help with bug reports, build reports, code, models, and better guides. Reports from a real build help most, because nobody tried this design on hardware yet.
 

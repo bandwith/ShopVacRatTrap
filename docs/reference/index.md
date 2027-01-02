@@ -1,4 +1,6 @@
-# Reference
+---
+title: Reference
+---
 
 - [Troubleshooting](troubleshooting.md)
 - [FAQ](faq.md)

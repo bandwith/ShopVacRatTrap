@@ -1,11 +1,14 @@
-# Camera (optional)
+---
+title: Camera (optional)
+---
 
 The camera takes a picture when something enters the tube. Home Assistant saves the picture. The trap works the same without the camera.
 
 The camera gets its power from the trap, through the USB-C socket of an AtomS3 Lite. This controller replaces the Atom Lite on the socket.
 
-!!! warning "Nobody tested the camera yet"
-    The firmware compiles, and the printed part passes the model checks. Nobody printed the part or took a picture with it. DFRobot does not say how close the lens can focus. Before you print the holder, take a test picture of an object 5 cm away.
+:::caution[Nobody tested the camera yet]
+The firmware compiles, and the printed part passes the model checks. Nobody printed the part or took a picture with it. DFRobot does not say how close the lens can focus. Before you print the holder, take a test picture of an object 5 cm away.
+:::
 
 ## Parts
 
@@ -28,20 +31,19 @@ You do not need the speaker and the loose wires from the camera box.
 
 ## Wiring
 
-```mermaid
-graph LR
-    Atom[AtomS3 Lite on the socket] --> |USB-C cable| Cam[Camera with lights]
-```
+Connect the AtomS3 Lite on the socket to the camera with the USB-C cable. This is the only cable of the camera.
 
-!!! danger "Never plug the camera into the hub of the trap"
-    The cables of the hub carry 5V, but the white socket of the camera is a 3.3V output. Use only the USB-C socket of the camera. Leave the Grove port on the Atom Socket empty too, because it connects to the relay.
+:::danger[Never plug the camera into the hub of the trap]
+The cables of the hub carry 5V, but the white socket of the camera is a 3.3V output. Use only the USB-C socket of the camera. Leave the Grove port on the Atom Socket empty too, because it connects to the relay.
+:::
 
-!!! note "You can use a phone charger instead"
-    To keep the Atom Lite, plug the USB-C cable of the camera into a phone charger (5V, 1A or more). You need the charger because a diode in the Atom Lite blocks power out of its USB-C socket.
+:::note[You can use a phone charger instead]
+To keep the Atom Lite, plug the USB-C cable of the camera into a phone charger (5V, 1A or more). You need the charger because a diode in the Atom Lite blocks power out of its USB-C socket.
 
-    Also use a charger if the trap restarts when the camera takes a picture. In that case, the supply of the socket is [too weak for both](electrical.md#5v-budget).
+Also use a charger if the trap restarts when the camera takes a picture. In that case, the supply of the socket is [too weak for both](electrical.md#5v-budget).
 
-    The cord switch does not turn off a camera on a charger.
+The cord switch does not turn off a camera on a charger.
+:::
 
 ## Load the firmware
 
@@ -60,8 +62,9 @@ uv run --group firmware esphome run esphome/rat-trap-atoms3-lite.yaml
 
 When a guide says Atom Lite, use the AtomS3 Lite.
 
-!!! note "If your trap already works with an Atom Lite"
-    Turn off the cord switch and unplug the trap first. The new controller starts with zero captures and the default settings. In Home Assistant, delete the old **Rat Trap** device before you add the new one. Then the entity names stay the same.
+:::note[If your trap already works with an Atom Lite]
+Turn off the cord switch and unplug the trap first. The new controller starts with zero captures and the default settings. In Home Assistant, delete the old **Rat Trap** device before you add the new one. Then the entity names stay the same.
+:::
 
 ### Camera
 

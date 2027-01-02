@@ -1,4 +1,6 @@
-# ESPHome Configuration
+---
+title: ESPHome Configuration
+---
 
 ## Files
 

@@ -1,4 +1,6 @@
-# Component Dimensions
+---
+title: Component Dimensions
+---
 
 The printed parts fit these sizes. `3d_models/trap_modules.scad` contains the sizes. `vacuum_adapter_universal.scad` contains the clearance of the cradle. The tests in `tests/test_3d_models.py` compare the case sizes of the socket and the units with the models.
 
@@ -9,7 +11,7 @@ The printed parts fit these sizes. `3d_models/trap_modules.scad` contains the si
 | OLED unit | 56 × 24 × 8 mm | Seat on `trap_body_front`, tilted up by 45 degrees, held by `unit_strap` |
 | Camera board (DFR1154), optional | 42 × 42 × 1.6 mm, lens about 10mm high | Holder on `bait_station_camera`, 0.4mm clearance per side |
 | Grove (HY2.0-4P) plug | about 10 × 5.5 mm | Cable channel, 11.5 × 7 mm |
-| Tube | 63mm inside, 69.4mm outside | All tube parts, see [why](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#tube-width-and-length) |
+| Tube | 63mm inside, 69.4mm outside | All tube parts, see [tube width and length](https://github.com/bandwith/ShopVacRatTrap/blob/main/3d_models/README.md#tube-width-and-length) |
 
 ## Where the sizes come from
 
